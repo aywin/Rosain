@@ -10,6 +10,8 @@ import {
   Eye, ChevronDown, ChevronUp, Menu, Search,
 } from "lucide-react";
 import ProtectTeacherRoute from "@/components/auth/ProtectTeacherRoute";
+import { TYPE_LABELS, TYPE_ICONS, LIB_LABELS, LIB_ICONS, STATUS_LABELS, STATUS_COLORS, type ContentType } from "@/components/teacher/constants";
+import TeacherDashboard from "@/components/teacher/TeacherDashboard";
 import QuizBuilder from "@/components/teacher/QuizBuilder";
 import FileUploadZone from "@/components/teacher/FileUploadZone";
 import { lookupUsers } from "@/helpers/directoryApi";
@@ -33,30 +35,8 @@ type TravauxLevel = "types" | "assignments";
 interface TravauxDrill { level: TravauxLevel; type?: "course" | "exercise" | "devoir"; }
 type CorrectionsLevel = "groups" | "copies";
 interface CorrectionsDrill { level: CorrectionsLevel; groupId?: string; }
-type ContentType = "cours" | "devoir" | "exercise";
 
 const STORAGE_KEY = "rosaine_teacher_v1";
-
-const TYPE_LABELS: Record<string, string> = { course: "Cours", exercise: "Exercice", devoir: "Devoir" };
-const TYPE_ICONS: Record<string, React.ReactNode> = {
-  course: <BookOpen className="w-4 h-4" />,
-  exercise: <FileText className="w-4 h-4" />,
-  devoir: <ClipboardList className="w-4 h-4" />,
-};
-const LIB_LABELS: Record<ContentType, string> = { cours: "Cours", devoir: "Devoir", exercise: "Exercice" };
-const LIB_ICONS: Record<ContentType, React.ReactNode> = {
-  cours: <BookOpen className="w-4 h-4" />,
-  devoir: <ClipboardList className="w-4 h-4" />,
-  exercise: <FileText className="w-4 h-4" />,
-};
-const STATUS_LABELS: Record<string, string> = {
-  not_started: "Non commencé", in_progress: "En cours",
-  submitted: "Soumis", corrected: "Corrigé",
-};
-const STATUS_COLORS: Record<string, string> = {
-  not_started: "bg-slate-100 text-slate-500", in_progress: "bg-brand-100 text-brand-700",
-  submitted: "bg-amber-100 text-amber-700", corrected: "bg-leaf-100 text-leaf-700",
-};
 
 // ── Main component ─────────────────────────────────────────────────────────────
 export default function TeacherPage() {
@@ -840,77 +820,17 @@ export default function TeacherPage() {
   // ── Tab: Dashboard ──────────────────────────────────────────────────────────
   function renderDashboard() {
     return (
-      <div className="space-y-6">
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {[
-            { icon: <Users className="w-5 h-5 text-brand-700" />, val: groups.length, label: "Groupe(s)", bg: "bg-brand-50" },
-            { icon: <Users className="w-5 h-5 text-brand-600" />, val: totalStudents, label: "Élève(s)", bg: "bg-brand-50" },
-            { icon: <Briefcase className="w-5 h-5 text-brand-600" />, val: assignments.length, label: "Travaux assignés", bg: "bg-brand-50" },
-            { icon: <ClipboardCheck className={`w-5 h-5 ${pendingSubmissions.length > 0 ? "text-amber-600" : "text-slate-400"}`} />, val: pendingSubmissions.length, label: "À corriger", bg: pendingSubmissions.length > 0 ? "bg-amber-50 ring-1 ring-amber-200" : "bg-slate-50" },
-          ].map(({ icon, val, label, bg }, i) => (
-            <div key={i} className={`${bg} rounded-2xl p-4`}>
-              {icon}
-              <p className="text-2xl font-bold text-slate-800 mt-1">{val}</p>
-              <p className="text-xs text-slate-600">{label}</p>
-            </div>
-          ))}
-        </div>
-
-        {pendingSubmissions.length > 0 && (
-          <div>
-            <div className="flex items-center gap-2 mb-3">
-              <AlertTriangle className="w-4 h-4 text-amber-500" />
-              <h2 className="text-sm font-semibold uppercase tracking-widest text-amber-700">Copies en attente de correction</h2>
-            </div>
-            <div className="space-y-2">
-              {[...new Map(pendingSubmissions.map((s) => [s.assignmentId, s])).values()].slice(0, 5).map((s) => {
-                const a = assignments.find((x) => x.id === s.assignmentId);
-                if (!a) return null;
-                const count = pendingSubmissions.filter((x) => x.assignmentId === s.assignmentId).length;
-                const gId = a.groupIds?.[0] || a.groupId || "";
-                return (
-                  <button key={s.assignmentId} type="button"
-                    onClick={() => { activateTab("corrections"); setCorrectionsDrill({ level: "copies", groupId: gId }); setCorrOpenAssignId(s.assignmentId); }}
-                    className="w-full bg-white border border-amber-100 rounded-2xl px-5 py-3 flex items-center justify-between hover:shadow-sm transition text-left">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-9 h-9 rounded-xl bg-amber-50 flex items-center justify-center flex-shrink-0">
-                        <ClipboardCheck className="w-4 h-4 text-amber-600" />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="font-medium text-slate-800 text-sm truncate">{a.title}</p>
-                        <p className="text-xs text-slate-500">{TYPE_LABELS[a.type]}</p>
-                      </div>
-                    </div>
-                    <span className="bg-amber-100 text-amber-700 text-xs font-bold px-2.5 py-1 rounded-full flex-shrink-0">
-                      {count} copie{count > 1 ? "s" : ""}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        <div>
-          <h2 className="text-sm font-semibold uppercase tracking-widest text-slate-400 mb-3">Actions rapides</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {[
-              { label: "Créer un groupe", desc: "Ajouter une classe ou section", icon: <Users className="w-5 h-5 text-brand-700" />, bg: "bg-brand-50", action: () => { activateTab("groupes"); setShowGroupForm(true); } },
-              { label: "Assigner un travail", desc: "Exercice, devoir ou cours", icon: <Plus className="w-5 h-5 text-brand-600" />, bg: "bg-brand-50", action: () => activateTab("travaux") },
-              { label: "Ma bibliothèque", desc: "Créer ou éditer du contenu", icon: <Library className="w-5 h-5 text-brand-600" />, bg: "bg-brand-50", action: () => activateTab("bibliotheque") },
-            ].map(({ label, desc, icon, bg, action }) => (
-              <button key={label} type="button" onClick={action}
-                className="bg-white border border-slate-100 rounded-2xl p-4 text-left hover:border-brand-200 hover:shadow-sm transition flex items-center gap-4">
-                <div className={`w-10 h-10 rounded-xl ${bg} flex items-center justify-center flex-shrink-0`}>{icon}</div>
-                <div>
-                  <p className="text-sm font-bold text-slate-800">{label}</p>
-                  <p className="text-xs text-slate-500">{desc}</p>
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
+      <TeacherDashboard
+        teacherName={teacherName}
+        groupsCount={groups.length}
+        totalStudents={totalStudents}
+        assignments={assignments}
+        pendingSubmissions={pendingSubmissions}
+        onOpenCopies={(groupId, assignmentId) => { activateTab("corrections"); setCorrectionsDrill({ level: "copies", groupId }); setCorrOpenAssignId(assignmentId); }}
+        onCreateGroup={() => { activateTab("groupes"); setShowGroupForm(true); }}
+        onAssign={() => activateTab("travaux")}
+        onLibrary={() => activateTab("bibliotheque")}
+      />
     );
   }
 
@@ -1477,15 +1397,15 @@ export default function TeacherPage() {
         {/* Main content */}
         <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
           {/* Header */}
-          <div className="bg-brand-700 text-white flex-shrink-0">
+          <div className="bg-white border-b border-slate-200 text-slate-800 flex-shrink-0">
             <div className="px-4 sm:px-6 py-3 flex items-center gap-3">
-              <button type="button" title="Menu" onClick={() => setSidebarOpen(true)} className="lg:hidden text-white/70 hover:text-white transition">
+              <button type="button" title="Menu" onClick={() => setSidebarOpen(true)} className="lg:hidden text-slate-500 hover:text-slate-800 transition">
                 <Menu className="w-5 h-5" />
               </button>
-              <div className="text-sm font-semibold text-white flex items-center gap-1">
+              <div className="text-sm font-semibold text-navy-800 flex items-center gap-1">
                 {activeGroupTab ? (
-                  <><button type="button" className="text-brand-200 hover:text-white transition" onClick={() => activateTab("groupes")}>Groupes</button>
-                    <ChevronRight className="w-4 h-4 text-brand-300 flex-shrink-0" />
+                  <><button type="button" className="text-brand-700 hover:text-brand-900 transition" onClick={() => activateTab("groupes")}>Groupes</button>
+                    <ChevronRight className="w-4 h-4 text-slate-400 flex-shrink-0" />
                     <span className="truncate">{activeGroupTab.label}</span></>
                 ) : (
                   SIDEBAR_ITEMS.find((i) => i.id === activeTabId)?.label || ""
@@ -1493,10 +1413,10 @@ export default function TeacherPage() {
               </div>
             </div>
             {/* Tab bar */}
-            <div className="flex items-center gap-0 px-4 sm:px-6 overflow-x-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none]">
+            <div className="flex items-center gap-0 px-4 sm:px-6 overflow-x-auto lg:hidden [&::-webkit-scrollbar]:hidden [scrollbar-width:none]">
               {SIDEBAR_ITEMS.map((item) => (
                 <button key={item.id} type="button" onClick={() => activateTab(item.id)}
-                  className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-2 text-xs font-medium border-b-2 transition ${activeTabId === item.id ? "border-white text-white" : "border-transparent text-brand-200 hover:text-white"}`}>
+                  className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-2 text-xs font-medium border-b-2 transition ${activeTabId === item.id ? "border-brand-700 text-brand-800" : "border-transparent text-slate-500 hover:text-slate-800"}`}>
                   {item.label}
                   {(item as any).badgeAlert && ((item as any).badge || 0) > 0 && (
                     <span className="bg-amber-400 text-amber-900 text-xs font-bold px-1.5 py-0.5 rounded-full">{(item as any).badge}</span>
@@ -1504,12 +1424,12 @@ export default function TeacherPage() {
                 </button>
               ))}
               {openGroupTabs.map((t) => (
-                <div key={t.id} className={`flex-shrink-0 flex items-center gap-0 border-b-2 transition ${activeTabId === t.id ? "border-white" : "border-transparent"}`}>
+                <div key={t.id} className={`flex-shrink-0 flex items-center gap-0 border-b-2 transition ${activeTabId === t.id ? "border-brand-700" : "border-transparent"}`}>
                   <button type="button" onClick={() => activateTab(t.id)}
-                    className={`flex items-center gap-1.5 px-3 py-2 text-xs font-medium transition ${activeTabId === t.id ? "text-white" : "text-brand-200 hover:text-white"}`}>
+                    className={`flex items-center gap-1.5 px-3 py-2 text-xs font-medium transition ${activeTabId === t.id ? "text-brand-800" : "text-slate-500 hover:text-slate-800"}`}>
                     <Users className="w-3 h-3" /> {t.label}
                   </button>
-                  <button type="button" title="Fermer" onClick={() => closeGroupTab(t.id)} className="text-brand-300 hover:text-white pr-2 py-2 transition">
+                  <button type="button" title="Fermer" onClick={() => closeGroupTab(t.id)} className="text-slate-400 hover:text-slate-800 pr-2 py-2 transition">
                     <X className="w-3 h-3" />
                   </button>
                 </div>
