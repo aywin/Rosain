@@ -1,33 +1,32 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { collection, getDocs } from "firebase/firestore";
+import { collection, getCountFromServer } from "firebase/firestore";
 import { db } from "@/firebase";
 import { Users, BookOpen, Layers } from "lucide-react";
 
 export default function StatsSection() {
-  const [userCount, setUserCount] = useState<number | null>(null);
+  const [courseCount, setCourseCount] = useState<number | null>(null);
 
   useEffect(() => {
-    const fetchUsers = async () => {
+    const fetchCourses = async () => {
       try {
-        const usersSnapshot = await getDocs(collection(db, "users"));
-        // ✅ On ajoute 1000 fictifs
-        setUserCount(usersSnapshot.size + 1000);
+        const snap = await getCountFromServer(collection(db, "courses"));
+        setCourseCount(snap.data().count);
       } catch (error) {
-        console.error("Erreur lors de la récupération des utilisateurs:", error);
+        console.error("Erreur lors du comptage des cours:", error);
       }
     };
-    fetchUsers();
+    fetchCourses();
   }, []);
 
   
   const stats = [
     {
-      title: "Utilisateurs actifs",
-      value: userCount !== null ? userCount : "...",
-      icon: <Users className="w-10 h-10 text-blue-600" />,
-      description: "Apprenants engagés chaque jour",
+      title: "Cours disponibles",
+      value: courseCount !== null ? courseCount : "...",
+      icon: <BookOpen className="w-10 h-10 text-blue-600" />,
+      description: "Des contenus pour progresser à votre rythme",
     },
     
 

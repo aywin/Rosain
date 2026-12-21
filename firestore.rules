@@ -1,0 +1,160 @@
+rules_version = '2';
+
+// Règles Firestore de Rosaine Academy.
+// Le backend (Firebase Admin SDK) contourne ces règles : quotas, logs d'usage
+// et plans y sont gérés côté serveur, jamais par le client.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ───────── Helpers ─────────
+    function signedIn() {
+      return request.auth != null;
+    }
+    function me() {
+      return request.auth.uid;
+    }
+    function profile() {
+      return get(/databases/$(database)/documents/users/$(me())).data;
+    }
+    function role() {
+      return signedIn() && exists(/databases/$(database)/documents/users/$(me()))
+        ? profile().role.lower()
+        : '';
+    }
+    function isAdmin() {
+      return role() == 'superadmin';
+    }
+    function isTeacher() {
+      return role() in ['tuteur', 'tuteur/prof', 'teacher'];
+    }
+    function isParent() {
+      return role() == 'parent';
+    }
+    // Élève lui-même, ou adulte encadrant (parent, enseignant) ou admin.
+    function ownerOrSupervisor(ownerId) {
+      return signedIn() && (ownerId == me() || isTeacher() || isParent() || isAdmin());
+    }
+
+    // ───────── Catalogue public (lecture) / admin (écriture) ─────────
+    match /courses/{id}              { allow read: if true; allow write: if isAdmin(); }
+    match /levels/{id}               { allow read: if true; allow write: if isAdmin(); }
+    match /subjects/{id}             { allow read: if true; allow write: if isAdmin(); }
+    match /defaultCourseImages/{id}  { allow read: if true; allow write: if isAdmin(); }
+    match /plan_configs/{id}         { allow read: if true; allow write: if isAdmin(); }
+
+    // ───────── Contenus pédagogiques (connecté pour lire, admin pour écrire) ─────────
+    match /videos/{id}        { allow read: if signedIn(); allow write: if isAdmin(); }
+    match /transcripts/{id}   { allow read: if signedIn(); allow write: if isAdmin(); }
+    match /exercises/{id}     { allow read: if signedIn(); allow write: if isAdmin(); }
+    match /app_exercises/{id} { allow read: if signedIn(); allow write: if isAdmin(); }
+    match /quizzes/{id}       { allow read: if signedIn(); allow write: if isAdmin(); }
+
+    // ───────── Utilisateurs ─────────
+    // Lecture : tout utilisateur connecté (les recherches parent/enseignant par
+    // email en ont besoin). À restreindre en déplaçant ces recherches au backend.
+    match /users/{userId} {
+      allow read: if signedIn();
+
+      // À l'inscription : uniquement son propre profil, rôle non privilégié, plan gratuit.
+      allow create: if signedIn()
+        && userId == me()
+        && request.resource.data.role in ['eleve', 'parent', 'tuteur']
+        && request.resource.data.plan == 'gratuit'
+        && request.resource.data.statut_paiement == false;
+
+      // Mise à jour : son propre profil sans toucher rôle / plan / paiement. L'admin peut tout.
+      allow update: if isAdmin()
+        || (signedIn() && userId == me()
+            && !request.resource.data.diff(resource.data).affectedKeys()
+                 .hasAny(['role', 'plan', 'statut_paiement']));
+
+      allow delete: if isAdmin();
+    }
+
+    // ───────── Quotas : serveur et admin uniquement ─────────
+    match /quotas/{userId} {
+      allow read: if signedIn() && (userId == me() || isAdmin());
+      allow write: if isAdmin();
+    }
+    match /usage_logs/{document=**} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // ───────── Inscriptions et progression de l'élève ─────────
+    match /enrollments/{id} {
+      allow read: if ownerOrSupervisor(resource.data.id_user);
+      allow create: if signedIn() && request.resource.data.id_user == me();
+      allow update: if false;
+      allow delete: if signedIn() && (resource.data.id_user == me() || isAdmin());
+    }
+    match /progress/{id} {
+      allow read: if ownerOrSupervisor(resource.data.id_user);
+      allow create, update: if signedIn() && request.resource.data.id_user == me();
+      allow delete: if signedIn() && (resource.data.id_user == me() || isAdmin());
+    }
+    match /videoProgress/{id} {
+      allow read: if ownerOrSupervisor(resource.data.userId);
+      allow create, update: if signedIn() && request.resource.data.userId == me();
+      allow delete: if isAdmin();
+    }
+    match /exerciseProgress/{id} {
+      allow read: if ownerOrSupervisor(resource.data.userId);
+      allow create, update: if signedIn() && request.resource.data.userId == me();
+      allow delete: if isAdmin();
+    }
+    match /quizResponses/{id} {
+      allow read: if ownerOrSupervisor(resource.data.userId);
+      allow create, update: if signedIn() && request.resource.data.userId == me();
+      allow delete: if isAdmin();
+    }
+
+    // ───────── Historique de l'assistant : strictement privé ─────────
+    // Identifiants de la forme "<uid>_video", "<uid>_exo_index", "<uid>_exo_<session>".
+    match /chatHistory/{id} {
+      allow read, write: if signedIn() && id.matches('^' + me() + '_.*');
+    }
+
+    // ───────── Liaison parent / enfant ─────────
+    match /linkRequests/{id} {
+      allow read: if signedIn()
+        && (resource.data.parentId == me() || resource.data.childId == me() || isAdmin());
+      allow create: if signedIn() && request.resource.data.childId == me();
+      allow update: if signedIn() && (resource.data.parentId == me() || isAdmin());
+      allow delete: if isAdmin();
+    }
+
+    // ───────── Espace enseignant ─────────
+    match /groups/{id} {
+      allow read: if signedIn();
+      allow create: if isTeacher() && request.resource.data.teacherId == me();
+      allow update, delete: if signedIn() && (resource.data.teacherId == me() || isAdmin());
+    }
+    match /assignments/{id} {
+      allow read: if signedIn();
+      allow create: if isTeacher() && request.resource.data.teacherId == me();
+      allow update, delete: if signedIn() && (resource.data.teacherId == me() || isAdmin());
+    }
+    match /teacherContent/{id} {
+      allow read: if signedIn();
+      allow create: if isTeacher() && request.resource.data.teacherId == me();
+      allow update, delete: if signedIn() && (resource.data.teacherId == me() || isAdmin());
+    }
+
+    // Rendus : identifiant "<studentId>_<assignmentId>".
+    match /submissions/{id} {
+      allow read: if ownerOrSupervisor(resource.data.studentId);
+      allow create: if signedIn()
+        && request.resource.data.studentId == me()
+        && id.matches('^' + me() + '_.*');
+      // L'élève ne peut pas s'attribuer note, commentaire ou correction.
+      allow update: if isTeacher() || isAdmin()
+        || (signedIn() && resource.data.studentId == me()
+            && !request.resource.data.diff(resource.data).affectedKeys()
+                 .hasAny(['grade', 'feedback', 'correctedAt']));
+      allow delete: if isAdmin();
+    }
+
+    // Tout le reste est refusé.
+  }
+}

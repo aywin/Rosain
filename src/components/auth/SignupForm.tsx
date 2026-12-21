@@ -72,16 +72,8 @@ export default function SignupForm() {
         updatedAt: new Date(),
       });
 
-      // 2️⃣ Créer le document quota
-      await setDoc(doc(db, "quotas", userId), {
-        user_id: userId,
-        plan: initialPlan,
-        daily_limits: DEFAULT_LIMITS[initialPlan],
-        usage_today: { exo_assistant: 0, video_assistant: 0, image_upload: 0 },
-        last_reset: new Date(),
-        created_at: new Date(),
-        updated_at: new Date(),
-      });
+      // 2️⃣ Le document quota est créé par le backend à la première utilisation
+      //    (les règles Firestore interdisent au client d'écrire ses propres limites).
 
       // 3️⃣ Si l'élève s'inscrit, vérifier si un parent l'attend
       if (form.role === "eleve") {
