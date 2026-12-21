@@ -39,7 +39,7 @@ export default function PrivacyPage() {
         <h2>4. Prestataires</h2>
         <p>
           Vos données sont traitées par Google Firebase (authentification et base de données),
-          Supabase (stockage), Google Gemini (génération des réponses de l&apos;assistant) et notre
+          Firebase Storage (fichiers), Google Gemini (génération des réponses de l&apos;assistant) et notre
           hébergeur. Les questions et images envoyées à l&apos;assistant sont transmises à Google
           pour produire la réponse. Ne partagez pas d&apos;informations sensibles dans l&apos;assistant.
         </p>

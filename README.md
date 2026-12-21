@@ -11,7 +11,7 @@ https://rosaine.vercel.app
 - Next.js et React
 - TypeScript
 - Tailwind CSS et composants UI
-- Supabase / Firebase selon les fonctionnalités
+- Firebase (authentification, Firestore, Storage) et un backend FastAPI (dossier `backend/`)
 
 ## Installation
 
