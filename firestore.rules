@@ -30,9 +30,13 @@ service cloud.firestore {
     function isParent() {
       return role() == 'parent';
     }
-    // Élève lui-même, ou adulte encadrant (parent, enseignant) ou admin.
-    function ownerOrSupervisor(ownerId) {
-      return signedIn() && (ownerId == me() || isTeacher() || isParent() || isAdmin());
+    // L'élève `studentId` figure dans la liste d'enfants liés du parent / tuteur connecté.
+    function isLinkedChild(studentId) {
+      return signedIn() && studentId in profile().get('linkedStudents', []);
+    }
+    // Données d'un élève : lui-même, son parent / tuteur lié, ou un admin.
+    function ownerOrParent(ownerId) {
+      return signedIn() && (ownerId == me() || isLinkedChild(ownerId) || isAdmin());
     }
 
     // ───────── Catalogue public (lecture) / admin (écriture) ─────────
@@ -50,10 +54,11 @@ service cloud.firestore {
     match /quizzes/{id}       { allow read: if signedIn(); allow write: if isAdmin(); }
 
     // ───────── Utilisateurs ─────────
-    // Lecture : tout utilisateur connecté (les recherches parent/enseignant par
-    // email en ont besoin). À restreindre en déplaçant ces recherches au backend.
+    // Un profil n'est lisible que par son propriétaire (ou un admin). Les parents,
+    // enseignants et élèves qui ont besoin du nom d'une personne liée passent par
+    // le backend (/directory), qui contrôle les droits côté serveur.
     match /users/{userId} {
-      allow read: if signedIn();
+      allow read: if signedIn() && (userId == me() || isAdmin());
 
       // À l'inscription : uniquement son propre profil, rôle non privilégié, plan gratuit.
       allow create: if signedIn()
@@ -73,7 +78,8 @@ service cloud.firestore {
 
     // ───────── Quotas : serveur et admin uniquement ─────────
     match /quotas/{userId} {
-      allow read: if signedIn() && (userId == me() || isAdmin());
+      allow get: if signedIn() && (userId == me() || isLinkedChild(userId) || isAdmin());
+      allow list: if isAdmin();
       allow write: if isAdmin();
     }
     match /usage_logs/{document=**} {
@@ -83,28 +89,28 @@ service cloud.firestore {
 
     // ───────── Inscriptions et progression de l'élève ─────────
     match /enrollments/{id} {
-      allow read: if ownerOrSupervisor(resource.data.id_user);
+      allow read: if ownerOrParent(resource.data.id_user);
       allow create: if signedIn() && request.resource.data.id_user == me();
       allow update: if false;
       allow delete: if signedIn() && (resource.data.id_user == me() || isAdmin());
     }
     match /progress/{id} {
-      allow read: if ownerOrSupervisor(resource.data.id_user);
+      allow read: if ownerOrParent(resource.data.id_user);
       allow create, update: if signedIn() && request.resource.data.id_user == me();
       allow delete: if signedIn() && (resource.data.id_user == me() || isAdmin());
     }
     match /videoProgress/{id} {
-      allow read: if ownerOrSupervisor(resource.data.userId);
+      allow read: if ownerOrParent(resource.data.userId);
       allow create, update: if signedIn() && request.resource.data.userId == me();
       allow delete: if isAdmin();
     }
     match /exerciseProgress/{id} {
-      allow read: if ownerOrSupervisor(resource.data.userId);
+      allow read: if ownerOrParent(resource.data.userId);
       allow create, update: if signedIn() && request.resource.data.userId == me();
       allow delete: if isAdmin();
     }
     match /quizResponses/{id} {
-      allow read: if ownerOrSupervisor(resource.data.userId);
+      allow read: if ownerOrParent(resource.data.userId);
       allow create, update: if signedIn() && request.resource.data.userId == me();
       allow delete: if isAdmin();
     }
@@ -126,7 +132,7 @@ service cloud.firestore {
 
     // ───────── Espace enseignant ─────────
     match /groups/{id} {
-      allow read: if signedIn();
+      allow read: if signedIn() && (resource.data.teacherId == me() || me() in resource.data.studentIds || isAdmin());
       allow create: if isTeacher() && request.resource.data.teacherId == me();
       allow update, delete: if signedIn() && (resource.data.teacherId == me() || isAdmin());
     }
@@ -143,12 +149,19 @@ service cloud.firestore {
 
     // Rendus : identifiant "<studentId>_<assignmentId>".
     match /submissions/{id} {
-      allow read: if ownerOrSupervisor(resource.data.studentId);
+      // Lecture : l'élève, son parent lié, l'enseignant qui a donné le devoir, ou un admin.
+      allow read: if ownerOrParent(resource.data.studentId)
+        || (signedIn() && exists(/databases/$(database)/documents/assignments/$(resource.data.assignmentId))
+            && get(/databases/$(database)/documents/assignments/$(resource.data.assignmentId)).data.teacherId == me())
+        || (signedIn() && exists(/databases/$(database)/documents/groups/$(resource.data.groupId))
+            && get(/databases/$(database)/documents/groups/$(resource.data.groupId)).data.teacherId == me());
       allow create: if signedIn()
         && request.resource.data.studentId == me()
         && id.matches('^' + me() + '_.*');
       // L'élève ne peut pas s'attribuer note, commentaire ou correction.
-      allow update: if isTeacher() || isAdmin()
+      allow update: if isAdmin()
+        || (signedIn() && exists(/databases/$(database)/documents/assignments/$(resource.data.assignmentId))
+            && get(/databases/$(database)/documents/assignments/$(resource.data.assignmentId)).data.teacherId == me())
         || (signedIn() && resource.data.studentId == me()
             && !request.resource.data.diff(resource.data).affectedKeys()
                  .hasAny(['grade', 'feedback', 'correctedAt']));

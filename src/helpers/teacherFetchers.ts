@@ -1,4 +1,5 @@
 import { db } from "@/firebase";
+import { lookupUsers } from "@/helpers/directoryApi";
 import {
   collection,
   addDoc,
@@ -56,12 +57,8 @@ export async function removeStudentFromGroup(groupId: string, studentId: string)
 }
 
 export async function findUserByEmail(email: string): Promise<{ uid: string; nom: string; prenom: string; email: string } | null> {
-  const q = query(collection(db, "users"), where("email", "==", email));
-  const snap = await getDocs(q);
-  if (snap.empty) return null;
-  const d = snap.docs[0];
-  const data = d.data();
-  return { uid: d.id, nom: data.nom || "", prenom: data.prenom || "", email: data.email || "" };
+  const [u] = await lookupUsers({ emails: [email] });
+  return u ? { uid: u.uid, nom: u.nom, prenom: u.prenom, email: u.email } : null;
 }
 
 // ── Assignments ───────────────────────────────────────────────────────────────

@@ -14,6 +14,10 @@ export const apiConfig = {
 
     // Endpoints
     endpoints: {
+        directory: {
+            users: '/directory/users',
+            ensureLinks: '/directory/link-requests/ensure',
+        },
         transcript: {
             getYoutubeTranscript: '/transcript/get_youtube_transcript',
         },

@@ -12,6 +12,7 @@ import {
 import ProtectTeacherRoute from "@/components/auth/ProtectTeacherRoute";
 import QuizBuilder from "@/components/teacher/QuizBuilder";
 import FileUploadZone from "@/components/teacher/FileUploadZone";
+import { lookupUsers } from "@/helpers/directoryApi";
 import { storagePaths } from "@/helpers/storageHelpers";
 import {
   createGroup, deleteGroup, renameGroup,
@@ -209,15 +210,10 @@ export default function TeacherPage() {
       const allStudentIds = [...new Set(loadedGroups.flatMap((g) => g.studentIds))];
       if (allStudentIds.length > 0) {
         const map: Record<string, StudentInfo> = {};
-        for (let i = 0; i < allStudentIds.length; i += 30) {
-          const snap = await getDocs(
-            query(collection(db, "users"), where(documentId(), "in", allStudentIds.slice(i, i + 30)))
-          );
-          snap.docs.forEach((d) => {
-            const data = d.data();
-            map[d.id] = { uid: d.id, nom: data.nom || "", prenom: data.prenom || "", email: data.email || "" };
-          });
-        }
+        const students = await lookupUsers({ ids: allStudentIds }).catch(() => []);
+        students.forEach((u) => {
+          map[u.uid] = { uid: u.uid, nom: u.nom, prenom: u.prenom, email: u.email };
+        });
         setStudentMap(map);
       }
 

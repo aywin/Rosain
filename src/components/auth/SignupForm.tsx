@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { ensureLinkRequests } from "@/helpers/directoryApi";
 import { useRouter } from "next/navigation";
 import { auth, db } from "@/firebase";
 import { createUserWithEmailAndPassword } from "firebase/auth";
@@ -159,29 +160,10 @@ export default function SignupForm() {
 }
 
 // ─── Vérifie si un parent attend cet email et crée un linkRequest ────────────
-async function createLinkRequestsIfNeeded(childId: string, childEmail: string) {
+async function createLinkRequestsIfNeeded(_childId: string, _childEmail: string) {
   try {
-    // Chercher tous les parents qui ont cet email en pending
-    const q = query(
-      collection(db, "users"),
-      where("pendingChildrenEmails", "array-contains", childEmail)
-    );
-    const snap = await getDocs(q);
-    if (snap.empty) return;
-
-    // Créer un linkRequest pour chaque parent trouvé
-    await Promise.all(
-      snap.docs.map((parentDoc) =>
-        addDoc(collection(db, "linkRequests"), {
-          parentId: parentDoc.id,
-          childId,
-          childEmail,
-          childName: "", // sera rempli côté parent depuis le doc user
-          status: "pending",
-          createdAt: serverTimestamp(),
-        })
-      )
-    );
+    // Le backend retrouve les parents en attente et crée les demandes de liaison.
+    await ensureLinkRequests();
   } catch (err) {
     console.error("Erreur createLinkRequestsIfNeeded:", err);
   }

@@ -9,6 +9,7 @@ import { MathJax } from "better-react-mathjax";
 import { preprocessLatex } from "@/components/admin/utils/latexUtils";
 import QuizPlayerEleve from "@/components/teacher/QuizPlayerEleve";
 import FileUploadZone from "@/components/teacher/FileUploadZone";
+import { lookupUsers } from "@/helpers/directoryApi";
 import { storagePaths } from "@/helpers/storageHelpers";
 import {
   BookOpen, FileText, ClipboardList, Clock, Loader2, ChevronRight,
@@ -171,15 +172,11 @@ export default function EleveDashboard() {
       // Fetch teacher names
       const teacherIds = [...new Set(assignList.map(a => a.teacherId).filter(Boolean))];
       if (teacherIds.length > 0) {
-        const snaps = await Promise.all(teacherIds.map(id => getDoc(doc(db, "users", id))));
+        const teachers = await lookupUsers({ ids: teacherIds }).catch(() => []);
         const tMap: Record<string, string> = {};
-        snaps.forEach((s, i) => {
-          if (s.exists()) {
-            const d = s.data();
-            tMap[teacherIds[i]] = `${d.prenom || ""} ${d.nom || ""}`.trim() || "Professeur";
-          } else {
-            tMap[teacherIds[i]] = "Professeur";
-          }
+        teacherIds.forEach((id) => {
+          const t = teachers.find((u) => u.uid === id);
+          tMap[id] = (t && `${t.prenom} ${t.nom}`.trim()) || "Professeur";
         });
         setTeacherMap(tMap);
       }

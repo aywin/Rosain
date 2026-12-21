@@ -1,5 +1,6 @@
 // src/helpers/parentFetchers.ts
 import { db } from "@/firebase";
+import { lookupUsers } from "@/helpers/directoryApi";
 import {
     collection,
     query,
@@ -34,10 +35,9 @@ export async function resolvePendingChildren(parentId: string): Promise<void> {
     // Chercher chaque email en parallèle (batches de BATCH_SIZE)
     for (let i = 0; i < pending.length; i += BATCH_SIZE) {
         const batch = pending.slice(i, i + BATCH_SIZE);
-        const q = query(collection(db, "users"), where("email", "in", batch));
-        const snap = await getDocs(q);
-        snap.docs.forEach((d) => resolved.push(d.id));
-        const foundEmails = snap.docs.map((d) => d.data().email);
+        const found = await lookupUsers({ emails: batch });
+        found.forEach((u) => resolved.push(u.uid));
+        const foundEmails = found.map((u) => u.email);
         batch.forEach((email) => {
             if (!foundEmails.includes(email)) stillPending.push(email);
         });
@@ -74,16 +74,14 @@ export async function getLinkedChildren(parentId: string): Promise<ChildInfo[]> 
 
     for (let i = 0; i < linkedStudents.length; i += BATCH_SIZE) {
         const batch = linkedStudents.slice(i, i + BATCH_SIZE);
-        const q = query(collection(db, "users"), where("__name__", "in", batch));
-        const snap = await getDocs(q);
-        snap.docs.forEach((d) => {
-            const data = d.data();
+        const found = await lookupUsers({ ids: batch });
+        found.forEach((u) => {
             children.push({
-                uid: d.id,
-                nom: data.nom || "",
-                prenom: data.prenom || "",
-                email: data.email || "",
-                lastLogin: data.lastLogin?.toDate?.() || null,
+                uid: u.uid,
+                nom: u.nom,
+                prenom: u.prenom,
+                email: u.email,
+                lastLogin: u.lastLogin ? new Date(u.lastLogin) : null,
             });
         });
     }
@@ -217,11 +215,8 @@ export async function getPendingLinkRequests(parentId: string): Promise<LinkRequ
             const data = d.data();
             let childName = data.childName || "";
             if (!childName && data.childId) {
-                const childSnap = await getDoc(doc(db, "users", data.childId));
-                if (childSnap.exists()) {
-                    const cd = childSnap.data();
-                    childName = `${cd.prenom || ""} ${cd.nom || ""}`.trim();
-                }
+                const [child] = await lookupUsers({ ids: [data.childId] }).catch(() => []);
+                if (child) childName = `${child.prenom} ${child.nom}`.trim();
             }
             return {
                 id: d.id,

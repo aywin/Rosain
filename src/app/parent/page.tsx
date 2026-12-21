@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { lookupUsers } from "@/helpers/directoryApi";
 import { useRouter } from "next/navigation";
 import { auth, db } from "@/firebase";
 import { onAuthStateChanged } from "firebase/auth";
@@ -398,14 +399,13 @@ export default function ParentDashboardPage() {
         // Retirer la notif
         setLinkRequests((prev) => prev.filter((r) => r.id !== req.id));
         // Charger et afficher la carte de l'enfant
-        const childSnap = await getDoc(doc(db, "users", req.childId));
-        if (childSnap.exists()) {
-            const cd = childSnap.data();
+        const [cd] = await lookupUsers({ ids: [req.childId] }).catch(() => []);
+        if (cd) {
             const childInfo = {
                 uid: req.childId,
-                nom: cd.nom || "",
-                prenom: cd.prenom || "",
-                email: cd.email || "",
+                nom: cd.nom,
+                prenom: cd.prenom,
+                email: cd.email,
             };
             const newData = await getChildFullData(childInfo);
             setChildrenData((prev) => {
@@ -424,23 +424,21 @@ export default function ParentDashboardPage() {
         if (!user) return { found: false };
 
         // Chercher si l'email correspond à un compte existant
-        const { collection, query, where, getDocs } = await import("firebase/firestore");
-        const q = query(collection(db, "users"), where("email", "==", email));
-        const snap = await getDocs(q);
+        const [found] = await lookupUsers({ emails: [email] }).catch(() => []);
 
         const parentRef = doc(db, "users", user.uid);
 
-        if (!snap.empty) {
+        if (found) {
             // Compte trouvé → lier directement
-            const childId = snap.docs[0].id;
+            const childId = found.uid;
             await updateDoc(parentRef, { linkedStudents: arrayUnion(childId) });
 
             // Recharger les données de ce nouvel enfant
             const childInfo = {
                 uid: childId,
-                nom: snap.docs[0].data().nom || "",
-                prenom: snap.docs[0].data().prenom || "",
-                email: snap.docs[0].data().email || "",
+                nom: found.nom,
+                prenom: found.prenom,
+                email: found.email,
             };
             const newChildData = await getChildFullData(childInfo);
             setChildrenData((prev) => {

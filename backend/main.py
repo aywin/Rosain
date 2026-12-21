@@ -23,6 +23,7 @@ from chat.quota_info import get_user_quotas  # ✅ Nouveau import
 
 # Import du router transcription
 from transcript import router as transcript_router
+from directory import router as directory_router
 
 app = FastAPI()
 
@@ -58,6 +59,9 @@ async def assistant_chat(request: AssistantRequest):
 
 # === ENDPOINTS TRANSCRIPTION ===
 app.include_router(transcript_router)
+
+# === ANNUAIRE (profils liés, contrôlé côté serveur) ===
+app.include_router(directory_router)
 
 @app.get("/")
 async def root():
