@@ -181,3 +181,46 @@ async def ensure_link_requests(authorization: Optional[str] = Header(None)):
     caller = await asyncio.to_thread(_verify, authorization)
     created = await asyncio.to_thread(_ensure_links_sync, caller)
     return {"created": created}
+
+
+# ── Devoirs d'un élève ────────────────────────────────────────────────────────
+def _jsonable(value: Any) -> Any:
+    """Convertit les types Firestore (dates, etc.) en JSON."""
+    if hasattr(value, "isoformat"):
+        return value.isoformat()
+    if isinstance(value, dict):
+        return {k: _jsonable(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_jsonable(v) for v in value]
+    return value
+
+
+def _student_assignments_sync(caller: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Devoirs destinés à l'élève : via ses groupes ou assignés individuellement."""
+    uid = caller["uid"]
+    group_ids = [
+        g.id
+        for g in db.collection("groups").where(filter=FieldFilter("studentIds", "array_contains", uid)).stream()
+    ]
+    found: Dict[str, Dict[str, Any]] = {}
+
+    def add(doc) -> None:
+        if doc.id not in found:
+            found[doc.id] = {"id": doc.id, **_jsonable(doc.to_dict() or {})}
+
+    for chunk in _chunks(group_ids, 30):
+        for d in db.collection("assignments").where(filter=FieldFilter("groupId", "in", chunk)).stream():
+            add(d)
+    for chunk in _chunks(group_ids, 10):
+        for d in db.collection("assignments").where(filter=FieldFilter("groupIds", "array_contains_any", chunk)).stream():
+            add(d)
+    for d in db.collection("assignments").where(filter=FieldFilter("studentIds", "array_contains", uid)).stream():
+        add(d)
+    return list(found.values())
+
+
+@router.get("/assignments/mine")
+async def my_assignments(authorization: Optional[str] = Header(None)):
+    caller = await asyncio.to_thread(_verify, authorization)
+    assignments = await asyncio.to_thread(_student_assignments_sync, caller)
+    return {"assignments": assignments}

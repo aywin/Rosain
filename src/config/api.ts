@@ -17,6 +17,7 @@ export const apiConfig = {
         directory: {
             users: '/directory/users',
             ensureLinks: '/directory/link-requests/ensure',
+            myAssignments: '/directory/assignments/mine',
         },
         transcript: {
             getYoutubeTranscript: '/transcript/get_youtube_transcript',

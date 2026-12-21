@@ -1,5 +1,5 @@
-import { db } from "@/firebase";
-import { lookupUsers } from "@/helpers/directoryApi";
+import { db, auth } from "@/firebase";
+import { lookupUsers, fetchMyAssignments } from "@/helpers/directoryApi";
 import {
   collection,
   addDoc,
@@ -91,39 +91,17 @@ export async function getTeacherSubmissions(assignmentIds: string[]): Promise<Su
 }
 
 export async function getGroupAssignments(groupId: string): Promise<Assignment[]> {
-  const [s1, s2] = await Promise.all([
-    getDocs(query(collection(db, "assignments"), where("groupId", "==", groupId))),
-    getDocs(query(collection(db, "assignments"), where("groupIds", "array-contains", groupId))),
-  ]);
-  const seen = new Set<string>();
-  const result: Assignment[] = [];
-  [...s1.docs, ...s2.docs].forEach((d) => {
-    if (!seen.has(d.id)) { seen.add(d.id); result.push({ id: d.id, ...d.data() } as Assignment); }
-  });
-  return result;
+  // Les règles Firestore n'autorisent la liste des devoirs qu'à leur enseignant :
+  // on charge ses devoirs puis on filtre par groupe.
+  const uid = auth.currentUser?.uid;
+  if (!uid) return [];
+  const mine = await getTeacherAssignments(uid);
+  return mine.filter((a) => a.groupId === groupId || a.groupIds?.includes(groupId));
 }
 
-export async function getStudentAssignments(studentId: string): Promise<Assignment[]> {
-  const groupSnap = await getDocs(
-    query(collection(db, "groups"), where("studentIds", "array-contains", studentId))
-  );
-  const groupIds = groupSnap.docs.map((d) => d.id);
-  const seen = new Set<string>();
-  const results: Assignment[] = [];
-  const push = (d: any) => { if (!seen.has(d.id)) { seen.add(d.id); results.push({ id: d.id, ...d.data() } as Assignment); } };
-
-  // Legacy groupId field
-  for (let i = 0; i < groupIds.length; i += 30) {
-    (await getDocs(query(collection(db, "assignments"), where("groupId", "in", groupIds.slice(i, i + 30))))).docs.forEach(push);
-  }
-  // New groupIds array
-  for (let i = 0; i < groupIds.length; i += 10) {
-    (await getDocs(query(collection(db, "assignments"), where("groupIds", "array-contains-any", groupIds.slice(i, i + 10))))).docs.forEach(push);
-  }
-  // Individual studentIds
-  (await getDocs(query(collection(db, "assignments"), where("studentIds", "array-contains", studentId)))).docs.forEach(push);
-
-  return results;
+export async function getStudentAssignments(_studentId: string): Promise<Assignment[]> {
+  // Calculé côté serveur (groupes de l'élève) : voir backend/directory/router.py
+  return (await fetchMyAssignments()) as Assignment[];
 }
 
 export async function deleteAssignment(assignmentId: string): Promise<void> {
@@ -280,13 +258,14 @@ export async function getTeacherDashboardData(teacherId: string) {
   const allAssignments: Assignment[] = [];
   const allSubmissions: Submission[] = [];
 
+  const teacherAssignments = await getTeacherAssignments(teacherId);
+  teacherAssignments
+    .filter((a) => a.groupId && groupIds.includes(a.groupId))
+    .forEach((a) => allAssignments.push(a));
+
   for (let i = 0; i < groupIds.length; i += 30) {
     const batch = groupIds.slice(i, i + 30);
-    const [aSnap, sSnap] = await Promise.all([
-      getDocs(query(collection(db, "assignments"), where("groupId", "in", batch))),
-      getDocs(query(collection(db, "submissions"), where("groupId", "in", batch))),
-    ]);
-    aSnap.docs.forEach((d) => allAssignments.push({ id: d.id, ...d.data() } as Assignment));
+    const sSnap = await getDocs(query(collection(db, "submissions"), where("groupId", "in", batch)));
     sSnap.docs.forEach((d) => allSubmissions.push({ id: d.id, ...d.data() } as Submission));
   }
   return { groups, assignments: allAssignments, submissions: allSubmissions };

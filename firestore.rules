@@ -136,13 +136,19 @@ service cloud.firestore {
       allow create: if isTeacher() && request.resource.data.teacherId == me();
       allow update, delete: if signedIn() && (resource.data.teacherId == me() || isAdmin());
     }
+    // Devoirs et contenus : un document se lit par son identifiant (non devinable,
+    // nécessaire à la page de l'élève), mais seuls leur enseignant et les admins
+    // peuvent les lister. La liste des devoirs d'un élève est calculée par le
+    // backend (/directory/assignments/mine).
     match /assignments/{id} {
-      allow read: if signedIn();
+      allow get: if signedIn();
+      allow list: if signedIn() && (resource.data.teacherId == me() || isAdmin());
       allow create: if isTeacher() && request.resource.data.teacherId == me();
       allow update, delete: if signedIn() && (resource.data.teacherId == me() || isAdmin());
     }
     match /teacherContent/{id} {
-      allow read: if signedIn();
+      allow get: if signedIn();
+      allow list: if signedIn() && (resource.data.teacherId == me() || isAdmin());
       allow create: if isTeacher() && request.resource.data.teacherId == me();
       allow update, delete: if signedIn() && (resource.data.teacherId == me() || isAdmin());
     }

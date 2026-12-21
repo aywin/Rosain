@@ -44,3 +44,13 @@ export async function ensureLinkRequests(): Promise<void> {
   });
   if (!res.ok) throw new Error(`Liaison indisponible (${res.status})`);
 }
+
+/** Devoirs de l'élève connecté (via ses groupes ou assignés individuellement). */
+export async function fetchMyAssignments(): Promise<any[]> {
+  const res = await fetch(buildApiUrl(apiConfig.endpoints.directory.myAssignments), {
+    headers: await authHeaders(),
+  });
+  if (!res.ok) throw new Error(`Devoirs indisponibles (${res.status})`);
+  const data = await res.json();
+  return data.assignments as any[];
+}
