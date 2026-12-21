@@ -9,7 +9,7 @@ export default function ProgressBar({ currentTime, duration, onSeek }: ProgressB
   const percentage = duration > 0 ? (currentTime / duration) * 100 : 0;
 
   return (
-    <div className="mt-4 w-full">
+    <div className="w-full bg-navy-900 px-4 pt-4">
       <input
         type="range"
         min={0}
@@ -23,19 +23,19 @@ export default function ProgressBar({ currentTime, duration, onSeek }: ProgressB
                    [&::-webkit-slider-thumb]:w-4
                    [&::-webkit-slider-thumb]:h-4
                    [&::-webkit-slider-thumb]:rounded-full
-                   [&::-webkit-slider-thumb]:bg-brand-600
+                   [&::-webkit-slider-thumb]:bg-brand-300
                    [&::-webkit-slider-thumb]:cursor-pointer
                    [&::-webkit-slider-thumb]:shadow-md
-                   [&::-webkit-slider-thumb]:hover:bg-brand-700
+                   [&::-webkit-slider-thumb]:hover:bg-white
                    [&::-moz-range-thumb]:w-4
                    [&::-moz-range-thumb]:h-4
                    [&::-moz-range-thumb]:rounded-full
-                   [&::-moz-range-thumb]:bg-brand-600
+                   [&::-moz-range-thumb]:bg-brand-300
                    [&::-moz-range-thumb]:border-0
                    [&::-moz-range-thumb]:cursor-pointer
                    "
         style={{
-          background: `linear-gradient(to right, #0F766E 0%, #0F766E ${percentage}%, #E2E8F0 ${percentage}%, #E2E8F0 100%)`,
+          background: `linear-gradient(to right, #2DD4BF 0%, #2DD4BF ${percentage}%, rgba(255,255,255,0.18) ${percentage}%, rgba(255,255,255,0.18) 100%)`,
         }}
       />
     </div>

@@ -27,7 +27,7 @@ export default function VideoControls({
   onNext,
 }: VideoControlsProps) {
   return (
-    <div className="mt-3 flex w-full items-center justify-between gap-2 rounded-xl bg-navy-900 px-3 py-2.5 text-white shadow-md md:px-4 md:py-3">
+    <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-2 bg-navy-900 px-3 py-3 text-white md:px-4">
 
       {/* Groupe gauche : contrôles de lecture */}
       <div className="flex items-center gap-1.5 md:gap-3">
@@ -73,7 +73,7 @@ export default function VideoControls({
       </div>
 
       {/* Centre : timer */}
-      <div className="font-mono text-xs md:text-sm flex-shrink-0">
+      <div className="flex-shrink-0 font-mono text-xs tabular-nums md:text-sm">
         <span className="text-brand-300">{formatTime(currentTime)}</span>
         <span className="text-slate-500 mx-1">/</span>
         <span className="text-slate-400">{formatTime(duration)}</span>
@@ -82,7 +82,7 @@ export default function VideoControls({
       {/* Bouton suivant */}
       <button
         onClick={onNext}
-        className="flex flex-shrink-0 items-center gap-1 rounded-lg border border-white/15 px-2.5 py-2 font-semibold transition hover:bg-white/10 md:gap-2 md:px-4"
+        className="ml-auto flex flex-shrink-0 items-center gap-1 rounded-lg bg-white/10 px-3 py-2 font-semibold text-white transition hover:bg-white/20 md:gap-2 md:px-4"
         title="Élément suivant"
         aria-label="Élément suivant"
       >

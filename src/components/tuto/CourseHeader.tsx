@@ -11,7 +11,7 @@ interface CourseHeaderProps {
 
 export default function CourseHeader({ courseId, titre, niveau, onToggleSidebar }: CourseHeaderProps) {
   return (
-    <header className="flex-shrink-0 bg-brand-700 text-white shadow-md">
+    <header className="flex-shrink-0 bg-gradient-to-r from-brand-800 via-brand-700 to-brand-600 text-white shadow-md">
       <div className="flex items-center gap-3 px-4 py-3">
         <button
           onClick={onToggleSidebar}

@@ -369,7 +369,7 @@ export default function TutoPage() {
         <div className="fixed inset-0 bg-black/30 z-20 lg:hidden" onClick={() => setSidebarOpen(false)} />
       )}
 
-      <div className="flex-1 flex flex-col bg-slate-50 relative overflow-y-auto">
+      <div className="relative flex flex-1 flex-col overflow-y-auto bg-gradient-to-b from-brand-50/60 via-slate-50 to-slate-50">
         <CourseHeader
           courseId={courseId}
           titre={course.titre}

@@ -429,11 +429,12 @@ export default function VideoPlayer({
   });
 
   return (
-    <div className="relative mx-auto flex w-full max-w-[min(56rem,calc((100dvh-24rem)*16/9))] min-w-[min(100%,20rem)] flex-col items-center">
+    <div className="relative mx-auto flex w-full max-w-5xl flex-col">
       {/* Titre */}
-      <h2 className="mb-4 w-full text-lg font-bold text-navy-800 md:mb-5 md:text-2xl">
-        {title}
-      </h2>
+      <div className="mb-4 md:mb-5">
+        <span className="badge bg-brand-100 text-brand-800">Vidéo</span>
+        <h2 className="mt-2 text-xl font-extrabold leading-tight text-navy-800 md:text-3xl">{title}</h2>
+      </div>
 
       {error ? (
         <p className="text-red-600 bg-red-50 px-4 py-3 rounded-lg border border-red-200">
@@ -442,7 +443,8 @@ export default function VideoPlayer({
       ) : (
         <>
           {/* ── Vidéo : plein écran sur mobile, 70% sur desktop ── */}
-          <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-black shadow-lg">
+          <div className="overflow-hidden rounded-2xl bg-navy-900 shadow-xl ring-1 ring-navy-900/10">
+          <div className="relative aspect-video w-full bg-black">
             <div ref={containerRef} className="pointer-events-none h-full w-full [&_iframe]:h-full [&_iframe]:w-full" />
             {!isPlayerReady && (
               <div className="absolute inset-0 z-[5] grid place-items-center bg-navy-900" role="status" aria-label="Chargement de la vidéo">
@@ -456,10 +458,7 @@ export default function VideoPlayer({
             />
           </div>
 
-          {/* ── Progress bar : même largeur que la vidéo ── */}
-          <div className="w-full">
-            <ProgressBar currentTime={currentTime} duration={duration} onSeek={handleSeek} />
-          </div>
+          <ProgressBar currentTime={currentTime} duration={duration} onSeek={handleSeek} />
 
           {/* ── Contrôles ── */}
           <VideoControls
@@ -471,6 +470,7 @@ export default function VideoPlayer({
             onSeekBackward={() => handleSeek(currentTime - 10)}
             onNext={() => onNextRef.current?.()}
           />
+          </div>
 
           {/* ── Décompte avant l'élément suivant ── */}
           {countdown !== null && (

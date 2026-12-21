@@ -148,19 +148,19 @@ export default function VideoTranscript({
 
   if (!transcript || transcript.length === 0) {
     return (
-      <div className="w-[90%] mt-8 mb-8 bg-white rounded-lg shadow p-6 text-slate-500 text-center">
-        <p>📝 Aucune transcription disponible pour cette vidéo</p>
+      <div className="card mb-8 mt-6 w-full p-6 text-center text-slate-500">
+        <p>Aucune transcription disponible pour cette vidéo</p>
       </div>
     );
   }
 
   return (
-    <div className="w-[90%] mt-8 mb-8 bg-white rounded-lg shadow overflow-hidden">
+    <div className="card mb-8 mt-6 w-full overflow-hidden">
       <div className="bg-slate-50 border-b px-6 py-3">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="font-semibold text-lg text-slate-800">
-              📝 Transcription de la vidéo
+              Transcription de la vidéo
             </h2>
             <p className="text-sm text-slate-600 mt-1">
               Cliquez sur un segment pour avancer dans la vidéo
