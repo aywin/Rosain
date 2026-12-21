@@ -4,6 +4,7 @@ import { X, Send, Camera, Upload, ImagePlus, Paperclip, Trash2, Plus, ChevronLef
 import { FaTimes } from "react-icons/fa";
 import { MathJax } from "better-react-mathjax";
 import { buildApiUrl, apiConfig } from "@/config/api";
+import { bearerHeader } from "@/helpers/directoryApi";
 import { auth, db } from "@/firebase";
 import { preprocessLatex } from "@/components/admin/utils/latexUtils";
 import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
@@ -214,7 +215,7 @@ const ExoAssistantPanel = memo(function ExoAssistantPanel({
             formData.append("file", file);
             const res = await fetch(
                 buildApiUrl(apiConfig.endpoints.assistant.extractExercise, { user_id: userId }),
-                { method: "POST", body: formData, signal: controller.signal }
+                { method: "POST", body: formData, signal: controller.signal, headers: await bearerHeader() }
             );
             if (res.status === 429) {
                 const d = await res.json();
@@ -332,7 +333,7 @@ const ExoAssistantPanel = memo(function ExoAssistantPanel({
             const history = messages.filter(m => !m.imagePreview && m.content).slice(-4).map(m => `${m.role === "user" ? "Élève" : "Assistant"}: ${m.content}`).join("\n");
             if (history) params.append("conversation_history", history);
             if (activeExercises.length > 0) params.append("active_exercises", JSON.stringify(activeExercises.map(ex => ({ id: ex.id, title: ex.title, order: ex.order || 0, statement: ex.statement || "", solution: ex.solution || "", difficulty: ex.difficulty || "", tags: ex.tags?.join(", ") || "", level: ex.level || "", subject: ex.subject || "", source: ex.source || "platform" }))));
-            const res = await fetch(buildApiUrl(apiConfig.endpoints.assistant.exo, Object.fromEntries(params)));
+            const res = await fetch(buildApiUrl(apiConfig.endpoints.assistant.exo, Object.fromEntries(params)), { headers: await bearerHeader() });
             if (res.status === 429) { const d = await res.json(); addMsg("assistant", `🚫 Limite quotidienne atteinte !\n\n⏰ Réinitialisation dans ${hoursUntilMidnight()}h${minutesUntilMidnight().toString().padStart(2, "0")}\n\n${d.quota?.plan === "gratuit" ? "🎯 Passez au plan Élève pour 150 questions/jour !" : ""}`); setLoading(false); textareaRef.current?.focus(); return; }
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();

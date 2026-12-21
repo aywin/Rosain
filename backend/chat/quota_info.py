@@ -1,14 +1,17 @@
 # backend/chat/quota_info.py
-from fastapi import Query
+from typing import Optional
+from fastapi import Query, Header
 from fastapi.responses import JSONResponse
 from datetime import datetime
 
 # Import centralisé depuis manager
+from manager.auth_guard import require_user
 from manager.quota_manager import check_quota
 
 
 async def get_user_quotas(
-    user_id: str = Query(..., description="ID de l'utilisateur (Firebase UID)")
+    user_id: str = Query(..., description="ID de l'utilisateur (Firebase UID)"),
+    authorization: Optional[str] = Header(None),
 ):
     """
     Récupère les quotas pour tous les assistants d'un utilisateur
@@ -21,6 +24,7 @@ async def get_user_quotas(
             "timestamp": str
         }
     """
+    await require_user(authorization, user_id)
     try:
         # Récupérer les quotas pour les deux assistants
         video_quota = await check_quota(user_id, "video_assistant")

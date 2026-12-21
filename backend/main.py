@@ -6,14 +6,13 @@ for _s in (sys.stdout, sys.stderr):
     if hasattr(_s, "reconfigure"):
         _s.reconfigure(encoding="utf-8")
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Header
 from fastapi.middleware.cors import CORSMiddleware
 import os
+from typing import Optional
 
 # Import des fonctions depuis les sous-modules (imports relatifs)
 from chat.video_assistant import (
-    ai_assistant_text,
-    course_recommendation,
     ai_assistant_text_post,
     AssistantRequest
 )
@@ -24,28 +23,30 @@ from chat.quota_info import get_user_quotas  # ✅ Nouveau import
 # Import du router transcription
 from transcript import router as transcript_router
 from directory import router as directory_router
+from manager.auth_guard import require_user
+
+# Origines autorisées : valeurs par défaut + variable ALLOWED_ORIGINS (séparées par des virgules)
+ALLOWED_ORIGINS = [
+    "http://localhost:3000",
+    "http://localhost:3001",
+    "https://rosaine-academy.org",
+    "https://www.rosaine-academy.org",
+    "https://rosaine-academy.vercel.app",
+    "https://rosaine.vercel.app",
+] + [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "").split(",") if o.strip()]
 
 app = FastAPI()
 
 # Configuration CORS SÉCURISÉE
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:3000",              # Développement local (React/Next.js)
-        "http://localhost:3001",              # Développement local (Svelte)
-        "http://localhost:8080",              # Développement local (Vue)
-        "https://rosaine-academy.org",        # Production
-        "https://www.rosaine-academy.org",    # Production avec www
-        "https://rosaine-academy.vercel.app", # Vercel preview (si déployé là)
-    ],
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
 
 # === ENDPOINTS CHAT ===
-app.get("/ai_assistant_text")(ai_assistant_text)
-app.get("/course_recommendation")(course_recommendation)
 app.get("/ai_assistant_exo")(ai_assistant_exo)
 app.post("/assistant/extract-exercise")(extract_exercise_from_image)
 
@@ -54,7 +55,8 @@ app.get("/quota")(get_user_quotas)
 
 # Route POST pour l'assistant avec transcription
 @app.post("/ai_assistant_chat")
-async def assistant_chat(request: AssistantRequest):
+async def assistant_chat(request: AssistantRequest, authorization: Optional[str] = Header(None)):
+    await require_user(authorization, request.user_id)
     return await ai_assistant_text_post(request)
 
 # === ENDPOINTS TRANSCRIPTION ===

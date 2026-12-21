@@ -1,10 +1,11 @@
 # backend/transcript/transcription.py
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Header
 from youtube_transcript_api import YouTubeTranscriptApi, NoTranscriptFound, TranscriptsDisabled
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 import re
 import os
 from manager.gemini_client import model as gemini_model
+from manager.auth_guard import require_admin
 from dotenv import load_dotenv
 
 # ✅ Charger la clé API depuis .env
@@ -145,11 +146,13 @@ IMPORTANT : Réponds UNIQUEMENT avec la transcription formatée, ligne par ligne
 async def get_youtube_transcript(
     video_id: str = Query(..., description="ID YouTube"),
     clean_math: bool = True,
-    format_for_mathjax: bool = True
+    format_for_mathjax: bool = True,
+    authorization: Optional[str] = Header(None),
 ) -> Dict[str, Any]:
     """
     Récupère la transcription YouTube avec formatage MathJax optionnel
     """
+    await require_admin(authorization)
     try:
         # Récupération de la transcription
         raw_segments = YouTubeTranscriptApi().fetch(
@@ -215,11 +218,13 @@ async def get_youtube_transcript(
 async def refresh_transcript(
     video_id: str = Query(...),
     current_segments_count: int = Query(0),
-    current_duration: float = Query(0)
+    current_duration: float = Query(0),
+    authorization: Optional[str] = Header(None),
 ) -> Dict[str, Any]:
     """
     Vérifie si une meilleure transcription est disponible
     """
+    await require_admin(authorization)
     try:
         raw_segments = YouTubeTranscriptApi().fetch(
             video_id,

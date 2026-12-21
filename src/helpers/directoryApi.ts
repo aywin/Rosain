@@ -9,6 +9,12 @@ export interface DirectoryUser {
   lastLogin?: string | null;
 }
 
+export async function bearerHeader(): Promise<Record<string, string>> {
+  const user = auth.currentUser;
+  if (!user) throw new Error("Utilisateur non connecté");
+  return { Authorization: `Bearer ${await user.getIdToken()}` };
+}
+
 async function authHeaders(): Promise<Record<string, string>> {
   const user = auth.currentUser;
   if (!user) throw new Error("Utilisateur non connecté");

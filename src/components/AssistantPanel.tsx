@@ -4,6 +4,7 @@ import { X, Send, Trash2 } from "lucide-react";
 import { MathJax } from "better-react-mathjax";
 import { preprocessLatex } from "@/components/admin/utils/latexUtils";
 import { apiConfig } from "@/config/api";
+import { bearerHeader } from "@/helpers/directoryApi";
 import { auth, db } from "@/firebase";
 import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
 
@@ -253,7 +254,7 @@ export default function AssistantPanel({ onClose, courseContext }: AssistantPane
       const apiUrl = `${apiConfig.baseUrl}${apiConfig.endpoints.assistant.chat}`;
       const res = await fetch(apiUrl, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...(await bearerHeader()) },
         body: JSON.stringify({
           user_id: userId,
           question: userMessage.content,

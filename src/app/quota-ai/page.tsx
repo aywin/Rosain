@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { auth } from "@/firebase";
 import { buildApiUrl, apiConfig } from "@/config/api";
+import { bearerHeader } from "@/helpers/directoryApi";
 import { BookOpen, Video, AlertCircle, CheckCircle, TrendingUp, RefreshCw, ArrowLeft } from "lucide-react";
 
 interface QuotaData {
@@ -34,7 +35,7 @@ export default function QuotaAIPage() {
 
         try {
             const apiUrl = buildApiUrl(apiConfig.endpoints.quota, { user_id: userId });
-            const res = await fetch(apiUrl);
+            const res = await fetch(apiUrl, { headers: await bearerHeader() });
 
             if (!res.ok) {
                 throw new Error(`Erreur ${res.status}`);

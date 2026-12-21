@@ -13,6 +13,7 @@ import {
 } from 'firebase/firestore';
 import { db } from '@/firebase';
 import { buildApiUrl, apiConfig } from '@/config/api';
+import { bearerHeader } from "@/helpers/directoryApi";
 
 interface Course {
   id: string;
@@ -81,7 +82,7 @@ export default function VideoForm({ courses, onVideoAdded }: VideoFormProps) {
         format_for_mathjax: 'true',
       });
 
-      const response = await fetch(apiUrl);
+      const response = await fetch(apiUrl, { headers: await bearerHeader() });
 
       if (!response.ok) {
         console.error('HTTP Error:', response.status, response.statusText);

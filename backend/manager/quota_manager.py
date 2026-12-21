@@ -11,14 +11,14 @@ load_dotenv()
 
 # ── Initialisation Firebase Admin ──────────────────────────────────────────────
 try:
-    credentials_path = os.getenv("GOOGLE_APPLICATION_CREDENTIALS")
-    if not credentials_path:
-        raise ValueError("❌ GOOGLE_APPLICATION_CREDENTIALS manquant dans .env")
-    if not os.path.exists(credentials_path):
-        raise FileNotFoundError(f"❌ Fichier credentials introuvable: {credentials_path}")
     if not firebase_admin._apps:
-        cred = credentials.Certificate(credentials_path)
-        firebase_admin.initialize_app(cred)
+        credentials_path = os.getenv("GOOGLE_APPLICATION_CREDENTIALS")
+        if credentials_path and os.path.exists(credentials_path):
+            # Local : fichier de compte de service
+            firebase_admin.initialize_app(credentials.Certificate(credentials_path))
+        else:
+            # Cloud Run : identifiants du service (Application Default Credentials)
+            firebase_admin.initialize_app()
     db = firestore.client()
     print("✅ Firestore initialisé avec Firebase Admin SDK")
 except Exception as e:

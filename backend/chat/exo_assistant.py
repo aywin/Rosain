@@ -1,6 +1,6 @@
 # chatbot/chat/exo_assistant.py
 
-from fastapi import Query, UploadFile, File
+from fastapi import Query, UploadFile, File, Header
 from fastapi.responses import JSONResponse
 from typing import Optional
 from datetime import datetime
@@ -10,6 +10,7 @@ from PIL import Image
 
 from google.genai import types
 from manager import model, model_json, log_question, log_success, log_error, log_info
+from manager.auth_guard import require_user
 from manager.quota_manager import check_quota, increment_quota, get_quota_warning_level
 from chat.json_utils import safe_json_loads
 from chat.exo_prompts import build_assistant_prompt, EXTRACTION_PROMPT
@@ -95,7 +96,9 @@ async def ai_assistant_exo(
     exo_tags: Optional[str] = Query(None),
     conversation_history: Optional[str] = Query(None),
     active_exercises: Optional[str] = Query(None),
+    authorization: Optional[str] = Header(None),
 ):
+    await require_user(authorization, user_id)
     try:
         log_info(f"Vérification quota pour user {user_id}", "🔒")
         # Questions texte → quota exo_assistant
@@ -170,7 +173,9 @@ async def ai_assistant_exo(
 async def extract_exercise_from_image(
     user_id: str = Query(...),
     file: UploadFile = File(...),
+    authorization: Optional[str] = Header(None),
 ):
+    await require_user(authorization, user_id)
     try:
         log_info(f"Extraction image pour user {user_id}", "📷")
         # Upload image → quota image_upload
