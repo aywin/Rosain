@@ -100,7 +100,7 @@ IMPORTANT : Réponds UNIQUEMENT avec la transcription formatée, ligne par ligne
 """
     
     try:
-        # ✅ Utilisation de gemini-2.5-flash
+        # Modèle configuré via GEMINI_MODEL (voir manager/gemini_client.py)
         response = gemini_model.generate_content(
             prompt,
             temperature=0.1,  # Faible pour plus de déterminisme
