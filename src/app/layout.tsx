@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import Toaster from "@/components/ui/Toaster";
 import { MathJaxContext } from "better-react-mathjax";
 import { mathJaxConfig } from "@/components/admin/utils/mathjaxConfig";
 
@@ -41,6 +42,7 @@ export default function RootLayout({
           </MathJaxContext>
         </main>
         <Footer />
+        <Toaster />
       </body>
     </html>
   );

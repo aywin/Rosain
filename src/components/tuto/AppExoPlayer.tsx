@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { X } from "lucide-react";
 import { AppExo } from "@/type/appexo";
+import { notify } from "@/lib/notify";
 
 interface AppExoPlayerProps {
   exo: AppExo;
@@ -31,7 +32,7 @@ export default function AppExoPlayer({ exo, courseId, onClose, onComplete }: App
         const chosen = answers[idx];
         if (chosen != null && q.options[chosen]?.isCorrect) score++;
       });
-      alert(`Score pour "${exo.title}" : ${score}/${exo.questions.length}`);
+      notify(`Score pour "${exo.title}" : ${score}/${exo.questions.length}`);
     }
 
     if (onComplete) onComplete(exo.id);

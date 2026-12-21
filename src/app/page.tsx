@@ -53,7 +53,7 @@ export default function HomePage() {
         <section
           className="relative py-20 px-6 text-center overflow-hidden rounded-3xl"
           style={{
-            backgroundImage: "linear-gradient(rgba(37, 54, 76, 0.75), rgba(37, 54, 76, 0.85)), url('https://cdn.pixabay.com/photo/2015/07/17/22/43/student-849825_1280.jpg')",
+            backgroundImage: "linear-gradient(135deg, #25364C 0%, #2B5A7E 55%, #1F77B0 100%)",
             backgroundSize: "cover",
             backgroundPosition: "center",
             backgroundRepeat: "no-repeat",

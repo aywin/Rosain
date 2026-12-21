@@ -8,6 +8,7 @@ import { collection, addDoc, doc, updateDoc } from "firebase/firestore";
 import QuizMetaForm from "./QuizMetaForm";
 import QuizQuestionsForm from "./QuizQuestionsForm";
 import { Course, Video, Question, Quiz } from "./types";
+import { notify } from "@/lib/notify";
 
 interface QuizFormProps {
   courses: Course[];
@@ -84,7 +85,7 @@ export default function QuizForm({
     const timestamp = (Number(minute) || 0) * 60 + (Number(second) || 0);
 
     if (!selectedVideo || questions.length === 0) {
-      alert("Veuillez sélectionner une vidéo et ajouter des questions.");
+      notify("Veuillez sélectionner une vidéo et ajouter des questions.");
       return;
     }
 
@@ -95,7 +96,7 @@ export default function QuizForm({
         timestamp,
         questions,
       });
-      alert("Quiz mis à jour !");
+      notify("Quiz mis à jour !");
     } else {
       await addDoc(collection(db, "quizzes"), {
         courseId: selectedCourse,
@@ -104,7 +105,7 @@ export default function QuizForm({
         questions,
         createdAt: new Date(),
       });
-      alert("Quiz enregistré !");
+      notify("Quiz enregistré !");
     }
 
     setQuestions([]);

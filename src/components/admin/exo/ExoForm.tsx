@@ -7,6 +7,7 @@ import LatexPreview from "./LatexPreview";
 import FileInputList from "./FileInputList";
 import { db } from "@/firebase";
 import { collection, query, where, getDocs } from "firebase/firestore";
+import { notify } from "@/lib/notify";
 
 interface ExoFormProps {
   onSubmit: (data: any) => Promise<void> | void;
@@ -66,7 +67,7 @@ export default function ExoForm({
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!formState.title.trim() || formState.course_ids.length === 0) {
-      alert("Veuillez renseigner un titre et au moins un cours");
+      notify("Veuillez renseigner un titre et au moins un cours");
       return;
     }
 

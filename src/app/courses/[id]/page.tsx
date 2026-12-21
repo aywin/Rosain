@@ -11,6 +11,7 @@ import {
   where,
   addDoc,
 } from "firebase/firestore";
+import { notify } from "@/lib/notify";
 
 interface Course {
   id: string;
@@ -132,10 +133,10 @@ export default function CoursePage() {
       });
 
       setEnrolled(true);
-      alert("Inscription au cours réussie !");
+      notify("Inscription au cours réussie !");
     } catch (err) {
       console.error("Erreur pendant l'inscription :", err);
-      alert("Une erreur est survenue pendant l'inscription.");
+      notify("Une erreur est survenue pendant l'inscription.");
     }
   };
 

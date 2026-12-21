@@ -334,7 +334,7 @@ function EmptyScreen({ router }: { router: any }) {
         Vous n'êtes inscrit à aucun cours pour l'instant. Explorez le catalogue pour commencer.
       </p>
       <button
-        onClick={() => router.push("/explorer")}
+        onClick={() => router.push("/courses")}
         className="bg-teal-700 hover:bg-teal-800 text-white px-6 py-2.5 text-sm font-semibold transition"
         style={{ borderRadius: 0 }}
       >

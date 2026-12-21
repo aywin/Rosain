@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { db } from "@/firebase";
 import { doc, getDoc } from "firebase/firestore";
+import { notify } from "@/lib/notify";
 
 interface Answer {
   text: string;
@@ -70,7 +71,7 @@ export default function Quizs({ quizId, onClose }: QuizsProps) {
     });
 
     if (allCorrect) {
-      alert("✅ Bravo, toutes les réponses sont correctes !");
+      notify("✅ Bravo, toutes les réponses sont correctes !");
       onClose();
     } else {
       setShowRetry(true);

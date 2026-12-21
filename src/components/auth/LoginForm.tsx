@@ -38,7 +38,9 @@ export default function LoginForm() {
         }
       }
 
-      router.push("/");
+      // Retour à la page demandée avant la connexion (chemin interne uniquement)
+      const next = new URLSearchParams(window.location.search).get("next");
+      router.push(next && next.startsWith("/") && !next.startsWith("//") ? next : "/");
     } catch (err: any) {
       const errorMessages: Record<string, string> = {
         "auth/invalid-email": "Adresse email invalide.",

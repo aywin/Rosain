@@ -13,6 +13,7 @@ import {
   where,
 } from "firebase/firestore";
 import LatexInput from "./LatexInput"; // ✅ ton input LaTeX
+import { notify } from "@/lib/notify";
 
 interface Option {
   text: string;
@@ -146,8 +147,8 @@ export default function AppExoForm({
   // 🔹 Sauvegarde
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title) return alert("Le titre est obligatoire");
-    if (!selectedCourse) return alert("Sélectionnez un cours");
+    if (!title) return notify("Le titre est obligatoire");
+    if (!selectedCourse) return notify("Sélectionnez un cours");
 
     const payload = {
       title,
@@ -171,7 +172,7 @@ export default function AppExoForm({
 
     resetForm();
     onExoSaved();
-    alert("Exercice enregistré !");
+    notify("Exercice enregistré !");
   };
 
   return (

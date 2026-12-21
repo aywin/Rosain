@@ -78,7 +78,8 @@ export default function SignupForm() {
 
       // 3️⃣ Si l'élève s'inscrit, vérifier si un parent l'attend
       if (form.role === "eleve") {
-        await createLinkRequestsIfNeeded(userId, emailLower);
+        // Sans attendre : le backend peut mettre quelques secondes à démarrer
+        void createLinkRequestsIfNeeded(userId, emailLower);
       }
 
       router.push("/");

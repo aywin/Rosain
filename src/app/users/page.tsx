@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { db } from "@/firebase";
 import { collection, getDocs, doc, updateDoc } from "firebase/firestore";
+import { notify } from "@/lib/notify";
 
 const ROLES = ["student", "tuteur", "parent", "superadmin"];
 
@@ -45,7 +46,7 @@ export default function UsersPage() {
       if (!res.ok) throw new Error(data.error || "Erreur inconnue");
       setUsers(prev => prev.filter(user => user.uid !== uid));
     } catch (err: any) {
-      alert("Erreur: " + err.message);
+      notify("Erreur: " + err.message);
     }
   };
 
@@ -55,7 +56,7 @@ export default function UsersPage() {
       await updateDoc(doc(db, "users", uid), { role: newRole });
       setUsers(prev => prev.map(u => u.uid === uid ? { ...u, role: newRole } : u));
     } catch (err: any) {
-      alert("Erreur: " + err.message);
+      notify("Erreur: " + err.message);
     } finally {
       setSavingRole(null);
       setEditingRole(null);
