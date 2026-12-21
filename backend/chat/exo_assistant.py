@@ -6,9 +6,9 @@ from typing import Optional
 from datetime import datetime
 import json
 import io
-import base64
 from PIL import Image
 
+from google.genai import types
 from manager import model, model_json, log_question, log_success, log_error, log_info
 from manager.quota_manager import check_quota, increment_quota, get_quota_warning_level
 from chat.json_utils import safe_json_loads
@@ -207,14 +207,11 @@ async def extract_exercise_from_image(
             image.save(buffer, format=image.format or "PNG")
             image_data = buffer.getvalue()
 
-        base64_image = base64.b64encode(image_data).decode("utf-8")
+        mime_type = f"image/{image.format.lower() if image.format else 'png'}"
 
         response = await model_json.generate_content_async([
             EXTRACTION_PROMPT,
-            {
-                "mime_type": f"image/{image.format.lower() if image.format else 'png'}",
-                "data": base64_image,
-            },
+            types.Part.from_bytes(data=image_data, mime_type=mime_type),
         ])
 
         extracted = safe_json_loads(response.text)

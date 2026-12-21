@@ -2,20 +2,13 @@ from fastapi import Query
 from fastapi.responses import JSONResponse
 from youtube_transcript_api import YouTubeTranscriptApi
 from youtube_transcript_api._errors import TranscriptsDisabled, NoTranscriptFound, VideoUnavailable
-import google.generativeai as genai
 import os
 from dotenv import load_dotenv
 
 load_dotenv()
 
-# Configuration du modèle
-api_key = os.getenv("GOOGLE_API_KEY")
-if not api_key:
-    raise ValueError("GOOGLE_API_KEY manquante dans le fichier .env")
-
-genai.configure(api_key=api_key)
-# ✅ CORRECTION : Utiliser le nom complet du modèle
-model = genai.GenerativeModel("models/gemini-2.5-flash")
+# Modèle Gemini partagé (SDK google-genai)
+from manager.gemini_client import model
 
 
 async def get_youtube_transcript(

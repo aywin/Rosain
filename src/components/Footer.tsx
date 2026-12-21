@@ -23,14 +23,7 @@ export default function Footer() {
           >
             contact@rosaineacademy.com
           </a>{" "}
-          | Téléphone :{" "}
-          <a
-            href="tel:+33123456789"
-            style={{ color: colors.primaryGreen }}
-            className="hover:underline"
-          >
-            01 23 45 67 89
-          </a>
+         
         </p>
         <p>
           <a

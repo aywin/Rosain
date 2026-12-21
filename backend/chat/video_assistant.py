@@ -4,12 +4,10 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from typing import Optional, List
 from datetime import datetime
-import time
 
 # Import centralisé depuis manager
 from manager import model, log_question, log_success, log_error, log_info
 from manager.quota_manager import check_quota, increment_quota, get_quota_warning_level
-import google.generativeai as genai
 
 
 # ===================== MODÈLES PYDANTIC =====================
@@ -263,107 +261,6 @@ Réponds de façon concise et pédagogique. Utilise $...$ pour les maths.
             "timestamp": datetime.now().isoformat()
         })
 
-    except AttributeError as e:
-        error_msg = f"Erreur de configuration de l'API: {str(e)}"
-        log_error(e, "Configuration API")
-        return JSONResponse(content={"error": error_msg}, status_code=500)
-    except Exception as e:
-        error_msg = f"Erreur lors de la génération: {str(e)}"
-        log_error(e, "Génération réponse")
-        return JSONResponse(content={"error": error_msg}, status_code=500)
-
-
-# ===================== IMAGE =====================
-
-async def ai_assistant_image(
-    user_id: str = Query(..., description="ID de l'utilisateur (Firebase UID)"),  # 🆕 AJOUTÉ
-    grade: Optional[str] = Query(None),
-    subject: Optional[str] = Query(None),
-    question: str = Query(...),
-    file_path: str = Query(...),
-    course_title: Optional[str] = Query(None),
-    course_level: Optional[str] = Query(None),
-    video_title: Optional[str] = Query(None)
-):
-    try:
-        # 🔒 Vérifier le quota
-        log_info(f"Vérification quota pour user {user_id}", "🔒")
-        quota_info = await check_quota(user_id, "image_upload")
-        
-        if not quota_info["allowed"]:
-            log_info(f"❌ Quota dépassé pour {user_id}", "🚫")
-            warning_level = get_quota_warning_level(quota_info["percentage"])
-            
-            return JSONResponse(
-                content={
-                    "error": "Quota quotidien dépassé",
-                    "message": "Vous avez atteint votre limite d'uploads d'images pour aujourd'hui.",
-                    "quota": {
-                        "used": quota_info["used"],
-                        "limit": quota_info["limit"],
-                        "remaining": quota_info["remaining"],
-                        "percentage": quota_info["percentage"],
-                        "warning_level": warning_level
-                    },
-                    "upgrade_url": "/pricing",
-                    "plan": quota_info["plan"]
-                },
-                status_code=429
-            )
-        
-        # Logging
-        log_question(question, f"IMAGE | Quota: {quota_info['used']}/{quota_info['limit']}")
-        log_info(f"Fichier: {file_path}", "📁")
-        
-        uploaded_file = genai.upload_file(path=file_path, display_name="image")
-        while uploaded_file.state.name == "PROCESSING":
-            time.sleep(5)
-            uploaded_file = genai.get_file(uploaded_file.name)
-
-        prompt = f"""
-Tu es un assistant pédagogique qui analyse des images/captures d'écran.
-
-CONTEXTE:
-Niveau: {grade or "Non spécifié"}
-Matière: {subject or "Non spécifié"}
-Cours: {course_title or "Non spécifié"}
-
-STYLE:
-- Ton bienveillant et encourageant
-- Phrases courtes et précises
-- Emojis pour structurer (💡 📝 ✅)
-- Utilise $...$ pour les formules mathématiques
-
-QUESTION: {question}
-
-Analyse l'image et réponds de façon pédagogique.
-"""
-        
-        response = await model.generate_content_async([prompt, uploaded_file])
-        
-        # ✅ Incrémenter le quota
-        await increment_quota(user_id, "image_upload")
-        
-        # Calculer le nouveau quota
-        new_used = quota_info["used"] + 1
-        new_remaining = quota_info["limit"] - new_used
-        new_percentage = round((new_used / quota_info["limit"]) * 100, 1) if quota_info["limit"] > 0 else 100
-        warning_level = get_quota_warning_level(new_percentage)
-        
-        log_success(f"Réponse image générée | Quota: {new_used}/{quota_info['limit']}")
-        
-        return JSONResponse(content={
-            "response": response.text,
-            "quota": {
-                "used": new_used,
-                "limit": quota_info["limit"],
-                "remaining": new_remaining,
-                "percentage": new_percentage,
-                "warning_level": warning_level
-            },
-            "timestamp": datetime.now().isoformat()
-        })
-        
     except AttributeError as e:
         error_msg = f"Erreur de configuration de l'API: {str(e)}"
         log_error(e, "Configuration API")

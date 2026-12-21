@@ -4,7 +4,7 @@ from youtube_transcript_api import YouTubeTranscriptApi, NoTranscriptFound, Tran
 from typing import List, Dict, Any
 import re
 import os
-import google.generativeai as genai
+from manager.gemini_client import model as gemini_model
 from dotenv import load_dotenv
 
 # ✅ Charger la clé API depuis .env
@@ -13,9 +13,6 @@ GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
 
 if not GOOGLE_API_KEY:
     print("⚠️ GOOGLE_API_KEY non trouvée dans .env - Le formatage MathJax sera désactivé")
-else:
-    genai.configure(api_key=GOOGLE_API_KEY)
-    print("✅ Gemini API configurée avec succès")
 
 router = APIRouter(prefix="/transcript", tags=["Transcription"])
 
@@ -104,13 +101,10 @@ IMPORTANT : Réponds UNIQUEMENT avec la transcription formatée, ligne par ligne
     
     try:
         # ✅ Utilisation de gemini-2.5-flash
-        model = genai.GenerativeModel('gemini-2.5-flash')
-        response = model.generate_content(
+        response = gemini_model.generate_content(
             prompt,
-            generation_config={
-                'temperature': 0.1,  # Faible pour plus de déterminisme
-                'top_p': 0.9,
-            }
+            temperature=0.1,  # Faible pour plus de déterminisme
+            top_p=0.9,
         )
         
         # Parser la réponse

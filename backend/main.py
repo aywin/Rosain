@@ -1,4 +1,11 @@
 # backend/main.py
+import sys
+
+# Les logs contiennent des emojis : force l'UTF-8 (console Windows en cp1252)
+for _s in (sys.stdout, sys.stderr):
+    if hasattr(_s, "reconfigure"):
+        _s.reconfigure(encoding="utf-8")
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 import os
@@ -6,7 +13,6 @@ import os
 # Import des fonctions depuis les sous-modules (imports relatifs)
 from chat.video_assistant import (
     ai_assistant_text,
-    ai_assistant_image,
     course_recommendation,
     ai_assistant_text_post,
     AssistantRequest
@@ -38,7 +44,6 @@ app.add_middleware(
 
 # === ENDPOINTS CHAT ===
 app.get("/ai_assistant_text")(ai_assistant_text)
-app.get("/ai_assistant_image")(ai_assistant_image)
 app.get("/course_recommendation")(course_recommendation)
 app.get("/ai_assistant_exo")(ai_assistant_exo)
 app.post("/assistant/extract-exercise")(extract_exercise_from_image)
