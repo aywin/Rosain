@@ -38,8 +38,8 @@ export default function ProfilePage() {
   const colors = {
     darkBlue: "#25364C",
     white: "#FFFFFF",
-    primaryBlue: "#1F77B0",
-    primaryGreen: "#568348ff",
+    primaryBlue: "#0F766E",
+    primaryGreen: "#4D8B3A",
   };
 
   useEffect(() => {
@@ -103,7 +103,8 @@ export default function ProfilePage() {
   const isParentOrTutor = userData.role === "parent" || userData.role === "tuteur";
 
   return (
-    <div className="min-h-screen bg-white text-gray-800">
+    <div className="min-h-screen bg-slate-50 text-gray-800">
+     <div className="container-page py-8">
       {/* Header */}
       <div className="rounded-xl shadow p-6 flex flex-col md:flex-row md:items-center md:justify-between mb-8"
         style={{ backgroundColor: colors.darkBlue, color: colors.white }}>
@@ -124,7 +125,7 @@ export default function ProfilePage() {
             Modifier
           </button>
           <button onClick={logout}
-            className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition">
+            className="border border-white/30 hover:bg-white/10 text-white px-4 py-2 rounded-lg transition">
             Déconnexion
           </button>
         </div>
@@ -140,7 +141,7 @@ export default function ProfilePage() {
       </div>
 
       {/* Quotas IA */}
-      <div className="rounded-xl shadow p-6 mb-8" style={{ backgroundColor: "#F0F9FF" }}>
+      <div className="rounded-xl border border-slate-200 p-6 mb-8" style={{ backgroundColor: "#FFFFFF" }}>
         <h2 className="text-xl font-semibold mb-2 flex items-center" style={{ color: colors.darkBlue }}>
           <BarChart3 className="mr-2" style={{ color: colors.primaryBlue }} /> Mes Quotas IA
         </h2>
@@ -153,15 +154,15 @@ export default function ProfilePage() {
 
       {/* ── Section parent / tuteur ── */}
       {isParentOrTutor && (
-        <div className="rounded-xl shadow p-6 mb-8" style={{ backgroundColor: "#F0FDFA" }}>
+        <div className="rounded-xl border border-slate-200 p-6 mb-8" style={{ backgroundColor: "#F0FDFA" }}>
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-semibold flex items-center gap-2" style={{ color: colors.darkBlue }}>
-              <Users className="w-5 h-5" style={{ color: "#0D9488" }} />
+              <Users className="w-5 h-5" style={{ color: "#0F766E" }} />
               Mes enfants
             </h2>
             <button onClick={() => router.push("/parent")}
               className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-white transition hover:opacity-90"
-              style={{ backgroundColor: "#0D9488" }}>
+              style={{ backgroundColor: "#0F766E" }}>
               <ExternalLink className="w-4 h-4" />
               Espace parent
             </button>
@@ -205,7 +206,7 @@ export default function ProfilePage() {
       )}
 
       {/* Informations */}
-      <div className="rounded-xl shadow p-6 mb-8" style={{ backgroundColor: "#F8FAFC" }}>
+      <div className="rounded-xl border border-slate-200 p-6 mb-8" style={{ backgroundColor: "#FFFFFF" }}>
         <h2 className="text-xl font-semibold mb-3" style={{ color: colors.darkBlue }}>Informations</h2>
         <p><span className="font-medium">École :</span> {userData.id_ecole || "—"}</p>
         <p>
@@ -226,6 +227,7 @@ export default function ProfilePage() {
           Voir mon dashboard
         </Link>
       </div>
+     </div>
     </div>
   );
 }
@@ -234,7 +236,7 @@ function StatCard({ icon, label, value, progress, barColor }: {
   icon: React.ReactNode; label: string; value: string | number; progress?: number; barColor?: string;
 }) {
   return (
-    <div className="bg-white rounded-xl shadow p-4 flex flex-col items-center justify-center text-center">
+    <div className="bg-white rounded-xl border border-slate-200 p-4 flex flex-col items-center justify-center text-center">
       <div className="mb-2">{icon}</div>
       <h3 className="text-gray-500">{label}</h3>
       <p className="text-xl font-semibold">{value}</p>

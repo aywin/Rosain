@@ -61,7 +61,7 @@ export default function QuizOverlay({
   return (
     <div className="absolute inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 p-4">
       <div className="w-full max-w-3xl max-h-[80vh] overflow-auto flex flex-col items-center
-                      bg-gradient-to-tr from-[#0D1B2A]/80 via-[#1B9AAA]/50 to-[#FF9F43]/30 
+                      bg-gradient-to-tr from-[#1B2A41]/80 via-[#0F766E]/50 to-[#FF9F43]/30 
                       rounded-3xl shadow-2xl p-6 text-white animate-fade-in">
         
         <h3 className="text-3xl font-bold mb-6 text-center animate-pulse">🎯 Quiz !</h3>
@@ -113,7 +113,7 @@ export default function QuizOverlay({
         {quizState === "answering" && (
           <button
             className={`mt-4 px-6 py-3 rounded-xl font-bold text-white transition
-                        ${allAnswered ? "bg-gradient-to-r from-[#1B9AAA] to-[#FF9F43] hover:opacity-90" 
+                        ${allAnswered ? "bg-gradient-to-r from-[#0F766E] to-[#FF9F43] hover:opacity-90" 
                                      : "bg-gray-500 cursor-not-allowed"}`}
             onClick={handleValidation}
             disabled={!allAnswered}
@@ -126,7 +126,7 @@ export default function QuizOverlay({
           <div className="text-center mt-4">
             <p className="text-green-400 font-bold mb-3 text-xl animate-pulse">🎉 Bravo ! Toutes vos réponses sont correctes !</p>
             <button
-              className="bg-gradient-to-r from-[#1B9AAA] to-[#FF9F43] px-6 py-3 rounded-xl font-semibold hover:opacity-90"
+              className="bg-gradient-to-r from-[#0F766E] to-[#FF9F43] px-6 py-3 rounded-xl font-semibold hover:opacity-90"
               onClick={handleContinue}
             >
               Continuer la vidéo →
@@ -145,7 +145,7 @@ export default function QuizOverlay({
                 Recommencer 🔄
               </button>
               <button
-                className="bg-gradient-to-r from-[#1B9AAA] to-[#FF9F43] px-5 py-2 rounded-xl font-semibold hover:opacity-90"
+                className="bg-gradient-to-r from-[#0F766E] to-[#FF9F43] px-5 py-2 rounded-xl font-semibold hover:opacity-90"
                 onClick={handleShowCorrection}
               >
                 Voir le corrigé 📖
@@ -158,7 +158,7 @@ export default function QuizOverlay({
           <div className="text-center mt-4">
             <p className="mb-4 font-medium">Voici le corrigé :</p>
             <button
-              className="bg-gradient-to-r from-[#1B9AAA] to-[#FF9F43] px-6 py-2 rounded-xl font-semibold hover:opacity-90"
+              className="bg-gradient-to-r from-[#0F766E] to-[#FF9F43] px-6 py-2 rounded-xl font-semibold hover:opacity-90"
               onClick={handleContinue}
             >
               Continuer la vidéo →

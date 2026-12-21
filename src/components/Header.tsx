@@ -37,8 +37,8 @@ export default function Header() {
   const router = useRouter();
 
   const colors = {
-    green: "#2C5F4D",
-    navy: "#00205B",
+    green: "#0F766E",
+    navy: "#25364C",
   };
 
   useEffect(() => {
@@ -278,7 +278,7 @@ export default function Header() {
                 href="/login"
                 className="px-6 py-2 rounded-lg text-white font-medium transition-colors shadow-sm"
                 style={{ backgroundColor: colors.green }}
-                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "#1e4d3c"}
+                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "#115E59"}
                 onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.green}
               >
                 Connexion

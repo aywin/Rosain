@@ -161,8 +161,8 @@ export default function ExoPlayer({ exoId, courseId, onNext, onSubmitted }: ExoP
   return (
     <MathJaxContext version={3} config={mathJaxConfig}>
       {/* ⚡ Suppression du transform: scale(0.85) hardcodé — rendu responsive natif */}
-      <div className="p-6 w-full max-w-3xl mx-auto bg-gradient-to-br from-[#0D1B2A]/5 via-white to-[#FF9F43]/10 rounded-2xl shadow-lg border border-gray-200">
-        <h1 className="text-2xl font-bold mb-6 text-center text-[#0D1B2A]">
+      <div className="p-6 w-full max-w-3xl mx-auto bg-gradient-to-br from-[#1B2A41]/5 via-white to-[#FF9F43]/10 rounded-2xl shadow-lg border border-gray-200">
+        <h1 className="text-2xl font-bold mb-6 text-center text-[#1B2A41]">
           📝 {exo.title}
         </h1>
 
@@ -172,7 +172,7 @@ export default function ExoPlayer({ exoId, courseId, onNext, onSubmitted }: ExoP
             className="h-2 rounded-full transition-all"
             style={{
               width: `${((currentQ + 1) / exo.questions.length) * 100}%`,
-              background: "linear-gradient(to right, #1B9AAA, #FF9F43)",
+              background: "linear-gradient(to right, #0F766E, #FF9F43)",
             }}
           />
         </div>
@@ -182,7 +182,7 @@ export default function ExoPlayer({ exoId, courseId, onNext, onSubmitted }: ExoP
 
         {/* Question */}
         <div className="bg-white shadow-md p-6 rounded-xl mb-6 border border-gray-100">
-          <p className="font-medium text-lg mb-4 text-[#0D1B2A]">
+          <p className="font-medium text-lg mb-4 text-[#1B2A41]">
             {currentQ + 1}.{" "}
             <MathJax dynamic>{ensureMathDelimiters(currentQuestion.question)}</MathJax>
           </p>
@@ -214,7 +214,7 @@ export default function ExoPlayer({ exoId, courseId, onNext, onSubmitted }: ExoP
                     disabled={showResult}
                     className="accent-teal-600"
                   />
-                  <span className="flex items-center gap-2 text-[#0D1B2A]">
+                  <span className="flex items-center gap-2 text-[#1B2A41]">
                     <MathJax dynamic>{ensureMathDelimiters(opt.text)}</MathJax>
                     {showResult && isChecked && isCorrect && (
                       <FaCheckCircle className="text-teal-500 flex-shrink-0" />
@@ -233,7 +233,7 @@ export default function ExoPlayer({ exoId, courseId, onNext, onSubmitted }: ExoP
         <div className="flex justify-between items-center mt-4">
           <button
             onClick={() => setCurrentQ((q) => Math.max(0, q - 1))}
-            className="bg-gray-200 text-[#0D1B2A] px-4 py-2 rounded-lg hover:bg-gray-300 disabled:opacity-50 transition"
+            className="bg-gray-200 text-[#1B2A41] px-4 py-2 rounded-lg hover:bg-gray-300 disabled:opacity-50 transition"
             disabled={currentQ === 0}
           >
             ← Précédent
@@ -242,7 +242,7 @@ export default function ExoPlayer({ exoId, courseId, onNext, onSubmitted }: ExoP
             <button
               onClick={() => setCurrentQ((q) => Math.min(exo.questions.length - 1, q + 1))}
               className="px-6 py-2 rounded-lg shadow text-white transition"
-              style={{ background: "linear-gradient(to right, #1B9AAA, #FF9F43)" }}
+              style={{ background: "linear-gradient(to right, #0F766E, #FF9F43)" }}
             >
               Suivant →
             </button>
@@ -250,7 +250,7 @@ export default function ExoPlayer({ exoId, courseId, onNext, onSubmitted }: ExoP
             <button
               onClick={handleSubmit}
               className="px-6 py-2 rounded-lg shadow text-white disabled:opacity-50 transition"
-              style={{ background: "linear-gradient(to right, #1B9AAA, #FF9F43)" }}
+              style={{ background: "linear-gradient(to right, #0F766E, #FF9F43)" }}
               disabled={submitted}
             >
               Soumettre
@@ -263,14 +263,14 @@ export default function ExoPlayer({ exoId, courseId, onNext, onSubmitted }: ExoP
           <div
             className="mt-8 p-6 rounded-xl shadow-md text-center"
             style={{
-              background: "linear-gradient(135deg, #1B9AAA20, #FF6B6B10, #FF9F4320)",
-              border: "1px solid #1B9AAA50",
+              background: "linear-gradient(135deg, #0F766E20, #FF6B6B10, #FF9F4320)",
+              border: "1px solid #0F766E50",
             }}
           >
-            <p className="font-bold text-lg text-[#0D1B2A]">
+            <p className="font-bold text-lg text-[#1B2A41]">
               Score : {score}/{total} ({Math.round((score / total) * 100)}%)
             </p>
-            <p className="mt-2 text-sm text-[#0D1B2A]">
+            <p className="mt-2 text-sm text-[#1B2A41]">
               {score / total >= 0.8
                 ? "Excellent 🚀"
                 : score / total >= 0.5
@@ -281,7 +281,7 @@ export default function ExoPlayer({ exoId, courseId, onNext, onSubmitted }: ExoP
             <div className="flex justify-center gap-3 mt-6">
               <button
                 onClick={handleReset}
-                className="bg-[#0D1B2A] text-white px-6 py-2 rounded-lg hover:bg-teal-700 transition"
+                className="bg-[#1B2A41] text-white px-6 py-2 rounded-lg hover:bg-teal-700 transition"
               >
                 Recommencer
               </button>
@@ -289,7 +289,7 @@ export default function ExoPlayer({ exoId, courseId, onNext, onSubmitted }: ExoP
                 <button
                   onClick={onNext}
                   className="px-6 py-2 rounded-lg shadow text-white transition"
-                  style={{ background: "linear-gradient(to right, #1B9AAA, #FF9F43)" }}
+                  style={{ background: "linear-gradient(to right, #0F766E, #FF9F43)" }}
                 >
                   Continuer →
                 </button>

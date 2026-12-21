@@ -72,10 +72,11 @@ export default function LoginForm() {
 
   return (
     <form
-      className="max-w-md mx-auto mt-20 bg-white p-8 rounded-xl shadow"
+      className="card mx-auto my-10 w-full max-w-md p-7 sm:p-9"
       onSubmit={handleLogin}
     >
-      <h2 className="text-2xl font-bold mb-4">Connexion</h2>
+      <h1 className="text-2xl font-bold text-navy-800">Connexion</h1>
+      <p className="mb-6 mt-1 text-sm text-slate-500">Heureux de vous revoir. Connectez-vous pour reprendre vos cours.</p>
 
       <input
         type="email"
@@ -84,7 +85,7 @@ export default function LoginForm() {
         required
         value={form.email}
         onChange={handleChange}
-        className="input mb-2 w-full"
+        className="input mb-3"
       />
 
       {!resetMode && (
@@ -95,32 +96,32 @@ export default function LoginForm() {
           required
           value={form.password}
           onChange={handleChange}
-          className="input mb-2 w-full"
+          className="input mb-3"
         />
       )}
 
-      {error && <div className="text-red-500 mb-2">{error}</div>}
-      {message && <div className="text-green-600 mb-2">{message}</div>}
+      {error && <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
+      {message && <div className="mb-3 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800">{message}</div>}
 
       {!resetMode ? (
-        <button type="submit" className="bg-teal-700 text-white px-4 py-2 rounded w-full hover:bg-teal-800 transition">
+        <button type="submit" className="btn btn-primary w-full">
           Se connecter
         </button>
       ) : (
-        <button type="button" className="bg-teal-700 text-white px-4 py-2 rounded w-full hover:bg-teal-800 transition" onClick={handleForgotPassword}>
+        <button type="button" className="btn btn-primary w-full" onClick={handleForgotPassword}>
           Envoyer le lien de réinitialisation
         </button>
       )}
 
-      <div className="text-right mt-2">
-        <span className="text-sm text-teal-700 underline cursor-pointer" onClick={handleForgotPassword}>
+      <div className="mt-3 text-right">
+        <span className="cursor-pointer text-sm font-medium text-brand-700 hover:underline" onClick={handleForgotPassword}>
           Mot de passe oublié ?
         </span>
       </div>
 
-      <div className="text-center mt-4">
+      <div className="mt-6 border-t border-slate-100 pt-5 text-center text-sm text-slate-600">
         Pas encore de compte ?{" "}
-        <span className="text-teal-700 underline cursor-pointer" onClick={() => router.push("/signup")}>
+        <span className="cursor-pointer font-semibold text-brand-700 hover:underline" onClick={() => router.push("/signup")}>
           S'inscrire
         </span>
       </div>

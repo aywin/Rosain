@@ -33,7 +33,7 @@ export default function PricingPage() {
 
   return (
     <div className="max-w-5xl mx-auto px-5 py-12">
-      <h1 className="text-3xl font-bold text-center mb-2" style={{ color: "#25364C" }}>
+      <h1 className="section-title text-center mb-2" >
         Nos formules
       </h1>
       <p className="text-center text-gray-600 mb-10">
@@ -48,8 +48,8 @@ export default function PricingPage() {
           {plans.map((p) => {
             const free = p.id === "gratuit";
             return (
-              <div key={p.id} className="bg-white rounded-2xl shadow border border-gray-100 p-6 flex flex-col">
-                <h2 className="text-xl font-semibold mb-1" style={{ color: "#25364C" }}>
+              <div key={p.id} className="card flex flex-col p-6">
+                <h2 className="mb-1 text-xl font-bold text-navy-800" >
                   {PLAN_LABELS[p.id] || p.id}
                 </h2>
                 <p className="text-sm text-gray-500 mb-4">{free ? "Disponible maintenant" : "Bientôt disponible"}</p>
@@ -59,11 +59,11 @@ export default function PricingPage() {
                   <li className="flex gap-2"><Check size={18} className="text-green-600 shrink-0 mt-0.5" />{p.image_upload ?? 0} images analysées par jour</li>
                 </ul>
                 {free ? (
-                  <Link href="/signup" className="mt-6 text-center rounded-lg px-4 py-2.5 font-semibold text-white" style={{ backgroundColor: "#1F77B0" }}>
+                  <Link href="/signup" className="btn btn-primary mt-6">
                     Commencer gratuitement
                   </Link>
                 ) : (
-                  <span className="mt-6 text-center rounded-lg px-4 py-2.5 font-semibold bg-gray-100 text-gray-500 cursor-not-allowed">
+                  <span className="btn mt-6 cursor-not-allowed bg-slate-100 text-slate-500">
                     Bientôt disponible
                   </span>
                 )}

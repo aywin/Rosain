@@ -96,22 +96,23 @@ export default function SignupForm() {
 
   return (
     <form
-      className="max-w-md mx-auto mt-12 bg-white p-8 rounded-xl shadow"
+      className="card mx-auto my-10 w-full max-w-md p-7 sm:p-9"
       onSubmit={handleSignup}
     >
-      <h2 className="text-2xl font-bold mb-4">Inscription</h2>
+      <h1 className="text-2xl font-bold text-navy-800">Créer un compte</h1>
+      <p className="mb-6 mt-1 text-sm text-slate-500">Gratuit, sans carte bancaire.</p>
 
       <input type="text" name="nom" placeholder="Nom" required value={form.nom}
-        onChange={handleChange} className="input mb-2 w-full" />
+        onChange={handleChange} className="input mb-3" />
       <input type="text" name="prenom" placeholder="Prénom" required value={form.prenom}
-        onChange={handleChange} className="input mb-2 w-full" />
+        onChange={handleChange} className="input mb-3" />
       <input type="email" name="email" placeholder="Email" required value={form.email}
-        onChange={handleChange} className="input mb-2 w-full" />
+        onChange={handleChange} className="input mb-3" />
       <input type="password" name="password" placeholder="Mot de passe" required value={form.password}
-        onChange={handleChange} className="input mb-4 w-full" />
+        onChange={handleChange} className="input mb-4" />
 
-      <label className="block mb-2 font-semibold">Je suis :</label>
-      <select name="role" value={form.role} onChange={handleChange} className="input mb-4 w-full">
+      <label className="mb-1.5 block text-sm font-semibold text-navy-800">Je suis :</label>
+      <select name="role" value={form.role} onChange={handleChange} className="input mb-4">
         <option value="eleve">Élève</option>
         <option value="parent">Parent</option>
         <option value="tuteur">Tuteur</option>
@@ -119,7 +120,7 @@ export default function SignupForm() {
 
       {(form.role === "parent" || form.role === "tuteur") && (
         <div className="mb-4">
-          <label className="block font-semibold mb-2">Ajouter un enfant (optionnel)</label>
+          <label className="mb-2 block text-sm font-semibold text-navy-800">Ajouter un enfant (optionnel)</label>
           {childrenEmails.map((email, index) => (
             <div key={index} className="flex items-center mb-2">
               <input type="email" placeholder="Email de l'enfant" value={email}
@@ -132,26 +133,26 @@ export default function SignupForm() {
               }} className="ml-2 text-red-600 font-bold">❌</button>
             </div>
           ))}
-          <button type="button" onClick={addChildEmail} className="text-teal-700 underline">
+          <button type="button" onClick={addChildEmail} className="text-sm font-medium text-brand-700 hover:underline">
             + Ajouter un autre enfant
           </button>
         </div>
       )}
 
       {error && (
-        <div className="mb-4 p-3 rounded bg-red-100 text-red-700 border border-red-300">
+        <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           ⚠️ {error}
         </div>
       )}
 
       <button type="submit"
-        className="bg-teal-700 text-white px-4 py-2 rounded w-full hover:bg-teal-800 transition">
+        className="btn btn-primary w-full">
         S'inscrire
       </button>
 
-      <div className="text-center mt-2">
+      <div className="mt-6 border-t border-slate-100 pt-5 text-center text-sm text-slate-600">
         Déjà un compte ?{" "}
-        <span className="text-teal-700 underline cursor-pointer"
+        <span className="cursor-pointer font-semibold text-brand-700 hover:underline"
           onClick={() => router.push("/login")}>
           Se connecter
         </span>

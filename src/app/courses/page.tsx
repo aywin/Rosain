@@ -40,10 +40,10 @@ export default function CoursesPage() {
   const [showMore, setShowMore] = useState<Record<string, boolean>>({});
 
   const colors = {
-    green: "#2C5F4D",
+    green: "#0F766E",
     greenLight: "#E8F5E9",
-    navy: "#00205B",
-    navyLight: "#E3F2FD",
+    navy: "#25364C",
+    navyLight: "#E3EAF3",
   };
 
   useEffect(() => {
@@ -242,7 +242,7 @@ export default function CoursesPage() {
                         onClick={() => toggleShowMore(matiere)}
                         className="group flex items-center gap-3 px-6 py-3 text-white font-semibold rounded-lg shadow-md hover:shadow-lg transition-all duration-300 active:scale-95"
                         style={{ backgroundColor: colors.green }}
-                        onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "#1e4d3c"}
+                        onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "#115E59"}
                         onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.green}
                       >
                         <span>

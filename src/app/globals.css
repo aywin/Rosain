@@ -1,26 +1,54 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* -------------------------------
-   Custom variant for dark mode
--------------------------------- */
 @custom-variant dark (&:is(.dark *));
 
-/* -------------------------------
-   Inline theme variables
--------------------------------- */
+/* ===============================================================
+   Rosaine Academy — système de design
+   Teal = action principale · Marine = texte et fonds sombres · Vert = réussite
+   =============================================================== */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand-50: #F0FDFA;
+  --color-brand-100: #CCFBF1;
+  --color-brand-200: #99F6E4;
+  --color-brand-300: #5EEAD4;
+  --color-brand-400: #2DD4BF;
+  --color-brand-500: #14B8A6;
+  --color-brand-600: #0D9488;
+  --color-brand-700: #0F766E;
+  --color-brand-800: #115E59;
+  --color-brand-900: #134E4A;
+
+  --color-navy-50: #F3F6FA;
+  --color-navy-100: #E3EAF3;
+  --color-navy-200: #C5D2E4;
+  --color-navy-300: #9BB0CC;
+  --color-navy-400: #6C87AD;
+  --color-navy-500: #456287;
+  --color-navy-600: #34496A;
+  --color-navy-700: #2C3E59;
+  --color-navy-800: #25364C;
+  --color-navy-900: #1B2A41;
+  --color-navy-950: #121C2C;
+
+  --color-leaf-50: #F2FAEF;
+  --color-leaf-100: #DFF2D8;
+  --color-leaf-500: #65B04E;
+  --color-leaf-600: #509A3A;
+  --color-leaf-700: #3F7D2E;
+}
+
+/* Jetons utilisés par les composants shadcn (button.tsx…) */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-
-  /* Sidebar */
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -29,8 +57,6 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-
-  /* General colors */
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -49,108 +75,110 @@
   --color-card-foreground: var(--card-foreground);
 }
 
-/* -------------------------------
-   Light Mode Variables
--------------------------------- */
 :root {
-  --radius: 0.625rem;
-
-  --background: oklch(1 0 0);
-  --foreground: oklch(25% 0.02 250);
-  /* gris foncé lisible */
-
-  --card: var(--background);
-  --card-foreground: var(--foreground);
-  --popover: var(--background);
-  --popover-foreground: var(--foreground);
-
-  --primary: oklch(85% 0.12 350);
-  /* rose pastel doux */
-  --primary-foreground: oklch(25% 0.02 250);
-
-  --secondary: oklch(97% 0.04 350);
-  /* rose très pâle */
-  --secondary-foreground: var(--primary);
-
-  --muted: oklch(94% 0.03 345);
-  --muted-foreground: oklch(55% 0.03 320);
-
-  --accent: var(--secondary);
-  --accent-foreground: var(--primary);
-
-  --destructive: oklch(60% 0.18 25);
-  /* rouge doux */
-
-  --border: oklch(92% 0.01 345);
-  --input: var(--border);
-  --ring: oklch(80% 0.04 350);
-
-  /* Sidebar */
-  --sidebar: var(--primary-foreground);
-  --sidebar-foreground: var(--foreground);
-  --sidebar-primary: var(--primary);
-  --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: var(--secondary);
-  --sidebar-accent-foreground: var(--primary);
-  --sidebar-border: var(--border);
-  --sidebar-ring: var(--ring);
+  --radius: 0.75rem;
+  --background: #ffffff;
+  --foreground: #1e293b;
+  --card: #ffffff;
+  --card-foreground: #1e293b;
+  --popover: #ffffff;
+  --popover-foreground: #1e293b;
+  --primary: #0F766E;
+  --primary-foreground: #ffffff;
+  --secondary: #F0FDFA;
+  --secondary-foreground: #115E59;
+  --muted: #F1F5F9;
+  --muted-foreground: #64748b;
+  --accent: #F0FDFA;
+  --accent-foreground: #115E59;
+  --destructive: #dc2626;
+  --border: #e2e8f0;
+  --input: #cbd5e1;
+  --ring: #14B8A6;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #1e293b;
+  --sidebar-primary: #0F766E;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #F0FDFA;
+  --sidebar-accent-foreground: #115E59;
+  --sidebar-border: #e2e8f0;
+  --sidebar-ring: #14B8A6;
 }
 
-/* -------------------------------
-   Dark Mode Overrides
--------------------------------- */
-.dark {
-  --background: oklch(15% 0.02 250);
-  --foreground: oklch(97% 0.01 270);
-
-  --card: var(--primary);
-  --card-foreground: var(--foreground);
-  --popover: var(--primary);
-  --popover-foreground: var(--foreground);
-
-  --primary: oklch(60% 0.14 350);
-  /* rose un peu plus vif en dark */
-  --primary-foreground: oklch(97% 0.01 270);
-
-  --secondary: oklch(35% 0.08 350);
-  --secondary-foreground: var(--primary-foreground);
-
-  --muted: oklch(30% 0.05 350);
-  --muted-foreground: oklch(85% 0.02 350);
-
-  --accent: var(--secondary);
-  --accent-foreground: var(--foreground);
-
-  --destructive: oklch(45% 0.12 25);
-
-  --border: oklch(25% 0.01 0 / 0.2);
-  --input: var(--border);
-  --ring: oklch(50% 0.05 350);
-
-  /* Sidebar */
-  --sidebar: var(--primary);
-  --sidebar-foreground: var(--foreground);
-  --sidebar-primary: oklch(40% 0.1 350);
-  --sidebar-primary-foreground: var(--foreground);
-  --sidebar-accent: var(--secondary);
-  --sidebar-accent-foreground: var(--foreground);
-  --sidebar-border: var(--border);
-  --sidebar-ring: var(--ring);
-}
-
-/* -------------------------------
-   Base Tailwind Reset
--------------------------------- */
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
-
+  html {
+    scroll-behavior: smooth;
+  }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-sans);
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+    text-wrap: balance;
   }
 }
 
+/* ===============================================================
+   Composants communs : mêmes boutons, champs et cartes partout
+   =============================================================== */
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-6 lg:px-8;
+  }
+  .section {
+    @apply py-14 md:py-20;
+  }
+  .eyebrow {
+    @apply mb-3 inline-block text-xs font-bold uppercase tracking-[0.14em] text-brand-700;
+  }
+  .section-title {
+    @apply text-3xl font-bold text-navy-800 md:text-4xl;
+  }
+  .section-lead {
+    @apply mt-3 max-w-2xl text-base text-slate-600 md:text-lg;
+  }
+
+  .input {
+    @apply block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-xs transition;
+    @apply placeholder:text-slate-400;
+    @apply focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-600/15;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition;
+    @apply focus-visible:outline-none focus-visible:ring-4 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-lg {
+    @apply px-7 py-3.5 text-base;
+  }
+  .btn-primary {
+    @apply bg-brand-700 text-white shadow-sm hover:bg-brand-800 focus-visible:ring-brand-600/30;
+  }
+  .btn-secondary {
+    @apply border border-slate-300 bg-white text-navy-800 shadow-xs hover:bg-slate-50 focus-visible:ring-slate-300/50;
+  }
+  .btn-light {
+    @apply bg-white text-navy-900 shadow-sm hover:bg-brand-50 focus-visible:ring-white/40;
+  }
+  .btn-outline-light {
+    @apply border border-white/40 text-white hover:bg-white/10 focus-visible:ring-white/30;
+  }
+
+  .card {
+    @apply rounded-2xl border border-slate-200 bg-white shadow-sm;
+  }
+  .card-hover {
+    @apply transition duration-200 hover:-translate-y-0.5 hover:shadow-md;
+  }
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold;
+  }
+}
 
 .katex-display {
   margin: 0.25em 0 !important;

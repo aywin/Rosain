@@ -57,126 +57,70 @@ export default function CourseCard({ course, onEnroll }: Props) {
     }
   };
 
-  const defaultImgUrl =
-    "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=600";
-
   const isFree = freeCourseIds.includes(course.id);
+  const hasImg = !!(course.img && course.img.trim() !== "");
 
-  const colors = {
-    green: "#2C5F4D",
-    greenLight: "#E8F5E9",
-    greenText: "#1e4d3c",
-    navy: "#00205B",
-    navyLight: "#E3F2FD",
-  };
-
-  let config = {
-    buttonLabel: isFree ? "Accès libre" : "S'inscrire",
-    buttonIcon: isFree ? <FaUnlock /> : <FaLock />,
-    buttonBg: isFree ? colors.green : colors.navy,
-    buttonHover: isFree ? "#1e4d3c" : "#001A4D",
-    badge: isFree
-      ? { text: "Gratuit", bg: colors.greenLight, color: colors.greenText, icon: <FaUnlock /> }
-      : { text: "Premium", bg: colors.navyLight, color: colors.navy, icon: <FaLock /> },
-    cardBg: "bg-white",
-    cardBorder: "border-gray-200"
-  };
+  // Un seul jeu de styles : le statut change le badge et le libellé, pas la mise en page.
+  let badge = isFree
+    ? { text: "Gratuit", cls: "bg-leaf-100 text-leaf-700", icon: <FaUnlock size={10} /> }
+    : { text: "Premium", cls: "bg-navy-100 text-navy-700", icon: <FaLock size={10} /> };
+  let button = { label: isFree ? "Accès libre" : "S'inscrire", icon: isFree ? <FaUnlock size={13} /> : <FaLock size={13} /> };
 
   if (course.enrolled) {
     switch (course.progressStatus) {
       case "not_started":
-        config = {
-          buttonLabel: "Commencer",
-          buttonIcon: <FaPlay />,
-          buttonBg: "#E65100",
-          buttonHover: "#BF360C",
-          badge: { text: "Non commencé", bg: "#FFF3E0", color: "#E65100", icon: <FaClock /> },
-          cardBg: "bg-orange-50",
-          cardBorder: "border-orange-200"
-        };
+        badge = { text: "Non commencé", cls: "bg-amber-100 text-amber-800", icon: <FaClock size={10} /> };
+        button = { label: "Commencer", icon: <FaPlay size={12} /> };
         break;
-
       case "in_progress":
-        config = {
-          buttonLabel: "Continuer",
-          buttonIcon: <FaPlay />,
-          buttonBg: colors.navy,
-          buttonHover: "#001A4D",
-          badge: { text: "En cours", bg: colors.navyLight, color: colors.navy, icon: <FaClock /> },
-          cardBg: "bg-blue-50",
-          cardBorder: "border-blue-200"
-        };
+        badge = { text: "En cours", cls: "bg-brand-100 text-brand-800", icon: <FaClock size={10} /> };
+        button = { label: "Continuer", icon: <FaPlay size={12} /> };
         break;
-
       case "done":
-        config = {
-          buttonLabel: "Revoir",
-          buttonIcon: <FaCheckCircle />,
-          buttonBg: colors.green,
-          buttonHover: "#1e4d3c",
-          badge: { text: "Terminé", bg: colors.greenLight, color: colors.greenText, icon: <FaCheckCircle /> },
-          cardBg: "bg-green-50",
-          cardBorder: "border-green-200"
-        };
+        badge = { text: "Terminé", cls: "bg-leaf-100 text-leaf-700", icon: <FaCheckCircle size={10} /> };
+        button = { label: "Revoir", icon: <FaCheckCircle size={13} /> };
         break;
     }
   }
 
   return (
-    <div className={`group ${config.cardBg} border-2 ${config.cardBorder} rounded-xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden h-full`}>
-      <div className="relative p-5 flex flex-col h-full">
-        {/* Badge statut */}
-        <div className="absolute top-3 right-3 z-10">
-          <span
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-full shadow-sm backdrop-blur-sm"
-            style={{ backgroundColor: config.badge.bg, color: config.badge.color }}
-          >
-            {config.badge.icon}
-            {config.badge.text}
-          </span>
-        </div>
-
-        {/* Image */}
-        <div className="relative mb-4">
-          <div className="aspect-[4/3] rounded-lg overflow-hidden bg-gray-100 border border-gray-200 shadow-sm group-hover:shadow-md transition-shadow duration-300">
-            <img
-              src={course.img && course.img.trim() !== "" ? course.img : defaultImgUrl}
-              alt={course.titre}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-              loading="lazy"
-            />
+    <div className="card card-hover group flex h-full flex-col overflow-hidden">
+      {/* Visuel : image du cours ou aplat de marque (jamais la même photo pour tous) */}
+      <div className="relative aspect-[16/9] overflow-hidden bg-gradient-to-br from-navy-800 to-brand-700">
+        {hasImg ? (
+          <img
+            src={course.img}
+            alt={course.titre}
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            loading="lazy"
+          />
+        ) : (
+          <div className="grid h-full w-full place-items-center">
+            <FaPlay className="text-white/25" size={44} />
           </div>
-        </div>
+        )}
+        <span className={`badge absolute right-3 top-3 shadow-sm ${badge.cls}`}>
+          {badge.icon}
+          {badge.text}
+        </span>
+      </div>
 
-        {/* Titre */}
-        <h3 className="text-lg font-bold text-gray-800 mb-4 line-clamp-2 min-h-[3.5rem] leading-tight">
+      <div className="flex flex-1 flex-col p-5">
+        <h3 className="mb-4 line-clamp-2 min-h-[2.8rem] text-base font-bold leading-snug text-navy-800">
           {course.titre}
         </h3>
 
-        {/* Actions */}
-        <div className="mt-auto space-y-2.5">
-          {/* Bouton principal */}
-          <button
-            onClick={handleMainButton}
-            className="w-full text-white py-3.5 px-4 rounded-lg font-semibold text-base flex items-center justify-center gap-2 shadow-md hover:shadow-lg active:scale-95 transition-all duration-200"
-            style={{
-              backgroundColor: config.buttonBg,
-            }}
-            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = config.buttonHover}
-            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = config.buttonBg}
-          >
-            {config.buttonIcon}
-            <span>{config.buttonLabel}</span>
-            <FaArrowRight className="ml-auto" />
+        <div className="mt-auto space-y-2">
+          <button onClick={handleMainButton} className="btn btn-primary w-full">
+            {button.icon}
+            <span>{button.label}</span>
+            <FaArrowRight className="ml-auto" size={13} />
           </button>
-
-          {/* Lien détails */}
           <Link
             href={`/courses/${course.id}`}
-            className="block w-full text-center text-sm font-medium hover:underline transition-colors py-1"
-            style={{ color: colors.navy }}
+            className="block py-1 text-center text-sm font-medium text-slate-500 hover:text-brand-700"
           >
-            Voir les détails →
+            Voir les détails
           </Link>
         </div>
       </div>
