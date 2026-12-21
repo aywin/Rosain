@@ -159,7 +159,7 @@ export default function ExoList() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="min-h-[calc(100dvh-4rem)] flex items-center justify-center bg-gray-50">
         <div className="text-center">
           <FaSpinner className="animate-spin text-blue-500 text-4xl mx-auto mb-4" />
           <p className="text-gray-600 text-lg">Chargement des exercices...</p>
@@ -180,7 +180,7 @@ export default function ExoList() {
   ) : null;
 
   return (
-    <div className="flex h-screen overflow-hidden bg-gray-50">
+    <div className="flex h-[calc(100dvh-4rem)] overflow-hidden bg-gray-50">
 
       <div className="hidden md:flex flex-col h-full">
         <ExoSidebar

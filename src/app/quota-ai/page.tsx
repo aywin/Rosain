@@ -129,7 +129,7 @@ export default function QuotaAIPage() {
     // ✅ Afficher un loader pendant que Firebase charge
     if (authChecking || loading) {
         return (
-            <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 flex items-center justify-center">
+            <div className="min-h-[calc(100dvh-4rem)] bg-gradient-to-br from-green-50 to-blue-50 flex items-center justify-center">
                 <div className="text-center">
                     <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto mb-4"></div>
                     <p className="text-gray-600">Chargement des quotas...</p>
@@ -140,7 +140,7 @@ export default function QuotaAIPage() {
 
     if (error) {
         return (
-            <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 flex items-center justify-center p-4">
+            <div className="min-h-[calc(100dvh-4rem)] bg-gradient-to-br from-green-50 to-blue-50 flex items-center justify-center p-4">
                 <div className="bg-white rounded-lg shadow-lg p-8 max-w-md w-full text-center">
                     <AlertCircle className="text-red-600 mx-auto mb-4" size={48} />
                     <h2 className="text-2xl font-bold text-gray-800 mb-2">Erreur</h2>
@@ -158,7 +158,7 @@ export default function QuotaAIPage() {
     }
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 p-4 md:p-8">
+        <div className="min-h-[calc(100dvh-4rem)] bg-gradient-to-br from-green-50 to-blue-50 p-4 md:p-8">
             <div className="max-w-5xl mx-auto">
                 {/* Header */}
                 <div className="bg-white rounded-lg shadow-lg p-6 mb-6">

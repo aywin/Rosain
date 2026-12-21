@@ -34,7 +34,7 @@ export default function Sidebar({
   return (
     <div
       className={`
-        fixed lg:static top-0 left-0 h-full z-30
+        fixed lg:static top-16 lg:top-auto left-0 h-[calc(100dvh-4rem)] lg:h-full z-30
         transform transition-transform duration-300 ease-in-out
         ${isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
         bg-white border-r border-gray-200 w-72 flex flex-col shadow-xl lg:shadow-none

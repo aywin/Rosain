@@ -149,7 +149,7 @@ export default function EleveDashboard() {
   // ── Data fetch ──────────────────────────────────────────────────────────────
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (user) => {
-      if (!user) { router.push("/login"); return; }
+      if (!user) { router.replace("/login?next=%2Feleve"); return; }
       setUserId(user.uid);
 
       const snap = await getDoc(doc(db, "users", user.uid));
@@ -326,7 +326,7 @@ export default function EleveDashboard() {
   // ── Loading ─────────────────────────────────────────────────────────────────
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="min-h-[calc(100dvh-4rem)] flex items-center justify-center bg-gray-50">
         <Loader2 className="w-7 h-7 animate-spin text-teal-700" />
       </div>
     );
@@ -887,7 +887,7 @@ export default function EleveDashboard() {
 
   // ── Main render ─────────────────────────────────────────────────────────────
   return (
-    <div className="flex h-screen overflow-hidden bg-gray-100">
+    <div className="flex h-[calc(100dvh-4rem)] overflow-hidden bg-gray-100">
 
       {/* Mobile overlay */}
       {sidebarOpen && (

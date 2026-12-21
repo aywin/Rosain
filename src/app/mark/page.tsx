@@ -146,9 +146,9 @@ export default function MarkPage() {
     setOpenSections((prev) => ({ ...prev, [courseId]: !prev[courseId] }));
 
   // États de chargement et erreurs
-  if (loading) return <div className="flex min-h-screen items-center justify-center bg-gray-100"><div className="text-2xl font-semibold text-gray-600 animate-pulse">Chargement des activités...</div></div>;
+  if (loading) return <div className="flex min-h-[calc(100dvh-4rem)] items-center justify-center bg-gray-100"><div className="text-2xl font-semibold text-gray-600 animate-pulse">Chargement des activités...</div></div>;
   if (error) return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-100">
+    <div className="flex min-h-[calc(100dvh-4rem)] items-center justify-center bg-gray-100">
       <div className="text-center">
         <p className="text-2xl text-red-500 mb-4">{error}</p>
         <button onClick={() => window.location.reload()} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Réessayer</button>
@@ -156,7 +156,7 @@ export default function MarkPage() {
     </div>
   );
   if (!userId) return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-100">
+    <div className="flex min-h-[calc(100dvh-4rem)] items-center justify-center bg-gray-100">
       <div className="text-center">
         <p className="text-2xl text-red-500 mb-4">Connexion requise.</p>
         <button onClick={() => signInAnonymously(auth)} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Se connecter anonymement</button>
@@ -166,7 +166,7 @@ export default function MarkPage() {
 
   // Rendu principal
   return (
-    <div className="min-h-screen bg-gradient-to-b from-blue-50 to-gray-100 p-6">
+    <div className="min-h-[calc(100dvh-4rem)] bg-gradient-to-b from-blue-50 to-gray-100 p-6">
       <h1 className="mb-8 text-center text-4xl font-bold text-gray-800">📊 Mes Activités</h1>
 
       {enrollments.length === 0 ? (

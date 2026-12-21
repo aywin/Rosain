@@ -20,20 +20,21 @@ export async function getCourseProgress(userId: string) {
 }
 
 // ── Progression des vidéos ──
-// ⚡ Batch au lieu de N getDoc séquentiels
+// Les règles Firestore n'autorisent la lecture que si la requête prouve que les documents
+// appartiennent à l'utilisateur : on filtre donc sur `userId` (et non sur l'id du document).
 export async function getVideoProgress(
   userId: string,
   courseVideos: { id: string }[]
 ) {
   if (!userId || courseVideos.length === 0) return [];
 
-  const docIds = courseVideos.map((v) => `${userId}_${v.id}`);
+  const ids = courseVideos.map((v) => v.id);
   const results: any[] = [];
 
-  for (let i = 0; i < docIds.length; i += BATCH_SIZE) {
-    const batch = docIds.slice(i, i + BATCH_SIZE);
+  for (let i = 0; i < ids.length; i += BATCH_SIZE) {
+    const batch = ids.slice(i, i + BATCH_SIZE);
     const snap = await getDocs(
-      query(collection(db, "videoProgress"), where("__name__", "in", batch))
+      query(collection(db, "videoProgress"), where("userId", "==", userId), where("videoId", "in", batch))
     );
     snap.docs.forEach((d) => results.push({ id: d.id, ...d.data() }));
   }
@@ -54,21 +55,24 @@ export async function getQuizResponses(userId: string, courseId: string) {
 }
 
 // ── Progression des exercices ──
+// Chaque exercice a un document « dernière tentative » (id = uid_exo) et un « première tentative »
+// (id = uid_exo_first) : on ne garde que la dernière.
 export async function getExoProgress(
   userId: string,
   exoIds: string[]
 ) {
   if (!userId || exoIds.length === 0) return [];
 
-  const docIds = exoIds.map((id) => `${userId}_${id}`);
   const results: any[] = [];
 
-  for (let i = 0; i < docIds.length; i += BATCH_SIZE) {
-    const batch = docIds.slice(i, i + BATCH_SIZE);
+  for (let i = 0; i < exoIds.length; i += BATCH_SIZE) {
+    const batch = exoIds.slice(i, i + BATCH_SIZE);
     const snap = await getDocs(
-      query(collection(db, "exerciseProgress"), where("__name__", "in", batch))
+      query(collection(db, "exerciseProgress"), where("userId", "==", userId), where("exoId", "in", batch))
     );
-    snap.docs.forEach((d) => results.push({ id: d.id, ...d.data() }));
+    snap.docs.forEach((d) => {
+      if (d.data().attemptType !== "first") results.push({ id: d.id, ...d.data() });
+    });
   }
 
   return results;

@@ -17,7 +17,7 @@ export default function ExoPage() {
   };
 
   return (
-    <div className="p-6 max-w-5xl mx-auto space-y-8 bg-blue-50 min-h-screen">
+    <div className="p-6 max-w-5xl mx-auto space-y-8 bg-blue-50 min-h-[calc(100dvh-4rem)]">
       <h1 className="text-3xl font-bold text-gray-800 mb-6">
         📘 Gestion des Exercices
       </h1>

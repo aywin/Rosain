@@ -281,7 +281,7 @@ export default function PdfPage() {
             : { position: "absolute", width: "1px", height: "1px", overflow: "hidden", opacity: 0, pointerEvents: "none", zIndex: -1 };
 
     return (
-        <div className="h-screen flex flex-col bg-gray-100 overflow-hidden">
+        <div className="h-[calc(100dvh-4rem)] flex flex-col bg-gray-100 overflow-hidden">
 
             {/* ── Top bar ── */}
             <div className="flex items-center gap-2 md:gap-3 px-3 md:px-4 py-2 md:py-2.5 bg-white border-b shadow-sm flex-shrink-0">

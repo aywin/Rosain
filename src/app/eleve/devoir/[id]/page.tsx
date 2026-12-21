@@ -88,7 +88,7 @@ export default function DevoirPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="min-h-[calc(100dvh-4rem)] flex items-center justify-center bg-gray-50">
         <Loader2 className="w-7 h-7 animate-spin text-teal-700" />
       </div>
     );
@@ -100,7 +100,7 @@ export default function DevoirPage() {
   const hasQuiz = (assignment?.questions?.length || 0) > 0;
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-[calc(100dvh-4rem)] bg-gray-50">
       {/* Header */}
       <div className="bg-teal-700 text-white">
         <div className="max-w-2xl mx-auto px-4 sm:px-6 py-6">

@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useEffect, useRef } from "react";
-import { useRouter } from "next/navigation";
+import Image from "next/image";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import {
   User,
   Menu,
@@ -17,422 +18,364 @@ import {
   UserCircle,
   ChevronDown,
   TrendingUp,
-  Library
+  Library,
+  ListChecks,
+  FileText,
+  Sparkles,
+  Tag,
 } from "lucide-react";
 import { auth, db } from "@/firebase";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
-import Image from "next/image";
 import { isTeacher, isSuperAdmin, isStudent, isParent } from "@/utils/roles";
 
+type NavLeaf = { label: string; href: string; icon: React.ReactNode };
+type NavGroup = { id: string; label: string; icon: React.ReactNode; items: NavLeaf[] };
+type NavEntry = ({ kind: "link" } & NavLeaf) | ({ kind: "group" } & NavGroup);
+
+// Un lien est actif si l'URL courante est la sienne ou l'une de ses sous-pages.
+function isActive(pathname: string, href: string) {
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(href + "/");
+}
+
 export default function Header() {
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<{ nom?: string; prenom?: string; email?: string } | null>(null);
   const [role, setRole] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [mobileDropdown, setMobileDropdown] = useState<string | null>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
-  const closeDropdownTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const router = useRouter();
+  const pathname = usePathname() || "/";
 
-  const colors = {
-    green: "#0F766E",
-    navy: "#25364C",
-  };
-
+  // ── Session ──
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-      if (firebaseUser) {
-        const docRef = doc(db, "users", firebaseUser.uid);
-        const docSnap = await getDoc(docRef);
-        if (docSnap.exists()) {
-          const data = docSnap.data();
-          setUser({
-            nom: data.nom,
-            prenom: data.prenom,
-            email: data.email,
-          });
-          setRole(data.role?.trim() || null);
-        }
-      } else {
+    return onAuthStateChanged(auth, async (firebaseUser) => {
+      if (!firebaseUser) {
         setUser(null);
         setRole(null);
+        return;
+      }
+      // La session est connue tout de suite ; le profil complète ensuite.
+      setUser({ email: firebaseUser.email ?? undefined });
+      try {
+        const snap = await getDoc(doc(db, "users", firebaseUser.uid));
+        if (snap.exists()) {
+          const d = snap.data();
+          setUser({ nom: d.nom, prenom: d.prenom, email: d.email ?? firebaseUser.email });
+          setRole(d.role?.trim() || null);
+        }
+      } catch {
+        /* le menu reste utilisable sans le profil */
       }
     });
-    return () => unsubscribe();
   }, []);
 
+  // ── Fermer les menus à chaque changement de page ──
   useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
-        setUserMenuOpen(false);
-      }
-    };
-    if (userMenuOpen) document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [userMenuOpen]);
-
-  const toggleMobileMenu = () => setMobileOpen((prev) => !prev);
-  const closeMobileMenu = () => {
     setMobileOpen(false);
     setMobileDropdown(null);
-  };
-  const toggleUserMenu = () => setUserMenuOpen((prev) => !prev);
+    setUserMenuOpen(false);
+    setOpenDropdown(null);
+  }, [pathname]);
+
+  // ── Fermer le menu utilisateur au clic extérieur ou sur Échap ──
+  useEffect(() => {
+    if (!userMenuOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) setUserMenuOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setUserMenuOpen(false);
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [userMenuOpen]);
+
+  // ── Empêche le défilement de la page derrière le menu mobile ──
+  useEffect(() => {
+    document.body.style.overflow = mobileOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [mobileOpen]);
 
   const logout = async () => {
     await signOut(auth);
     setUser(null);
-    setUserMenuOpen(false);
+    setRole(null);
     router.push("/login");
   };
 
-  const menuItems = [
-    {
-      id: "explorer",
-      label: "Explorer",
-      icon: <Library size={18} />,
-      items: [
-        { label: "Tous les cours", href: "/courses", icon: <BookOpen size={16} /> },
-        { label: "Exercices", href: "/exercices", icon: <FileEdit size={16} /> },
-      ]
-    },
-    ...(user ? [{
-      id: "mon-travail",
-      label: "Mon travail",
-      icon: <ClipboardList size={18} />,
-      items: [
-        { label: "Mes cours", href: "/mycourses", icon: <BookOpen size={16} /> },
-        { label: "Ma progression", href: "/mark", icon: <TrendingUp size={16} /> },
-      ]
-    }] : []),
-  ];
+  // ── Navigation : une seule définition pour desktop et mobile ──
+  const nav: NavEntry[] = useMemo(
+    () => [
+      { kind: "link", label: "Accueil", href: "/", icon: <Home size={18} /> },
+      {
+        kind: "group",
+        id: "explorer",
+        label: "Explorer",
+        icon: <Library size={18} />,
+        items: [
+          { label: "Tous les cours", href: "/courses", icon: <BookOpen size={16} /> },
+          { label: "Exercices corrigés", href: "/exercices", icon: <FileEdit size={16} /> },
+          { label: "Exercices interactifs", href: "/app-exo", icon: <ListChecks size={16} /> },
+          { label: "Lecteur PDF", href: "/pdf", icon: <FileText size={16} /> },
+        ],
+      },
+      ...(user
+        ? ([
+            {
+              kind: "group",
+              id: "mon-travail",
+              label: "Mon travail",
+              icon: <ClipboardList size={18} />,
+              items: [
+                { label: "Mes cours", href: "/mycourses", icon: <BookOpen size={16} /> },
+                { label: "Ma progression", href: "/mark", icon: <TrendingUp size={16} /> },
+                { label: "Mon assistant IA", href: "/quota-ai", icon: <Sparkles size={16} /> },
+              ],
+            },
+          ] as NavEntry[])
+        : []),
+      { kind: "link", label: "Tarifs", href: "/pricing", icon: <Tag size={18} /> },
+      { kind: "link", label: "À propos", href: "/about", icon: <Info size={18} /> },
+    ],
+    [user]
+  );
+
+  // Espace dédié au rôle de la personne connectée
+  const spaces: (NavLeaf & { tone: "navy" | "brand" })[] = [];
+  if (isSuperAdmin(role)) spaces.push({ label: "Admin", href: "/admin", icon: <Settings size={18} />, tone: "navy" });
+  if (isTeacher(role) || isSuperAdmin(role))
+    spaces.push({ label: "Espace enseignant", href: "/teacher", icon: <BookOpen size={18} />, tone: "brand" });
+  if (isStudent(role)) spaces.push({ label: "Espace élève", href: "/eleve", icon: <ClipboardList size={18} />, tone: "brand" });
+  if (isParent(role)) spaces.push({ label: "Espace parent", href: "/parent", icon: <User size={18} />, tone: "brand" });
+
+  const groupActive = (g: NavGroup) => g.items.some((i) => isActive(pathname, i.href));
+  const toneClass = (t: "navy" | "brand") =>
+    t === "navy" ? "bg-navy-800 hover:bg-navy-900" : "bg-brand-700 hover:bg-brand-800";
+  const linkBase = "flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors";
+  const linkState = (active: boolean) =>
+    active ? "bg-brand-50 text-brand-800" : "text-slate-700 hover:bg-slate-100 hover:text-slate-900";
+
+  const displayName = user?.prenom || user?.email?.split("@")[0] || "Compte";
 
   return (
-    <header className="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-3 flex-shrink-0">
-            <Image
-              src="/logo.jpg"
-              alt="Logo"
-              width={40}
-              height={40}
-              className="rounded-full"
-            />
+    <header className="sticky top-0 z-50 border-b border-slate-200 bg-white shadow-sm">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex h-16 items-center justify-between">
+          <Link href="/" className="flex flex-shrink-0 items-center gap-3" aria-label="Rosaine Academy – accueil">
+            <Image src="/logo.jpg" alt="Rosaine Academy" width={40} height={40} className="rounded-full" priority />
           </Link>
 
-          {/* Navigation Desktop */}
-          <nav className="hidden lg:flex items-center gap-1">
-            <Link
-              href="/"
-              className="flex items-center gap-2 px-4 py-2 rounded-lg text-gray-700 hover:bg-gray-100 hover:text-gray-900 transition-colors"
-            >
-              <Home size={18} />
-              <span className="font-medium">Accueil</span>
-            </Link>
-
-            {menuItems.map((menu) => (
-              <div
-                key={menu.id}
-                className="relative"
-                onMouseEnter={() => {
-                  if (closeDropdownTimeout.current) clearTimeout(closeDropdownTimeout.current);
-                  setOpenDropdown(menu.id);
-                }}
-                onMouseLeave={() => {
-                  closeDropdownTimeout.current = setTimeout(() => setOpenDropdown(null), 200);
-                }}
-              >
-                <button
-                  id={`nav-${menu.id}`}
-                  className="flex items-center gap-2 px-4 py-2 rounded-lg text-gray-700 hover:bg-gray-100 hover:text-gray-900 transition-colors"
+          {/* ── Desktop ── */}
+          <nav className="hidden items-center gap-1 lg:flex" aria-label="Navigation principale">
+            {nav.map((entry) =>
+              entry.kind === "link" ? (
+                <Link
+                  key={entry.href}
+                  href={entry.href}
+                  aria-current={isActive(pathname, entry.href) ? "page" : undefined}
+                  className={`${linkBase} ${linkState(isActive(pathname, entry.href))}`}
                 >
-                  {menu.icon}
-                  <span className="font-medium">{menu.label}</span>
-                  <ChevronDown size={16} className={`transition-transform ${openDropdown === menu.id ? 'rotate-180' : ''}`} />
-                </button>
+                  {entry.icon}
+                  {entry.label}
+                </Link>
+              ) : (
+                <div
+                  key={entry.id}
+                  className="relative"
+                  onMouseEnter={() => {
+                    if (closeTimer.current) clearTimeout(closeTimer.current);
+                    setOpenDropdown(entry.id);
+                  }}
+                  onMouseLeave={() => {
+                    closeTimer.current = setTimeout(() => setOpenDropdown(null), 150);
+                  }}
+                  onKeyDown={(e) => e.key === "Escape" && setOpenDropdown(null)}
+                >
+                  <button
+                    id={`nav-${entry.id}`}
+                    aria-haspopup="menu"
+                    aria-expanded={openDropdown === entry.id}
+                    onClick={() => setOpenDropdown(openDropdown === entry.id ? null : entry.id)}
+                    className={`${linkBase} ${linkState(groupActive(entry))}`}
+                  >
+                    {entry.icon}
+                    {entry.label}
+                    <ChevronDown size={15} className={`transition-transform ${openDropdown === entry.id ? "rotate-180" : ""}`} />
+                  </button>
 
-                {openDropdown === menu.id && (
-                  <div className="absolute top-full left-0 mt-1 bg-white rounded-lg shadow-lg border border-gray-200 w-56 py-2">
-                    {menu.items.map((item) => (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        className="flex items-center gap-3 px-4 py-2 text-gray-700 hover:bg-gray-50 transition-colors"
-                      >
-                        {item.icon}
-                        <span>{item.label}</span>
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ))}
-
-            <Link
-              href="/about"
-              className="flex items-center gap-2 px-4 py-2 rounded-lg text-gray-700 hover:bg-gray-100 hover:text-gray-900 transition-colors"
-            >
-              <Info size={18} />
-              <span className="font-medium">À propos</span>
-            </Link>
+                  {openDropdown === entry.id && (
+                    <div role="menu" className="absolute left-0 top-full w-60 pt-1">
+                      <div className="rounded-xl border border-slate-200 bg-white py-2 shadow-lg">
+                        {entry.items.map((item) => (
+                          <Link
+                            key={item.href}
+                            href={item.href}
+                            role="menuitem"
+                            aria-current={isActive(pathname, item.href) ? "page" : undefined}
+                            className={`flex items-center gap-3 px-4 py-2 text-sm transition-colors ${
+                              isActive(pathname, item.href)
+                                ? "bg-brand-50 font-semibold text-brand-800"
+                                : "text-slate-700 hover:bg-slate-50"
+                            }`}
+                          >
+                            {item.icon}
+                            {item.label}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )
+            )}
           </nav>
 
-          {/* Actions Desktop */}
-          <div className="hidden lg:flex items-center gap-3">
-            {isSuperAdmin(role) && (
+          {/* ── Actions desktop ── */}
+          <div className="hidden items-center gap-2 lg:flex">
+            {spaces.map((s) => (
               <Link
-                href="/admin"
-                className="flex items-center gap-2 px-4 py-2 rounded-lg text-white transition-colors shadow-sm"
-                style={{ backgroundColor: colors.navy }}
-                onMouseEnter={(e) => e.currentTarget.style.opacity = "0.9"}
-                onMouseLeave={(e) => e.currentTarget.style.opacity = "1"}
+                key={s.href}
+                href={s.href}
+                className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-white shadow-sm transition-colors ${toneClass(s.tone)}`}
               >
-                <Settings size={18} />
-                <span className="font-medium">Admin</span>
+                {s.icon}
+                {s.label}
               </Link>
-            )}
-
-            {(isTeacher(role) || isSuperAdmin(role)) && (
-              <Link
-                href="/teacher"
-                className="flex items-center gap-2 px-4 py-2 rounded-lg text-white transition-colors shadow-sm"
-                style={{ backgroundColor: colors.green }}
-                onMouseEnter={(e) => e.currentTarget.style.opacity = "0.9"}
-                onMouseLeave={(e) => e.currentTarget.style.opacity = "1"}
-              >
-                <BookOpen size={18} />
-                <span className="font-medium">Espace enseignant</span>
-              </Link>
-            )}
-
-            {isStudent(role) && (
-              <Link
-                href="/eleve"
-                className="flex items-center gap-2 px-4 py-2 rounded-lg text-white transition-colors shadow-sm"
-                style={{ backgroundColor: colors.green }}
-                onMouseEnter={(e) => e.currentTarget.style.opacity = "0.9"}
-                onMouseLeave={(e) => e.currentTarget.style.opacity = "1"}
-              >
-                <ClipboardList size={18} />
-                <span className="font-medium">Espace élève</span>
-              </Link>
-            )}
-
-            {isParent(role) && (
-              <Link
-                href="/parent"
-                className="flex items-center gap-2 px-4 py-2 rounded-lg text-white transition-colors shadow-sm"
-                style={{ backgroundColor: colors.green }}
-                onMouseEnter={(e) => e.currentTarget.style.opacity = "0.9"}
-                onMouseLeave={(e) => e.currentTarget.style.opacity = "1"}
-              >
-                <User size={18} />
-                <span className="font-medium">Espace parent</span>
-              </Link>
-            )}
+            ))}
 
             {user ? (
               <div className="relative" ref={userMenuRef}>
                 <button
-                  onClick={toggleUserMenu}
-                  className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-900 transition-colors"
+                  onClick={() => setUserMenuOpen((v) => !v)}
+                  aria-haspopup="menu"
+                  aria-expanded={userMenuOpen}
+                  className="flex items-center gap-2 rounded-lg bg-slate-100 px-3 py-2 text-sm font-medium text-slate-900 transition-colors hover:bg-slate-200"
                 >
                   <User size={18} />
-                  <span className="font-medium">{user.prenom}</span>
-                  <ChevronDown size={16} className={`transition-transform ${userMenuOpen ? 'rotate-180' : ''}`} />
+                  {displayName}
+                  <ChevronDown size={15} className={`transition-transform ${userMenuOpen ? "rotate-180" : ""}`} />
                 </button>
 
                 {userMenuOpen && (
-                  <div className="absolute right-0 top-14 bg-white rounded-lg shadow-lg border border-gray-200 w-56 py-2">
-                    <div className="px-4 py-3 border-b border-gray-100">
-                      <p className="font-semibold text-gray-900">{user.prenom} {user.nom}</p>
-                      <p className="text-sm text-gray-500 truncate">{user.email}</p>
+                  <div role="menu" className="absolute right-0 top-full mt-2 w-60 rounded-xl border border-slate-200 bg-white py-2 shadow-lg">
+                    <div className="border-b border-slate-100 px-4 py-3">
+                      <p className="truncate font-semibold text-slate-900">{[user.prenom, user.nom].filter(Boolean).join(" ") || displayName}</p>
+                      <p className="truncate text-sm text-slate-500">{user.email}</p>
                     </div>
-
-                    <button
-                      onClick={() => {
-                        router.push("/profile");
-                        setUserMenuOpen(false);
-                      }}
-                      className="w-full flex items-center gap-3 px-4 py-2 text-gray-700 hover:bg-gray-50 transition-colors"
-                    >
-                      <UserCircle size={18} />
-                      <span>Mon profil</span>
-                    </button>
-
-                    <button
-                      onClick={logout}
-                      className="w-full flex items-center gap-3 px-4 py-2 text-red-600 hover:bg-red-50 transition-colors"
-                    >
-                      <LogOut size={18} />
-                      <span>Se déconnecter</span>
+                    <Link href="/profile" role="menuitem" className="flex items-center gap-3 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                      <UserCircle size={18} /> Mon profil
+                    </Link>
+                    <button onClick={logout} role="menuitem" className="flex w-full items-center gap-3 px-4 py-2 text-sm text-red-600 hover:bg-red-50">
+                      <LogOut size={18} /> Se déconnecter
                     </button>
                   </div>
                 )}
               </div>
             ) : (
-              <Link
-                href="/login"
-                className="px-6 py-2 rounded-lg text-white font-medium transition-colors shadow-sm"
-                style={{ backgroundColor: colors.green }}
-                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "#115E59"}
-                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.green}
-              >
+              <Link href="/login" className="btn btn-primary">
                 Connexion
               </Link>
             )}
           </div>
 
-          {/* Bouton Menu Mobile */}
+          {/* ── Bouton menu mobile ── */}
           <button
-            onClick={toggleMobileMenu}
-            className="lg:hidden p-2 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors"
-            aria-label="Menu"
+            onClick={() => setMobileOpen((v) => !v)}
+            className="rounded-lg p-2 text-slate-700 transition-colors hover:bg-slate-100 lg:hidden"
+            aria-label={mobileOpen ? "Fermer le menu" : "Ouvrir le menu"}
+            aria-expanded={mobileOpen}
           >
             {mobileOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
         </div>
       </div>
 
-      {/* Menu Mobile */}
+      {/* ── Menu mobile ── */}
       {mobileOpen && (
-        <div className="lg:hidden border-t border-gray-200 bg-white">
-          <div className="px-4 py-4 space-y-1">
+        <div className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-slate-200 bg-white lg:hidden">
+          <div className="space-y-1 px-4 py-4">
             {user && (
-              <div className="mb-4 p-3 bg-gray-50 rounded-lg">
-                <p className="font-semibold text-gray-900">{user.prenom} {user.nom}</p>
-                <p className="text-sm text-gray-500 truncate">{user.email}</p>
+              <div className="mb-3 rounded-lg bg-slate-50 p-3">
+                <p className="truncate font-semibold text-slate-900">{[user.prenom, user.nom].filter(Boolean).join(" ") || displayName}</p>
+                <p className="truncate text-sm text-slate-500">{user.email}</p>
               </div>
             )}
 
-            <Link
-              href="/"
-              onClick={closeMobileMenu}
-              className="flex items-center gap-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors"
-            >
-              <Home size={20} />
-              <span className="font-medium">Accueil</span>
-            </Link>
-
-            {menuItems.map((menu) => (
-              <div key={menu.id}>
-                <button
-                  onClick={() => setMobileDropdown(mobileDropdown === menu.id ? null : menu.id)}
-                  className="w-full flex items-center justify-between px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors"
+            {nav.map((entry) =>
+              entry.kind === "link" ? (
+                <Link
+                  key={entry.href}
+                  href={entry.href}
+                  aria-current={isActive(pathname, entry.href) ? "page" : undefined}
+                  className={`flex items-center gap-3 rounded-lg px-4 py-3 font-medium ${linkState(isActive(pathname, entry.href))}`}
                 >
-                  <div className="flex items-center gap-3">
-                    {menu.icon}
-                    <span className="font-medium">{menu.label}</span>
-                  </div>
-                  <ChevronDown
-                    size={20}
-                    className={`transition-transform ${mobileDropdown === menu.id ? 'rotate-180' : ''}`}
-                  />
-                </button>
+                  {entry.icon}
+                  {entry.label}
+                </Link>
+              ) : (
+                <div key={entry.id}>
+                  <button
+                    onClick={() => setMobileDropdown(mobileDropdown === entry.id ? null : entry.id)}
+                    aria-expanded={mobileDropdown === entry.id}
+                    className={`flex w-full items-center justify-between rounded-lg px-4 py-3 font-medium ${linkState(groupActive(entry))}`}
+                  >
+                    <span className="flex items-center gap-3">
+                      {entry.icon}
+                      {entry.label}
+                    </span>
+                    <ChevronDown size={20} className={`transition-transform ${mobileDropdown === entry.id ? "rotate-180" : ""}`} />
+                  </button>
+                  {mobileDropdown === entry.id && (
+                    <div className="ml-4 mt-1 space-y-1 border-l border-slate-200 pl-2">
+                      {entry.items.map((item) => (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          className={`flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm ${
+                            isActive(pathname, item.href) ? "bg-brand-50 font-semibold text-brand-800" : "text-slate-600 hover:bg-slate-50"
+                          }`}
+                        >
+                          {item.icon}
+                          {item.label}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )
+            )}
 
-                {mobileDropdown === menu.id && (
-                  <div className="ml-4 mt-1 space-y-1">
-                    {menu.items.map((item) => (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        onClick={closeMobileMenu}
-                        className="flex items-center gap-3 px-4 py-2 rounded-lg text-gray-600 hover:bg-gray-50 transition-colors"
-                      >
-                        {item.icon}
-                        <span>{item.label}</span>
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
+            {spaces.map((s) => (
+              <Link
+                key={s.href}
+                href={s.href}
+                className={`mt-2 flex items-center gap-3 rounded-lg px-4 py-3 font-semibold text-white ${toneClass(s.tone)}`}
+              >
+                {s.icon}
+                {s.label}
+              </Link>
             ))}
 
-            <Link
-              href="/about"
-              onClick={closeMobileMenu}
-              className="flex items-center gap-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors"
-            >
-              <Info size={20} />
-              <span className="font-medium">À propos</span>
-            </Link>
-
-            {isSuperAdmin(role) && (
-              <Link
-                href="/admin"
-                onClick={closeMobileMenu}
-                className="flex items-center gap-3 px-4 py-3 rounded-lg text-white transition-colors mt-2"
-                style={{ backgroundColor: colors.navy }}
-              >
-                <Settings size={20} />
-                <span className="font-medium">Administration</span>
-              </Link>
-            )}
-
-            {(isTeacher(role) || isSuperAdmin(role)) && (
-              <Link
-                href="/teacher"
-                onClick={closeMobileMenu}
-                className="flex items-center gap-3 px-4 py-3 rounded-lg text-white transition-colors mt-2"
-                style={{ backgroundColor: colors.green }}
-              >
-                <BookOpen size={20} />
-                <span className="font-medium">Espace enseignant</span>
-              </Link>
-            )}
-
-            {isStudent(role) && (
-              <Link
-                href="/eleve"
-                onClick={closeMobileMenu}
-                className="flex items-center gap-3 px-4 py-3 rounded-lg text-white transition-colors mt-2"
-                style={{ backgroundColor: colors.green }}
-              >
-                <ClipboardList size={20} />
-                <span className="font-medium">Espace élève</span>
-              </Link>
-            )}
-
-            {isParent(role) && (
-              <Link
-                href="/parent"
-                onClick={closeMobileMenu}
-                className="flex items-center gap-3 px-4 py-3 rounded-lg text-white transition-colors mt-2"
-                style={{ backgroundColor: colors.green }}
-              >
-                <User size={20} />
-                <span className="font-medium">Espace parent</span>
-              </Link>
-            )}
-
             {user ? (
-              <div className="pt-4 border-t border-gray-200 space-y-1 mt-4">
-                <button
-                  onClick={() => { router.push("/profile"); closeMobileMenu(); }}
-                  className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors"
-                >
-                  <UserCircle size={20} />
-                  <span className="font-medium">Mon profil</span>
-                </button>
-
-                <button
-                  onClick={() => { logout(); closeMobileMenu(); }}
-                  className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-red-600 hover:bg-red-50 transition-colors"
-                >
-                  <LogOut size={20} />
-                  <span className="font-medium">Se déconnecter</span>
+              <div className="mt-4 space-y-1 border-t border-slate-200 pt-4">
+                <Link href="/profile" className="flex items-center gap-3 rounded-lg px-4 py-3 font-medium text-slate-700 hover:bg-slate-100">
+                  <UserCircle size={20} /> Mon profil
+                </Link>
+                <button onClick={logout} className="flex w-full items-center gap-3 rounded-lg px-4 py-3 font-medium text-red-600 hover:bg-red-50">
+                  <LogOut size={20} /> Se déconnecter
                 </button>
               </div>
             ) : (
-              <Link
-                href="/login"
-                onClick={closeMobileMenu}
-                className="flex items-center justify-center gap-2 px-4 py-3 rounded-lg text-white font-medium transition-colors mt-4"
-                style={{ backgroundColor: colors.green }}
-              >
+              <Link href="/login" className="btn btn-primary mt-4 w-full">
                 Connexion
               </Link>
             )}

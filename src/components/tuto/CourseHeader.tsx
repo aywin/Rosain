@@ -1,46 +1,50 @@
-// src/components/tuto/Courseheader.tsx
-import { FaBars, FaGraduationCap, FaBook } from "react-icons/fa";
+// src/components/tuto/CourseHeader.tsx
+import Link from "next/link";
+import { FaBars, FaGraduationCap, FaChevronLeft } from "react-icons/fa";
 
 interface CourseHeaderProps {
+  courseId: string;
   titre: string;
   niveau: string;
   onToggleSidebar: () => void;
 }
 
-export default function CourseHeader({ titre, niveau, onToggleSidebar }: CourseHeaderProps) {
+export default function CourseHeader({ courseId, titre, niveau, onToggleSidebar }: CourseHeaderProps) {
   return (
-    <header className="bg-teal-700 text-white shadow-md flex-shrink-0">
-      <div className="flex items-center gap-3 px-4 py-3.5">
-
-        {/* Bouton menu mobile */}
+    <header className="flex-shrink-0 bg-brand-700 text-white shadow-md">
+      <div className="flex items-center gap-3 px-4 py-3">
         <button
           onClick={onToggleSidebar}
-          className="lg:hidden p-2 hover:bg-teal-600 transition flex-shrink-0"
-          style={{ borderRadius: 0 }}
-          aria-label="Menu"
+          className="flex-shrink-0 rounded-lg p-2 transition hover:bg-brand-600 lg:hidden"
+          aria-label="Afficher le contenu du cours"
         >
-          <FaBars className="w-5 h-5" />
+          <FaBars className="h-5 w-5" />
         </button>
 
-        {/* Icône livre */}
-        <div
-          className="hidden lg:flex w-9 h-9 bg-teal-600 items-center justify-center flex-shrink-0"
-          style={{ borderRadius: 0 }}
+        {/* Retour à la fiche du cours */}
+        <Link
+          href={`/courses/${courseId}`}
+          className="hidden flex-shrink-0 items-center gap-1.5 rounded-lg bg-white/10 px-3 py-2 text-sm font-medium transition hover:bg-white/20 lg:flex"
         >
-          <FaBook className="w-4 h-4 text-white" />
-        </div>
+          <FaChevronLeft className="h-3 w-3" />
+          Fiche du cours
+        </Link>
 
-        {/* Titre */}
-        <div className="flex-1 min-w-0">
-          <h1 className="text-base md:text-lg font-bold leading-tight line-clamp-1 text-white">
-            {titre}
-          </h1>
-          <div className="flex items-center gap-1.5 mt-0.5">
-            <FaGraduationCap className="w-3.5 h-3.5 text-teal-200 flex-shrink-0" />
-            <span className="text-xs text-teal-100 font-medium">{niveau}</span>
+        <div className="min-w-0 flex-1">
+          <h1 className="line-clamp-1 text-base font-bold leading-tight text-white md:text-lg">{titre}</h1>
+          <div className="mt-0.5 flex items-center gap-1.5">
+            <FaGraduationCap className="h-3.5 w-3.5 flex-shrink-0 text-brand-100" />
+            <span className="text-xs font-medium text-brand-100">{niveau}</span>
           </div>
         </div>
 
+        <Link
+          href={`/courses/${courseId}`}
+          className="flex-shrink-0 rounded-lg p-2 text-sm transition hover:bg-brand-600 lg:hidden"
+          aria-label="Fiche du cours"
+        >
+          <FaChevronLeft className="h-4 w-4" />
+        </Link>
       </div>
     </header>
   );

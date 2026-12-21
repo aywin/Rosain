@@ -97,13 +97,13 @@ export default function ProfilePage() {
 
   if (loading) return <LoadingHero colors={colors} />;
   if (!userData) return (
-    <div className="flex items-center justify-center min-h-screen text-red-500">Utilisateur introuvable.</div>
+    <div className="flex items-center justify-center min-h-[calc(100dvh-4rem)] text-red-500">Utilisateur introuvable.</div>
   );
 
   const isParentOrTutor = userData.role === "parent" || userData.role === "tuteur";
 
   return (
-    <div className="min-h-screen bg-slate-50 text-gray-800">
+    <div className="min-h-[calc(100dvh-4rem)] bg-slate-50 text-gray-800">
      <div className="container-page py-8">
       {/* Header */}
       <div className="rounded-xl shadow p-6 flex flex-col md:flex-row md:items-center md:justify-between mb-8"
@@ -251,7 +251,7 @@ function StatCard({ icon, label, value, progress, barColor }: {
 
 function LoadingHero({ colors }: { colors: any }) {
   return (
-    <div className="flex items-center justify-center min-h-screen text-white text-center"
+    <div className="flex items-center justify-center min-h-[calc(100dvh-4rem)] text-white text-center"
       style={{ backgroundColor: colors.darkBlue }}>
       <div className="text-xl animate-pulse">Chargement du profil...</div>
     </div>

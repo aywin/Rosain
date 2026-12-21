@@ -1,4 +1,5 @@
 "use client";
+import { notify } from "@/lib/notify";
 
 import { useEffect, useState } from "react";
 import { lookupUsers } from "@/helpers/directoryApi";
@@ -338,7 +339,7 @@ export default function ParentDashboardPage() {
     useEffect(() => {
         const unsub = onAuthStateChanged(auth, async (user) => {
             if (!user) {
-                router.push("/login");
+                router.replace("/login?next=%2Fparent");
                 return;
             }
 
@@ -352,7 +353,8 @@ export default function ParentDashboardPage() {
                 const userData = userSnap.data();
                 const { isParent } = await import("@/utils/roles");
                 if (!isParent(userData.role)) {
-                    router.push("/");
+                    notify("Cet espace est réservé aux comptes parents.", "error");
+                    router.replace("/");
                     return;
                 }
 
@@ -471,7 +473,7 @@ export default function ParentDashboardPage() {
 
     if (loading) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-gray-50">
+            <div className="min-h-[calc(100dvh-4rem)] flex items-center justify-center bg-gray-50">
                 <div className="flex flex-col items-center gap-3 text-gray-500">
                     <Loader2 className="w-8 h-8 animate-spin text-teal-700" />
                     <span className="text-sm">
@@ -483,7 +485,7 @@ export default function ParentDashboardPage() {
     }
 
     return (
-        <div className="min-h-screen bg-gray-50">
+        <div className="min-h-[calc(100dvh-4rem)] bg-gray-50">
             {/* Modal */}
             {showAddModal && (
                 <AddChildModal

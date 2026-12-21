@@ -73,7 +73,7 @@ export default function ExoSidebar({
     );
 
     return (
-        <aside className="w-64 bg-white border-r h-screen sticky top-0 flex flex-col">
+        <aside className="w-64 bg-white border-r h-[calc(100dvh-4rem)] sticky top-16 flex flex-col">
 
             {/* ══ SECTION OUTILS ══ */}
             <div className="flex-shrink-0 bg-gray-50 border-b-2 border-gray-200">

@@ -2,7 +2,10 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { useParams } from "next/navigation";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import { Lock, LogIn, SearchX, Inbox } from "lucide-react";
+import { notify } from "@/lib/notify";
 import { auth, db } from "@/firebase";
 import {
   collection,
@@ -21,6 +24,7 @@ import CourseHeader from "@/components/tuto/CourseHeader";
 import VideoPlayer from "@/components/tuto/VideoPlayer";
 import AssistantPanel from "@/components/AssistantPanel";
 import ExoPlayer from "@/components/tuto/ExoPlayer";
+import { getVideoProgress, getExoProgress } from "@/helpers/activityFetchers";
 
 interface TranscriptSegment {
   start: number;
@@ -51,8 +55,8 @@ const COMPLETION_THRESHOLD = 0.9;
 
 export default function TutoPage() {
   const params = useParams<{ id: string }>();
-  if (!params?.id) return <div className="p-12 text-red-600">ID manquant</div>;
-  const courseId = params.id;
+  const router = useRouter();
+  const courseId = params?.id ?? "";
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [showAssistant, setShowAssistant] = useState(false);
@@ -65,6 +69,9 @@ export default function TutoPage() {
   const [course, setCourse] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [allowed, setAllowed] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
+  const [courseLoaded, setCourseLoaded] = useState(false);
+  const [contentLoaded, setContentLoaded] = useState(false);
 
   const [transcripts, setTranscripts] = useState<Record<string, TranscriptSegment[]>>({});
   const [videoCurrentTime, setVideoCurrentTime] = useState(0);
@@ -90,13 +97,13 @@ export default function TutoPage() {
 
   // ── Accès ──
   useEffect(() => {
-    if (freeCourseIds.includes(courseId)) {
-      setAllowed(true);
-      setLoading(false);
-      return;
-    }
+    if (!courseId) return;
+    const isFree = freeCourseIds.includes(courseId);
     const unsub = auth.onAuthStateChanged(async (user) => {
+      setSignedIn(!!user);
+      // Même un cours gratuit exige un compte (les contenus ne sont lisibles que connecté).
       if (!user) { setAllowed(false); setLoading(false); return; }
+      if (isFree) { setAllowed(true); setLoading(false); return; }
       try {
         const snap = await getDocs(query(
           collection(db, "enrollments"),
@@ -112,17 +119,23 @@ export default function TutoPage() {
 
   // ── Cours ──
   useEffect(() => {
+    if (!courseId) return;
+    setCourseLoaded(false);
     getDoc(doc(db, "courses", courseId))
       .then(async (snap) => {
         if (snap.exists()) setCourse(await mapCourseWithNamesAuto(snap.id, snap.data()));
         else setCourse(null);
       })
-      .catch(() => setCourse(null));
+      .catch(() => setCourse(null))
+      .finally(() => setCourseLoaded(true));
   }, [courseId]);
 
   // ── Contenu ──
   useEffect(() => {
+    // Le contenu n'est chargé qu'une fois l'accès confirmé (pas de requêtes inutiles pour un refus).
+    if (!courseId || !allowed) return;
     const loadContent = async () => {
+      setContentLoaded(false);
       try {
         const [videoSnap, exoSnap] = await Promise.all([
           getDocs(query(collection(db, "videos"), where("courseId", "==", courseId))),
@@ -185,14 +198,37 @@ export default function TutoPage() {
         });
 
         setContent(merged);
-        if (merged.length > 0) setCurrent(0);
+        // Reprend à l'élément indiqué dans l'URL (?v=...) pour survivre à un rafraîchissement.
+        const wanted = new URLSearchParams(window.location.search).get("v");
+        const idx = wanted ? merged.findIndex((c) => c.id === wanted) : -1;
+        setCurrent(idx >= 0 ? idx : 0);
       } catch (error) {
         console.error("Erreur chargement contenu:", error);
         setContent([]);
+      } finally {
+        setContentLoaded(true);
       }
     };
     loadContent();
-  }, [courseId]);
+  }, [courseId, allowed]);
+
+  // Garde la position dans l'URL sans recharger la page ni polluer l'historique.
+  useEffect(() => {
+    if (current === null || !content[current]) return;
+    const url = new URL(window.location.href);
+    url.searchParams.set("v", content[current].id);
+    window.history.replaceState(window.history.state, "", url);
+  }, [current, content]);
+
+  // Fin du cours : le bouton « Suivant » du dernier élément ne doit pas rester sans effet.
+  const goNext = useCallback(() => {
+    if (current !== null && current + 1 < content.length) {
+      setCurrent(current + 1);
+      return;
+    }
+    notify("Bravo, vous avez terminé ce cours !");
+    router.push(signedIn ? "/mycourses" : "/courses");
+  }, [current, content.length, router, signedIn]);
 
   // ── Progressions — se déclenche quand userId ET IDs sont prêts ──
   // ⚡ Dépendances sur videoIds/exoIds (strings) pas sur videos (array d'objets)
@@ -202,63 +238,35 @@ export default function TutoPage() {
     if (videoIds.length === 0 && exoIds.length === 0) return;
 
     const loadProgress = async () => {
-      const batchSize = 30;
       const alreadyCompleted = new Set<string>();
       const positions: Record<string, number> = {};
 
-      // Vidéos
-      if (videoIds.length > 0) {
-        const progressIds = videoIds.map((vid) => `${userId}_${vid}`);
-        const results = await Promise.all(
-          Array.from({ length: Math.ceil(progressIds.length / batchSize) }, (_, i) =>
-            getDocs(query(
-              collection(db, "videoProgress"),
-              where("__name__", "in", progressIds.slice(i * batchSize, (i + 1) * batchSize))
-            ))
-          )
-        );
+      const [videoDocs, exoDocs] = await Promise.all([
+        getVideoProgress(userId, videoIds.map((id) => ({ id }))),
+        getExoProgress(userId, exoIds),
+      ]);
 
-        results.forEach((snap) =>
-          snap.docs.forEach((d: any) => {
-            const data = d.data();
-            if (!data.videoId) return;
+      videoDocs.forEach((data: any) => {
+        if (!data.videoId) return;
+        if (data.lastPosition) positions[data.videoId] = data.lastPosition;
 
-            if (data.lastPosition) positions[data.videoId] = data.lastPosition;
-
-            // ⚡ Complétion : completed===true OU lastPosition >= 90% de la durée totale
-            // On calcule : minutesWatched / (minutesWatched + minutesRemaining) >= 0.9
-            const total = (data.minutesWatched ?? 0) + (data.minutesRemaining ?? 0);
-            const watchedRatio = total > 0 ? (data.minutesWatched ?? 0) / total : 0;
-            if (data.completed === true || watchedRatio >= COMPLETION_THRESHOLD) {
-              alreadyCompleted.add(data.videoId);
-            }
-          })
-        );
-      }
-
-      // Exos
-      if (exoIds.length > 0) {
-        const progressIds = exoIds.map((id) => `${userId}_${id}`);
-        const results = await Promise.all(
-          Array.from({ length: Math.ceil(progressIds.length / batchSize) }, (_, i) =>
-            getDocs(query(
-              collection(db, "exerciseProgress"),
-              where("__name__", "in", progressIds.slice(i * batchSize, (i + 1) * batchSize))
-            ))
-          )
-        );
-        results.forEach((snap) =>
-          snap.docs.forEach((d: any) => {
-            if (d.data().exoId) alreadyCompleted.add(d.data().exoId);
-          })
-        );
-      }
+        // Complétion : completed === true OU au moins 90 % de la vidéo regardée
+        const total = (data.minutesWatched ?? 0) + (data.minutesRemaining ?? 0);
+        const watchedRatio = total > 0 ? (data.minutesWatched ?? 0) / total : 0;
+        if (data.completed === true || watchedRatio >= COMPLETION_THRESHOLD) {
+          alreadyCompleted.add(data.videoId);
+        }
+      });
+      exoDocs.forEach((data: any) => {
+        if (data.exoId) alreadyCompleted.add(data.exoId);
+      });
 
       setResumePositions(positions);
       if (alreadyCompleted.size > 0) setCompletedIds(alreadyCompleted);
     };
 
-    loadProgress();
+    // Une erreur de lecture de la progression ne doit jamais bloquer le cours.
+    loadProgress().catch((e) => console.error("Progression non chargée :", e));
   }, [userId, videoIds.join(","), exoIds.join(",")]);
   // .join(",") sérialise les arrays en string stable — React compare par valeur
 
@@ -292,15 +300,49 @@ export default function TutoPage() {
     [markCompleted]
   );
 
-  if (loading) return <div className="p-12 text-blue-600 font-semibold text-lg">Chargement…</div>;
-  if (!allowed) return <div className="p-12 text-red-600 font-semibold text-lg">Accès refusé</div>;
-  if (!course) return <div className="p-12 text-orange-600 font-semibold text-lg">Cours introuvable</div>;
-  if (content.length === 0) return <div className="p-12 text-red-600 font-semibold text-lg">Aucun contenu</div>;
+  if (!courseId)
+    return <Gate icon={<SearchX size={28} />} title="Cours introuvable" text="L'adresse de ce cours est incorrecte." actions={[{ href: "/courses", label: "Voir le catalogue" }]} />;
+  if (loading || !courseLoaded || (allowed && !contentLoaded))
+    return (
+      <div className="grid min-h-[60vh] place-items-center" role="status">
+        <span className="h-9 w-9 animate-spin rounded-full border-[3px] border-brand-100 border-t-brand-700" />
+      </div>
+    );
+  if (!course)
+    return <Gate icon={<SearchX size={28} />} title="Cours introuvable" text="Ce cours n'existe pas ou n'est plus disponible." actions={[{ href: "/courses", label: "Voir le catalogue" }]} />;
+  if (!allowed)
+    return signedIn ? (
+      <Gate
+        icon={<Lock size={28} />}
+        title="Ce cours est réservé aux inscrits"
+        text={`Inscrivez-vous à « ${course.titre} » depuis sa fiche pour y accéder.`}
+        actions={[{ href: `/courses/${courseId}`, label: "Voir la fiche du cours" }, { href: "/courses", label: "Catalogue", secondary: true }]}
+      />
+    ) : (
+      <Gate
+        icon={<LogIn size={28} />}
+        title="Connectez-vous pour accéder à ce cours"
+        text="Créez un compte gratuit ou connectez-vous pour suivre ce cours."
+        actions={[
+          { href: `/login?next=${encodeURIComponent(`/courses/${courseId}`)}`, label: "Se connecter" },
+          { href: "/signup", label: "Créer un compte", secondary: true },
+        ]}
+      />
+    );
+  if (content.length === 0)
+    return (
+      <Gate
+        icon={<Inbox size={28} />}
+        title="Ce cours n'a pas encore de contenu"
+        text="Les vidéos et exercices arrivent bientôt."
+        actions={[{ href: "/courses", label: "Voir d'autres cours" }]}
+      />
+    );
 
   const currentItem = current !== null ? content[current] : null;
 
   return (
-    <div className="flex h-screen w-full overflow-hidden relative">
+    <div className="relative flex h-[calc(100dvh-4rem)] w-full overflow-hidden">
       <Sidebar
         content={content.map(({ id, title, type }) => ({ id, title, type }))}
         current={current}
@@ -320,6 +362,7 @@ export default function TutoPage() {
 
       <div className="flex-1 flex flex-col bg-gray-50 relative overflow-y-auto">
         <CourseHeader
+          courseId={courseId}
           titre={course.titre}
           niveau={course.niveau}
           onToggleSidebar={() => setSidebarOpen((v) => !v)}
@@ -334,10 +377,7 @@ export default function TutoPage() {
                 courseId={courseId}
                 videoIdFirestore={currentItem.id}
                 onAssistantClick={() => setShowAssistant(true)}
-                onNext={() => {
-                  if (current !== null && current + 1 < content.length)
-                    setCurrent(current + 1);
-                }}
+                onNext={goNext}
                 // ⚡ Les deux chemins de complétion appellent le même handler
                 onVideoEnded={() => handleVideoCompleted(currentItem.id)}
                 onNinetyPercent={() => handleVideoCompleted(currentItem.id)}
@@ -351,10 +391,7 @@ export default function TutoPage() {
               <ExoPlayer
                 exoId={currentItem.id}
                 courseId={courseId}
-                onNext={() => {
-                  if (current !== null && current + 1 < content.length)
-                    setCurrent(current + 1);
-                }}
+                onNext={goNext}
                 onSubmitted={() => handleExoSubmitted(currentItem.id)}
               />
             )
@@ -365,7 +402,7 @@ export default function TutoPage() {
       </div>
 
       {showAssistant && (
-        <div className="fixed right-0 top-0 h-screen z-50 shadow-2xl">
+        <div className="fixed right-0 top-0 z-50 h-[100dvh] shadow-2xl">
           <AssistantPanel
             onClose={() => setShowAssistant(false)}
             courseContext={
@@ -384,6 +421,28 @@ export default function TutoPage() {
           />
         </div>
       )}
+    </div>
+  );
+}
+
+function Gate({
+  icon, title, text, actions,
+}: {
+  icon: React.ReactNode; title: string; text: string;
+  actions: { href: string; label: string; secondary?: boolean }[];
+}) {
+  return (
+    <div className="container-page grid min-h-[60vh] place-items-center py-16">
+      <div className="max-w-md text-center">
+        <div className="mx-auto mb-5 grid h-14 w-14 place-items-center rounded-2xl bg-brand-50 text-brand-700">{icon}</div>
+        <h1 className="text-2xl font-extrabold text-navy-800">{title}</h1>
+        <p className="mt-3 text-slate-600">{text}</p>
+        <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+          {actions.map((a) => (
+            <Link key={a.href} href={a.href} className={`btn ${a.secondary ? "btn-secondary" : "btn-primary"}`}>{a.label}</Link>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

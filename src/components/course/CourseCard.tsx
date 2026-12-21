@@ -40,21 +40,17 @@ export default function CourseCard({ course, onEnroll }: Props) {
   }, []);
 
   const handleMainButton = () => {
-    if (freeCourseIds.includes(course.id)) {
-      router.push(`/tuto/${course.id}`);
-      return;
-    }
-
+    // Visiteur : on passe par la connexion, puis on revient directement sur ce cours.
     if (!isAuthenticated) {
-      router.push("/login");
+      const target = freeCourseIds.includes(course.id) ? `/tuto/${course.id}` : `/courses/${course.id}`;
+      router.push(`/login?next=${encodeURIComponent(target)}`);
       return;
     }
-
-    if (!course.enrolled) {
-      onEnroll?.();
-    } else {
+    if (freeCourseIds.includes(course.id) || course.enrolled) {
       router.push(`/tuto/${course.id}`);
+      return;
     }
+    onEnroll?.();
   };
 
   const isFree = freeCourseIds.includes(course.id);
@@ -64,7 +60,7 @@ export default function CourseCard({ course, onEnroll }: Props) {
   let badge = isFree
     ? { text: "Gratuit", cls: "bg-leaf-100 text-leaf-700", icon: <FaUnlock size={10} /> }
     : { text: "Premium", cls: "bg-navy-100 text-navy-700", icon: <FaLock size={10} /> };
-  let button = { label: isFree ? "Accès libre" : "S'inscrire", icon: isFree ? <FaUnlock size={13} /> : <FaLock size={13} /> };
+  let button = { label: isFree ? "Commencer gratuitement" : "S'inscrire", icon: isFree ? <FaUnlock size={13} /> : <FaLock size={13} /> };
 
   if (course.enrolled) {
     switch (course.progressStatus) {

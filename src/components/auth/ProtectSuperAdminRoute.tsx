@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { notify } from "@/lib/notify";
 import { auth, db } from "@/firebase";
 import { doc, getDoc } from "firebase/firestore";
 
@@ -9,25 +10,31 @@ export default function ProtectSuperAdminRoute({ children }: { children: React.R
   const [allowed, setAllowed] = useState(false);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
     const unsubscribe = auth.onAuthStateChanged(async user => {
       if (!user) {
-        router.push("/login");
+        router.replace(`/login?next=${encodeURIComponent(pathname || "/")}`);
         return;
       }
       const snap = await getDoc(doc(db, "users", user.uid));
       if (snap.exists() && snap.data().role?.trim() === "superadmin") {
         setAllowed(true);
       } else {
-        router.push("/");
+        notify("Cet espace est réservé à un autre type de compte.", "error");
+        router.replace("/");
       }
       setLoading(false);
     });
     return () => unsubscribe();
-  }, [router]);
+  }, [router, pathname]);
 
-  if (loading) return <div>Vérification des droits...</div>;
+  if (loading) return (
+    <div className="grid min-h-[50vh] place-items-center" role="status">
+      <span className="h-8 w-8 animate-spin rounded-full border-[3px] border-brand-100 border-t-brand-700" />
+    </div>
+  );
   if (!allowed) return null;
   return <>{children}</>;
 }

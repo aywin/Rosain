@@ -115,7 +115,7 @@ export default function ExoDetail() {
 
   if (isLoading) {
     return (
-      <div className="flex justify-center items-center h-screen">
+      <div className="flex justify-center items-center h-[calc(100dvh-4rem)]">
         <FaSpinner className="animate-spin text-blue-600 text-3xl" />
       </div>
     );
@@ -133,7 +133,7 @@ export default function ExoDetail() {
   }
 
   return (
-    <div className="p-6 max-w-3xl mx-auto min-h-screen">
+    <div className="p-6 max-w-3xl mx-auto min-h-[calc(100dvh-4rem)]">
       <Link href="/app-exo" className="flex items-center gap-2 text-blue-600 hover:underline mb-4">
         <FaArrowLeft /> Retour à la liste
       </Link>

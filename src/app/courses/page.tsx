@@ -7,9 +7,10 @@ import {
   getDocs,
   query,
   where,
-  addDoc,
-  serverTimestamp,
 } from "firebase/firestore";
+import { useRouter } from "next/navigation";
+import { enrollInCourse } from "@/lib/enroll";
+import { notify } from "@/lib/notify";
 import { db, auth } from "@/firebase";
 import { loadLevelsAndSubjects, mapCourseWithNamesSync } from "@/utils/mapCourse";
 import CourseCard from "@/components/course/CourseCard";
@@ -34,6 +35,7 @@ interface CourseWithStatus {
 }
 
 export default function CoursesPage() {
+  const router = useRouter();
   const [courses, setCourses] = useState<CourseWithStatus[]>([]);
   const [loading, setLoading] = useState(true);
   const [userId, setUserId] = useState<string | null>(null);
@@ -114,21 +116,21 @@ export default function CoursesPage() {
   }, [userId]);
 
   const handleEnroll = async (courseId: string) => {
-    if (!userId) return;
+    if (!userId) {
+      router.push(`/login?next=${encodeURIComponent(`/courses/${courseId}`)}`);
+      return;
+    }
     try {
-      await addDoc(collection(db, "enrollments"), {
-        id_user: userId,
-        id_course: courseId,
-        date_inscription: serverTimestamp(),
-      });
-
+      await enrollInCourse(userId, courseId);
       setCourses((prev) =>
         prev.map((c) =>
           c.id === courseId ? { ...c, enrolled: true, progressStatus: "not_started" } : c
         )
       );
+      notify("Inscription réussie : le cours est dans « Mes cours ».");
     } catch (err) {
       console.error(err);
+      notify("Impossible de vous inscrire pour le moment. Réessayez.");
     }
   };
 
@@ -141,7 +143,7 @@ export default function CoursesPage() {
 
   if (loading) {
     return (
-      <div className="flex flex-col justify-center items-center min-h-screen bg-gray-50">
+      <div className="flex flex-col justify-center items-center min-h-[calc(100dvh-4rem)] bg-gray-50">
         <FaSpinner className="animate-spin text-5xl mb-4" style={{ color: colors.navy }} />
         <p className="text-xl font-semibold text-gray-700">Chargement des cours...</p>
       </div>
@@ -150,7 +152,7 @@ export default function CoursesPage() {
 
   if (courses.length === 0) {
     return (
-      <div className="flex justify-center items-center min-h-screen bg-gray-50">
+      <div className="flex justify-center items-center min-h-[calc(100dvh-4rem)] bg-gray-50">
         <div className="text-center p-8 bg-white rounded-xl shadow-lg">
           <FaBook className="text-6xl text-gray-400 mx-auto mb-4" />
           <p className="text-xl font-semibold text-gray-700">Aucun cours disponible.</p>
@@ -167,7 +169,7 @@ export default function CoursesPage() {
   });
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-[calc(100dvh-4rem)] bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
         {/* Header */}
         <div className="text-center mb-12">

@@ -164,20 +164,20 @@ export default function EditProfilePage() {
 
   if (loading)
     return (
-      <div className="flex items-center justify-center min-h-screen text-gray-600 animate-pulse">
+      <div className="flex items-center justify-center min-h-[calc(100dvh-4rem)] text-gray-600 animate-pulse">
         Chargement...
       </div>
     );
 
   if (!userData)
     return (
-      <div className="flex items-center justify-center min-h-screen text-red-500">
+      <div className="flex items-center justify-center min-h-[calc(100dvh-4rem)] text-red-500">
         Utilisateur introuvable
       </div>
     );
 
   return (
-    <div className="min-h-screen p-6 bg-gray-100 flex items-center justify-center">
+    <div className="min-h-[calc(100dvh-4rem)] p-6 bg-gray-100 flex items-center justify-center">
       <div className="bg-white w-full max-w-3xl rounded-lg shadow-lg p-8 space-y-6">
         <h1 className="text-2xl font-bold text-gray-800 mb-4">
           Configuration du profil

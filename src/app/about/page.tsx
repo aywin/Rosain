@@ -4,7 +4,7 @@ import { Lightbulb, Users, Target } from "lucide-react";
 
 export default function AboutUsPage() {
   return (
-    <div className="bg-white min-h-screen text-gray-800">
+    <div className="bg-white min-h-[calc(100dvh-4rem)] text-gray-800">
       {/* Hero */}
       <section className="bg-gradient-to-br from-navy-900 via-navy-800 to-brand-800 py-16 md:py-20 text-white">
         <div className="max-w-5xl mx-auto px-6 text-center">

@@ -14,7 +14,7 @@ export default function Sidebar() {
   }, []);
 
   return (
-    <aside className="w-64 h-screen bg-white shadow-md flex flex-col p-6">
+    <aside className="w-64 h-[calc(100dvh-4rem)] bg-white shadow-md flex flex-col p-6">
       <h2 className="text-2xl font-bold mb-8 cursor-pointer" onClick={() => router.push("/")}>
         TutosHub
       </h2>

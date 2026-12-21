@@ -136,7 +136,7 @@ export default function MyCoursesPage() {
   const inProgress = courses.filter(c => c.progressStatus === "in_progress").length;
 
   return (
-    <div className="bg-gray-50 min-h-screen">
+    <div className="bg-gray-50 min-h-[calc(100dvh-4rem)]">
 
       {/* ══ HEADER ══ */}
       <div className="bg-teal-700 text-white">
@@ -296,7 +296,7 @@ export default function MyCoursesPage() {
 
 function LoadingScreen() {
   return (
-    <div className="bg-teal-700 min-h-screen flex flex-col justify-center items-center text-white gap-4">
+    <div className="bg-teal-700 min-h-[calc(100dvh-4rem)] flex flex-col justify-center items-center text-white gap-4">
       <FaSpinner className="animate-spin text-4xl text-teal-200" />
       <p className="text-lg font-medium">Chargement de vos cours...</p>
     </div>
@@ -305,7 +305,7 @@ function LoadingScreen() {
 
 function NotLoggedScreen({ router }: { router: any }) {
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center px-6 text-center">
+    <div className="min-h-[calc(100dvh-4rem)] bg-gray-50 flex flex-col items-center justify-center px-6 text-center">
       <div className="w-16 h-16 bg-teal-700 flex items-center justify-center mb-5" style={{ borderRadius: 0 }}>
         <FaGraduationCap size={28} className="text-white" />
       </div>
@@ -325,7 +325,7 @@ function NotLoggedScreen({ router }: { router: any }) {
 
 function EmptyScreen({ router }: { router: any }) {
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center px-6 text-center">
+    <div className="min-h-[calc(100dvh-4rem)] bg-gray-50 flex flex-col items-center justify-center px-6 text-center">
       <div className="w-16 h-16 bg-teal-50 border-2 border-teal-700 flex items-center justify-center mb-5" style={{ borderRadius: 0 }}>
         <FaBookOpen size={24} className="text-teal-700" />
       </div>
