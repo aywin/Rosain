@@ -1,0 +1,41 @@
+rules_version = '2';
+
+// Règles Firebase Storage de Rosaine Academy.
+// Note : un lien de téléchargement (getDownloadURL) contient un jeton et reste
+// utilisable par quiconque le possède, indépendamment de ces règles. Elles
+// protègent donc les lectures et écritures faites via le SDK.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    // Mêmes limites que l'interface (10 Mo, PDF ou images), mais appliquées côté serveur.
+    function validUpload() {
+      return request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType.matches('application/pdf|image/(jpeg|png|webp)');
+    }
+
+    // Ressources enseignant (cours, devoirs, exercices + fichiers d'assignation).
+    // Lisibles par les utilisateurs connectés (les élèves ouvrent les fichiers qu'on leur assigne).
+    match /teacherContent/{teacherId}/{allPaths=**} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.auth.uid == teacherId && validUpload();
+      allow delete: if signedIn() && request.auth.uid == teacherId;
+    }
+
+    // Copies d'élèves : submissions/{studentId}/{assignmentId}/{fichier}
+    // Lecture : l'élève, l'enseignant qui a donné le devoir, ou le parent lié.
+    match /submissions/{studentId}/{assignmentId}/{allPaths=**} {
+      allow read: if signedIn() && (
+        request.auth.uid == studentId
+        || firestore.get(/databases/(default)/documents/assignments/$(assignmentId)).data.teacherId == request.auth.uid
+        || studentId in firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.get('linkedStudents', [])
+      );
+      allow create, update: if signedIn() && request.auth.uid == studentId && validUpload();
+      allow delete: if signedIn() && request.auth.uid == studentId;
+    }
+
+    // Tout le reste est refusé.
+  }
+}
