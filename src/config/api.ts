@@ -23,6 +23,7 @@ export const apiConfig = {
             ensureLinks: '/directory/link-requests/ensure',
             myAssignments: '/directory/assignments/mine',
         },
+        org: '/org',
         transcript: {
             getYoutubeTranscript: '/transcript/get_youtube_transcript',
         },

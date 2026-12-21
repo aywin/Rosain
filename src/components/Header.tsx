@@ -14,6 +14,8 @@ import {
   ClipboardList,
   Info,
   Settings,
+  Building2,
+  KeyRound,
   LogOut,
   UserCircle,
   ChevronDown,
@@ -27,6 +29,7 @@ import {
 import { auth, db } from "@/firebase";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
+import { myOrgs } from "@/helpers/orgApi";
 import { isTeacher, isSuperAdmin, isStudent, isParent } from "@/utils/roles";
 
 type NavLeaf = { label: string; href: string; icon: React.ReactNode; desc?: string };
@@ -73,6 +76,18 @@ export default function Header() {
       }
     });
   }, []);
+
+  // ── Établissement : lien vers l'espace école pour les administrateurs ──
+  const [isOrgAdmin, setIsOrgAdmin] = useState(false);
+  const uidEmail = user?.email;
+  useEffect(() => {
+    if (!uidEmail) { setIsOrgAdmin(false); return; }
+    let cancelled = false;
+    myOrgs()
+      .then((o) => { if (!cancelled) setIsOrgAdmin(o.some((x) => x.role === "admin")); })
+      .catch(() => { /* backend indisponible : on n'affiche simplement pas le lien */ });
+    return () => { cancelled = true; };
+  }, [uidEmail]);
 
   // ── Fermer les menus à chaque changement de page ──
   useEffect(() => {
@@ -151,6 +166,7 @@ export default function Header() {
 
   // Espace dédié au rôle de la personne connectée
   const spaces: (NavLeaf & { tone: "navy" | "brand" })[] = [];
+  if (isOrgAdmin) spaces.push({ label: "Mon établissement", href: "/ecole", icon: <Building2 size={18} />, tone: "brand" });
   if (isSuperAdmin(role)) spaces.push({ label: "Admin", href: "/admin", icon: <Settings size={18} />, tone: "navy" });
   if (isTeacher(role) || isSuperAdmin(role))
     spaces.push({ label: "Espace enseignant", href: "/teacher", icon: <BookOpen size={18} />, tone: "brand" });
@@ -277,6 +293,9 @@ export default function Header() {
                     <Link href="/profile" role="menuitem" className="flex items-center gap-3 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
                       <UserCircle size={18} /> Mon profil
                     </Link>
+                    <Link href="/rejoindre" role="menuitem" className="flex items-center gap-3 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                      <KeyRound size={18} /> Rejoindre un établissement
+                    </Link>
                     <button onClick={logout} role="menuitem" className="flex w-full items-center gap-3 px-4 py-2 text-sm text-red-600 hover:bg-red-50">
                       <LogOut size={18} /> Se déconnecter
                     </button>
@@ -372,6 +391,9 @@ export default function Header() {
               <div className="mt-4 space-y-1 border-t border-slate-200 pt-4">
                 <Link href="/profile" className="flex items-center gap-3 rounded-lg px-4 py-3 font-medium text-slate-700 hover:bg-slate-100">
                   <UserCircle size={20} /> Mon profil
+                </Link>
+                <Link href="/rejoindre" className="flex items-center gap-3 rounded-lg px-4 py-3 font-medium text-slate-700 hover:bg-slate-100">
+                  <KeyRound size={20} /> Rejoindre un établissement
                 </Link>
                 <button onClick={logout} className="flex w-full items-center gap-3 rounded-lg px-4 py-3 font-medium text-red-600 hover:bg-red-50">
                   <LogOut size={20} /> Se déconnecter
