@@ -29,7 +29,7 @@ export default function QuizQuestionsForm({
     <>
       <div className="mb-4">
         {questions.map((question, qIndex) => (
-          <div key={qIndex} className="border rounded p-3 mb-4 bg-gray-50">
+          <div key={qIndex} className="border rounded p-3 mb-4 bg-slate-50">
             {/* Question en LaTeX */}
             <LatexInput
               value={question.text}
@@ -66,7 +66,7 @@ export default function QuizQuestionsForm({
             <button
               type="button"
               onClick={() => addAnswer(qIndex)}
-              className="bg-blue-500 text-white px-3 py-1 rounded mt-2"
+              className="bg-brand-500 text-white px-3 py-1 rounded mt-2"
             >
               + Ajouter une réponse
             </button>
@@ -77,14 +77,14 @@ export default function QuizQuestionsForm({
       <button
         type="button"
         onClick={addQuestion}
-        className="bg-green-500 text-white px-4 py-2 rounded mr-2"
+        className="bg-leaf-500 text-white px-4 py-2 rounded mr-2"
       >
         + Ajouter une question
       </button>
       <button
         type="button"
         onClick={saveQuiz}
-        className="bg-purple-600 text-white px-4 py-2 rounded"
+        className="bg-brand-600 text-white px-4 py-2 rounded"
       >
         Sauvegarder le Quiz
       </button>

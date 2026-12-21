@@ -56,7 +56,7 @@ export default function LevelList() {
                 <span className="font-medium">{l.name}</span>
                 <div>
                   <button
-                    className="text-blue-700 underline mr-2"
+                    className="text-brand-700 underline mr-2"
                     onClick={() => setEditing(l.id)}
                   >
                     Modifier

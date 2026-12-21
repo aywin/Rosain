@@ -20,20 +20,20 @@ export default function Sidebar() {
       </h2>
       {!user ? (
         <div className="flex flex-col gap-2">
-          <button className="bg-blue-600 text-white px-4 py-2 rounded" onClick={() => router.push("/login")}>
+          <button className="bg-brand-600 text-white px-4 py-2 rounded" onClick={() => router.push("/login")}>
             Connexion
           </button>
-          <button className="bg-green-600 text-white px-4 py-2 rounded" onClick={() => router.push("/signup")}>
+          <button className="bg-leaf-600 text-white px-4 py-2 rounded" onClick={() => router.push("/signup")}>
             Inscription
           </button>
         </div>
       ) : (
         <>
           <nav className="flex flex-col gap-2 mb-6">
-            <button className="text-left px-2 py-1 hover:bg-gray-100 rounded" onClick={() => router.push("/mycourses")}>
+            <button className="text-left px-2 py-1 hover:bg-slate-100 rounded" onClick={() => router.push("/mycourses")}>
               📚 Mes cours
             </button>
-            <button className="text-left px-2 py-1 hover:bg-gray-100 rounded" onClick={() => router.push("/profile")}>
+            <button className="text-left px-2 py-1 hover:bg-slate-100 rounded" onClick={() => router.push("/profile")}>
               👤 Mon profil
             </button>
           </nav>
@@ -41,7 +41,7 @@ export default function Sidebar() {
         </>
       )}
 
-      <div className="mt-auto text-xs text-gray-400">
+      <div className="mt-auto text-xs text-slate-400">
         {/* Ajoute liens ou infos bas de sidebar */}
         © 2025 TutosHub
       </div>

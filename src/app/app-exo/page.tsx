@@ -90,76 +90,67 @@ export default function AppExoPlayerPage() {
     localStorage.setItem("completedExos", JSON.stringify(completedExos));
   }, [completedExos]);
 
+  const selects = [
+    { label: "Niveau", value: selectedLevel, set: setSelectedLevel, empty: "Tous les niveaux", opts: levels.map((l) => ({ id: l.id, name: l.name })) },
+    { label: "Matière", value: selectedSubject, set: setSelectedSubject, empty: "Toutes les matières", opts: subjects.map((x) => ({ id: x.id, name: x.name })) },
+    { label: "Cours", value: selectedCourse, set: setSelectedCourse, empty: "Choisir un cours", opts: courses.map((c) => ({ id: c.id, name: c.title })) },
+  ];
+
   return (
-    <div className="p-6 space-y-6 max-w-3xl mx-auto">
-      <h1 className="text-3xl font-bold mb-4">Exercices</h1>
+    <div className="bg-slate-50">
+      <div className="container-page max-w-3xl py-10">
+        <p className="eyebrow">Entraînement</p>
+        <h1 className="section-title mt-1">Exercices interactifs</h1>
+        <p className="section-lead mb-8">QCM corrigés instantanément, classés par cours. Choisissez un cours pour commencer.</p>
 
-      {/* Filtres */}
-      <div className="flex flex-wrap gap-3 mb-6">
-        <select
-          value={selectedLevel}
-          onChange={e => setSelectedLevel(e.target.value)}
-          className="border p-2 rounded focus:ring-2 focus:ring-blue-500"
-          aria-label="Sélectionner un niveau"
-        >
-          <option value="">-- Niveau --</option>
-          {levels.map(l => (
-            <option key={l.id} value={l.id}>{l.name}</option>
+        <div className="card mb-6 grid gap-4 p-5 sm:grid-cols-3">
+          {selects.map((f) => (
+            <label key={f.label} className="block text-sm font-medium text-slate-700">
+              {f.label}
+              <select value={f.value} onChange={(e) => f.set(e.target.value)} className="input mt-1">
+                <option value="">{f.empty}</option>
+                {f.opts.map((o) => (
+                  <option key={o.id} value={o.id}>{o.name}</option>
+                ))}
+              </select>
+            </label>
           ))}
-        </select>
+        </div>
 
-        <select
-          value={selectedSubject}
-          onChange={e => setSelectedSubject(e.target.value)}
-          className="border p-2 rounded focus:ring-2 focus:ring-blue-500"
-          aria-label="Sélectionner une matière"
-        >
-          <option value="">-- Matière --</option>
-          {subjects.map(s => (
-            <option key={s.id} value={s.id}>{s.name}</option>
-          ))}
-        </select>
+        {isLoading && (
+          <div className="flex justify-center py-6" role="status" aria-label="Chargement">
+            <FaSpinner className="animate-spin text-2xl text-brand-600" />
+          </div>
+        )}
 
-        <select
-          value={selectedCourse}
-          onChange={e => setSelectedCourse(e.target.value)}
-          className="border p-2 rounded focus:ring-2 focus:ring-blue-500"
-          aria-label="Sélectionner un cours"
-        >
-          <option value="">-- Cours --</option>
-          {courses.map(c => (
-            <option key={c.id} value={c.id}>{c.title}</option>
-          ))}
-        </select>
+        {!isLoading && !selectedCourse && (
+          <p className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-slate-500">
+            Sélectionnez un cours pour afficher ses exercices.
+          </p>
+        )}
+
+        {!isLoading && selectedCourse && exos.length === 0 && (
+          <p className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-slate-500">
+            Aucun exercice interactif pour ce cours pour l'instant.
+          </p>
+        )}
+
+        <ul className="space-y-3">
+          {!isLoading &&
+            exos.map((exo) => (
+              <li key={exo.id}>
+                <Link
+                  href={`/app-exo/${exo.id}`}
+                  className="card card-hover flex items-center justify-between gap-3 p-4 font-semibold text-navy-800"
+                  aria-label={`Ouvrir l'exercice ${exo.title}`}
+                >
+                  <span>{exo.title}</span>
+                  {completedExos.includes(exo.id) && <FaCheckCircle className="flex-shrink-0 text-leaf-700" aria-label="Terminé" />}
+                </Link>
+              </li>
+            ))}
+        </ul>
       </div>
-
-      {/* Indicateur de chargement */}
-      {isLoading && (
-        <div className="flex justify-center items-center">
-          <FaSpinner className="animate-spin text-blue-600 text-2xl" />
-        </div>
-      )}
-
-      {/* Message si aucun exercice */}
-      {!isLoading && selectedCourse && exos.length === 0 && (
-        <p className="text-gray-500">Aucun exercice disponible pour ce cours.</p>
-      )}
-
-      {/* Liste des exercices */}
-      {!isLoading && exos.map(exo => (
-        <div key={exo.id} className="border rounded-lg shadow-sm bg-white">
-          <Link
-            href={`/app-exo/${exo.id}`}
-            className="flex items-center justify-between p-4 font-semibold text-lg hover:bg-gray-100 transition-colors"
-            aria-label={`Ouvrir l'exercice ${exo.title}`}
-          >
-            <span>{exo.title}</span>
-            {completedExos.includes(exo.id) && (
-              <FaCheckCircle className="text-green-500" />
-            )}
-          </Link>
-        </div>
-      ))}
     </div>
   );
 }

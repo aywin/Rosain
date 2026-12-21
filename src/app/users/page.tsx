@@ -72,8 +72,8 @@ export default function UsersPage() {
       {users.length === 0 ? (
         <p>Aucun utilisateur trouvé.</p>
       ) : (
-        <table className="w-full border border-gray-300 text-sm">
-          <thead className="bg-gray-100">
+        <table className="w-full border border-slate-300 text-sm">
+          <thead className="bg-slate-100">
             <tr>
               <th className="p-2 border text-left">Nom</th>
               <th className="p-2 border text-left">Prénom</th>
@@ -84,10 +84,10 @@ export default function UsersPage() {
           </thead>
           <tbody>
             {users.map(user => (
-              <tr key={user.uid} className="hover:bg-gray-50">
+              <tr key={user.uid} className="hover:bg-slate-50">
                 <td className="p-2 border">{user.nom}</td>
                 <td className="p-2 border">{user.prenom}</td>
-                <td className="p-2 border text-gray-500">{user.email}</td>
+                <td className="p-2 border text-slate-500">{user.email}</td>
                 <td className="p-2 border">
                   {editingRole === user.uid ? (
                     <select
@@ -97,7 +97,7 @@ export default function UsersPage() {
                       disabled={savingRole === user.uid}
                       autoFocus
                       onBlur={() => setEditingRole(null)}
-                      className="border border-teal-400 rounded px-2 py-1 text-sm outline-none"
+                      className="border border-brand-400 rounded px-2 py-1 text-sm outline-none"
                     >
                       {ROLES.map(r => (
                         <option key={r} value={r}>{ROLE_LABELS[r] || r}</option>
@@ -110,14 +110,14 @@ export default function UsersPage() {
                       title="Cliquer pour modifier"
                     >
                       <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-                        user.role === "tuteur" ? "bg-teal-100 text-teal-800" :
-                        user.role === "superadmin" ? "bg-purple-100 text-purple-800" :
-                        user.role === "parent" ? "bg-blue-100 text-blue-800" :
-                        "bg-gray-100 text-gray-700"
+                        user.role === "tuteur" ? "bg-brand-100 text-brand-800" :
+                        user.role === "superadmin" ? "bg-brand-100 text-brand-800" :
+                        user.role === "parent" ? "bg-brand-100 text-brand-800" :
+                        "bg-slate-100 text-slate-700"
                       }`}>
                         {ROLE_LABELS[user.role] || user.role || "—"}
                       </span>
-                      <span className="text-gray-300 group-hover:text-gray-500 text-xs">✏️</span>
+                      <span className="text-slate-300 group-hover:text-slate-500 text-xs">✏️</span>
                     </button>
                   )}
                 </td>

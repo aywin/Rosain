@@ -61,15 +61,15 @@ const TranscriptSegmentItem = memo(({
       className={`
         flex gap-3 p-3 rounded-lg transition-all cursor-pointer
         ${isActive
-          ? 'bg-blue-100 border-l-4 border-blue-600 shadow-md'
-          : 'hover:bg-gray-100'
+          ? 'bg-brand-100 border-l-4 border-brand-600 shadow-md'
+          : 'hover:bg-slate-100'
         }
       `}
     >
       <span
         className={`
           text-sm font-mono shrink-0 mt-0.5
-          ${isActive ? 'text-blue-700 font-semibold' : 'text-gray-500'}
+          ${isActive ? 'text-brand-700 font-semibold' : 'text-slate-500'}
         `}
       >
         {formatTime(segment.start)}
@@ -78,7 +78,7 @@ const TranscriptSegmentItem = memo(({
       <div
         className={`
           text-sm leading-relaxed flex-1
-          ${isActive ? 'text-gray-900 font-medium' : 'text-gray-700'}
+          ${isActive ? 'text-slate-900 font-medium' : 'text-slate-700'}
         `}
       >
         {renderSegmentText(segment.text)}
@@ -148,7 +148,7 @@ export default function VideoTranscript({
 
   if (!transcript || transcript.length === 0) {
     return (
-      <div className="w-[90%] mt-8 mb-8 bg-white rounded-lg shadow p-6 text-gray-500 text-center">
+      <div className="w-[90%] mt-8 mb-8 bg-white rounded-lg shadow p-6 text-slate-500 text-center">
         <p>📝 Aucune transcription disponible pour cette vidéo</p>
       </div>
     );
@@ -156,20 +156,20 @@ export default function VideoTranscript({
 
   return (
     <div className="w-[90%] mt-8 mb-8 bg-white rounded-lg shadow overflow-hidden">
-      <div className="bg-gray-50 border-b px-6 py-3">
+      <div className="bg-slate-50 border-b px-6 py-3">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="font-semibold text-lg text-gray-800">
+            <h2 className="font-semibold text-lg text-slate-800">
               📝 Transcription de la vidéo
             </h2>
-            <p className="text-sm text-gray-600 mt-1">
+            <p className="text-sm text-slate-600 mt-1">
               Cliquez sur un segment pour avancer dans la vidéo
             </p>
           </div>
 
           <div className="flex gap-2 items-center">
             {language && (
-              <span className="text-sm px-2 py-1 bg-blue-100 text-blue-800 rounded">
+              <span className="text-sm px-2 py-1 bg-brand-100 text-brand-800 rounded">
                 {getLanguageFlag(language)} {language.toUpperCase()}
               </span>
             )}
@@ -177,14 +177,14 @@ export default function VideoTranscript({
               <span
                 className={`text-xs px-2 py-1 rounded ${isGenerated
                   ? 'bg-yellow-100 text-yellow-800'
-                  : 'bg-green-100 text-green-800'
+                  : 'bg-leaf-100 text-leaf-800'
                   }`}
               >
                 {isGenerated ? '🤖 Auto' : '✍️ Manuelle'}
               </span>
             )}
             {isMathJaxFormatted && (
-              <span className="text-xs px-2 py-1 bg-purple-100 text-purple-800 rounded">
+              <span className="text-xs px-2 py-1 bg-brand-100 text-brand-800 rounded">
                 📐 MathJax
               </span>
             )}

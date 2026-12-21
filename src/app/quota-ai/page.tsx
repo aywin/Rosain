@@ -74,7 +74,7 @@ export default function QuotaAIPage() {
             case "warning":
                 return "text-orange-600";
             default:
-                return "text-green-600";
+                return "text-leaf-700";
         }
     };
 
@@ -86,7 +86,7 @@ export default function QuotaAIPage() {
             case "warning":
                 return "bg-orange-500";
             default:
-                return "bg-green-600";
+                return "bg-leaf-600";
         }
     };
 
@@ -98,41 +98,41 @@ export default function QuotaAIPage() {
             case "warning":
                 return <AlertCircle className="text-orange-600" size={24} />;
             default:
-                return <CheckCircle className="text-green-600" size={24} />;
+                return <CheckCircle className="text-leaf-700" size={24} />;
         }
     };
 
     const getQuotaMessage = (warningLevel: string, remaining: number) => {
         switch (warningLevel) {
             case "blocked":
-                return "🚫 Quota dépassé ! Revenez demain ou passez à un plan supérieur";
+                return "Quota dépassé ! Revenez demain ou passez à un plan supérieur";
             case "critical":
-                return `⚠️ Attention ! Il ne vous reste que ${remaining} question${remaining > 1 ? 's' : ''}`;
+                return `Attention ! Il ne vous reste que ${remaining} question${remaining > 1 ? 's' : ''}`;
             case "warning":
-                return `🔔 Vous approchez de votre limite (${remaining} restantes)`;
+                return `Vous approchez de votre limite (${remaining} restantes)`;
             default:
-                return `✅ Tout va bien ! ${remaining} questions disponibles`;
+                return `Tout va bien ! ${remaining} questions disponibles`;
         }
     };
 
     const getPlanBadgeColor = (plan: string) => {
         switch (plan) {
             case "famille":
-                return "bg-purple-100 text-purple-800 border-purple-300";
+                return "bg-brand-100 text-brand-800 border-brand-300";
             case "eleve":
-                return "bg-blue-100 text-blue-800 border-blue-300";
+                return "bg-brand-100 text-brand-800 border-brand-300";
             default:
-                return "bg-gray-100 text-gray-800 border-gray-300";
+                return "bg-slate-100 text-slate-800 border-slate-300";
         }
     };
 
     // ✅ Afficher un loader pendant que Firebase charge
     if (authChecking || loading) {
         return (
-            <div className="min-h-[calc(100dvh-4rem)] bg-gradient-to-br from-green-50 to-blue-50 flex items-center justify-center">
+            <div className="min-h-[calc(100dvh-4rem)] bg-gradient-to-br from-leaf-50 to-brand-50 flex items-center justify-center">
                 <div className="text-center">
-                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto mb-4"></div>
-                    <p className="text-gray-600">Chargement des quotas...</p>
+                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-leaf-600 mx-auto mb-4"></div>
+                    <p className="text-slate-600">Chargement des quotas...</p>
                 </div>
             </div>
         );
@@ -140,14 +140,14 @@ export default function QuotaAIPage() {
 
     if (error) {
         return (
-            <div className="min-h-[calc(100dvh-4rem)] bg-gradient-to-br from-green-50 to-blue-50 flex items-center justify-center p-4">
+            <div className="min-h-[calc(100dvh-4rem)] bg-gradient-to-br from-leaf-50 to-brand-50 flex items-center justify-center p-4">
                 <div className="bg-white rounded-lg shadow-lg p-8 max-w-md w-full text-center">
                     <AlertCircle className="text-red-600 mx-auto mb-4" size={48} />
-                    <h2 className="text-2xl font-bold text-gray-800 mb-2">Erreur</h2>
-                    <p className="text-gray-600 mb-4">{error}</p>
+                    <h2 className="text-2xl font-bold text-slate-800 mb-2">Erreur</h2>
+                    <p className="text-slate-600 mb-4">{error}</p>
                     <button
                         onClick={() => auth.currentUser && fetchQuotas(auth.currentUser.uid)}
-                        className="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition flex items-center gap-2 mx-auto"
+                        className="bg-leaf-600 text-white px-6 py-2 rounded-lg hover:bg-leaf-700 transition flex items-center gap-2 mx-auto"
                     >
                         <RefreshCw size={18} />
                         Réessayer
@@ -158,38 +158,38 @@ export default function QuotaAIPage() {
     }
 
     return (
-        <div className="min-h-[calc(100dvh-4rem)] bg-gradient-to-br from-green-50 to-blue-50 p-4 md:p-8">
+        <div className="min-h-[calc(100dvh-4rem)] bg-gradient-to-br from-leaf-50 to-brand-50 p-4 md:p-8">
             <div className="max-w-5xl mx-auto">
                 {/* Header */}
                 <div className="bg-white rounded-lg shadow-lg p-6 mb-6">
                     <div className="flex items-center gap-4 mb-4">
                         <button
                             onClick={() => router.back()}
-                            className="p-2 hover:bg-gray-100 rounded-lg transition"
+                            className="p-2 hover:bg-slate-100 rounded-lg transition"
                             title="Retour"
                         >
-                            <ArrowLeft size={20} className="text-gray-600" />
+                            <ArrowLeft size={20} className="text-slate-600" />
                         </button>
                         <div className="flex-1">
-                            <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-3">
-                                <TrendingUp className="text-green-600" size={32} />
+                            <h1 className="text-3xl font-bold text-slate-800 flex items-center gap-3">
+                                <TrendingUp className="text-leaf-700" size={32} />
                                 Vos Quotas IA
                             </h1>
                         </div>
                         <button
                             onClick={() => auth.currentUser && fetchQuotas(auth.currentUser.uid)}
-                            className="p-2 hover:bg-gray-100 rounded-lg transition"
+                            className="p-2 hover:bg-slate-100 rounded-lg transition"
                             title="Actualiser"
                         >
-                            <RefreshCw size={20} className="text-gray-600" />
+                            <RefreshCw size={20} className="text-slate-600" />
                         </button>
                     </div>
-                    <p className="text-gray-600 ml-14">
+                    <p className="text-slate-600 ml-14">
                         Suivez votre utilisation quotidienne des assistants IA
                     </p>
                     {quotas?.plan && (
                         <div className={`mt-4 ml-14 inline-block px-4 py-2 rounded-full text-sm font-semibold border ${getPlanBadgeColor(quotas.plan)}`}>
-                            📦 Plan : {quotas.plan.charAt(0).toUpperCase() + quotas.plan.slice(1)}
+                            Plan : {quotas.plan.charAt(0).toUpperCase() + quotas.plan.slice(1)}
                         </div>
                     )}
                 </div>
@@ -200,14 +200,14 @@ export default function QuotaAIPage() {
                     {quotas?.video_assistant && (
                         <div className="bg-white rounded-lg shadow-lg p-6 hover:shadow-xl transition-shadow">
                             <div className="flex items-center gap-3 mb-4">
-                                <div className="p-3 bg-blue-100 rounded-lg">
-                                    <Video className="text-blue-600" size={28} />
+                                <div className="p-3 bg-brand-100 rounded-lg">
+                                    <Video className="text-brand-600" size={28} />
                                 </div>
                                 <div>
-                                    <h2 className="text-xl font-bold text-gray-800">
+                                    <h2 className="text-xl font-bold text-slate-800">
                                         Assistant Vidéo
                                     </h2>
-                                    <p className="text-sm text-gray-500">
+                                    <p className="text-sm text-slate-500">
                                         Questions sur les vidéos
                                     </p>
                                 </div>
@@ -222,11 +222,11 @@ export default function QuotaAIPage() {
                                 </div>
 
                                 <div>
-                                    <div className="flex justify-between text-sm text-gray-600 mb-2">
+                                    <div className="flex justify-between text-sm text-slate-600 mb-2">
                                         <span>Utilisation</span>
                                         <span>{quotas.video_assistant.percentage.toFixed(1)}%</span>
                                     </div>
-                                    <div className="w-full bg-gray-200 rounded-full h-3">
+                                    <div className="w-full bg-slate-200 rounded-full h-3">
                                         <div
                                             className={`h-3 rounded-full transition-all ${getQuotaBarColor(quotas.video_assistant.warning_level)}`}
                                             style={{ width: `${Math.min(quotas.video_assistant.percentage, 100)}%` }}
@@ -234,8 +234,8 @@ export default function QuotaAIPage() {
                                     </div>
                                 </div>
 
-                                <div className="bg-gray-50 rounded-lg p-3">
-                                    <p className="text-sm text-gray-700">
+                                <div className="bg-slate-50 rounded-lg p-3">
+                                    <p className="text-sm text-slate-700">
                                         {getQuotaMessage(
                                             quotas.video_assistant.warning_level,
                                             quotas.video_assistant.remaining
@@ -245,14 +245,14 @@ export default function QuotaAIPage() {
 
                                 <div className="grid grid-cols-2 gap-4 pt-4 border-t">
                                     <div>
-                                        <p className="text-xs text-gray-500">Utilisées</p>
-                                        <p className="text-lg font-bold text-gray-800">
+                                        <p className="text-xs text-slate-500">Utilisées</p>
+                                        <p className="text-lg font-bold text-slate-800">
                                             {quotas.video_assistant.used}
                                         </p>
                                     </div>
                                     <div>
-                                        <p className="text-xs text-gray-500">Restantes</p>
-                                        <p className="text-lg font-bold text-green-600">
+                                        <p className="text-xs text-slate-500">Restantes</p>
+                                        <p className="text-lg font-bold text-leaf-700">
                                             {quotas.video_assistant.remaining}
                                         </p>
                                     </div>
@@ -265,14 +265,14 @@ export default function QuotaAIPage() {
                     {quotas?.exo_assistant && (
                         <div className="bg-white rounded-lg shadow-lg p-6 hover:shadow-xl transition-shadow">
                             <div className="flex items-center gap-3 mb-4">
-                                <div className="p-3 bg-green-100 rounded-lg">
-                                    <BookOpen className="text-green-600" size={28} />
+                                <div className="p-3 bg-leaf-100 rounded-lg">
+                                    <BookOpen className="text-leaf-700" size={28} />
                                 </div>
                                 <div>
-                                    <h2 className="text-xl font-bold text-gray-800">
+                                    <h2 className="text-xl font-bold text-slate-800">
                                         Assistant Exercices
                                     </h2>
-                                    <p className="text-sm text-gray-500">
+                                    <p className="text-sm text-slate-500">
                                         Aide sur les exercices
                                     </p>
                                 </div>
@@ -287,11 +287,11 @@ export default function QuotaAIPage() {
                                 </div>
 
                                 <div>
-                                    <div className="flex justify-between text-sm text-gray-600 mb-2">
+                                    <div className="flex justify-between text-sm text-slate-600 mb-2">
                                         <span>Utilisation</span>
                                         <span>{quotas.exo_assistant.percentage.toFixed(1)}%</span>
                                     </div>
-                                    <div className="w-full bg-gray-200 rounded-full h-3">
+                                    <div className="w-full bg-slate-200 rounded-full h-3">
                                         <div
                                             className={`h-3 rounded-full transition-all ${getQuotaBarColor(quotas.exo_assistant.warning_level)}`}
                                             style={{ width: `${Math.min(quotas.exo_assistant.percentage, 100)}%` }}
@@ -299,8 +299,8 @@ export default function QuotaAIPage() {
                                     </div>
                                 </div>
 
-                                <div className="bg-gray-50 rounded-lg p-3">
-                                    <p className="text-sm text-gray-700">
+                                <div className="bg-slate-50 rounded-lg p-3">
+                                    <p className="text-sm text-slate-700">
                                         {getQuotaMessage(
                                             quotas.exo_assistant.warning_level,
                                             quotas.exo_assistant.remaining
@@ -310,14 +310,14 @@ export default function QuotaAIPage() {
 
                                 <div className="grid grid-cols-2 gap-4 pt-4 border-t">
                                     <div>
-                                        <p className="text-xs text-gray-500">Utilisées</p>
-                                        <p className="text-lg font-bold text-gray-800">
+                                        <p className="text-xs text-slate-500">Utilisées</p>
+                                        <p className="text-lg font-bold text-slate-800">
                                             {quotas.exo_assistant.used}
                                         </p>
                                     </div>
                                     <div>
-                                        <p className="text-xs text-gray-500">Restantes</p>
-                                        <p className="text-lg font-bold text-green-600">
+                                        <p className="text-xs text-slate-500">Restantes</p>
+                                        <p className="text-lg font-bold text-leaf-700">
                                             {quotas.exo_assistant.remaining}
                                         </p>
                                     </div>
@@ -328,12 +328,12 @@ export default function QuotaAIPage() {
                 </div>
 
                 {/* Info Box */}
-                <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-6">
-                    <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
+                <div className="mt-6 bg-brand-50 border border-brand-200 rounded-lg p-6">
+                    <h3 className="font-semibold text-brand-900 mb-2 flex items-center gap-2">
                         <AlertCircle size={20} />
                         Informations importantes
                     </h3>
-                    <ul className="space-y-2 text-sm text-blue-800">
+                    <ul className="space-y-2 text-sm text-brand-800">
                         <li>• Les quotas se réinitialisent automatiquement chaque jour à minuit (UTC)</li>
                         <li>• Chaque question posée consomme 1 crédit du quota correspondant</li>
                         <li>• Les limites dépendent de votre plan d'abonnement</li>
@@ -346,16 +346,16 @@ export default function QuotaAIPage() {
                     quotas?.exo_assistant.warning_level === "critical" ||
                     quotas?.exo_assistant.warning_level === "blocked") &&
                     quotas?.plan === "gratuit" && (
-                        <div className="mt-6 bg-gradient-to-r from-green-600 to-blue-600 text-white rounded-lg shadow-lg p-6">
+                        <div className="mt-6 bg-gradient-to-r from-leaf-600 to-brand-600 text-white rounded-lg shadow-lg p-6">
                             <h3 className="text-xl font-bold mb-2">
-                                🚀 Besoin de plus de questions ?
+                                Besoin de plus de questions ?
                             </h3>
                             <p className="mb-4 opacity-90">
                                 Passez à un plan supérieur pour augmenter vos limites quotidiennes !
                             </p>
                             <button
                                 onClick={() => router.push("/pricing")}
-                                className="bg-white text-green-600 px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 transition"
+                                className="bg-white text-leaf-700 px-6 py-3 rounded-lg font-semibold hover:bg-slate-100 transition"
                             >
                                 Voir les plans
                             </button>
@@ -363,7 +363,7 @@ export default function QuotaAIPage() {
                     )}
 
                 {quotas?.timestamp && (
-                    <p className="text-center text-sm text-gray-500 mt-6">
+                    <p className="text-center text-sm text-slate-500 mt-6">
                         Dernière mise à jour : {new Date(quotas.timestamp).toLocaleString("fr-FR")}
                     </p>
                 )}

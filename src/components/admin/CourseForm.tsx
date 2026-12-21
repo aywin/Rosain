@@ -189,18 +189,18 @@ export default function CourseForm({
 
       {/* Champ ordre non modifiable pour éviter les incohérences */}
       <input
-        className="border px-3 py-2 rounded bg-gray-100 cursor-not-allowed"
+        className="border px-3 py-2 rounded bg-slate-100 cursor-not-allowed"
         type="number"
         value={formState.order}
         readOnly
       />
 
       <div className="flex gap-2">
-        <button className="bg-blue-600 text-white px-4 py-2 rounded" type="submit">
+        <button className="bg-brand-600 text-white px-4 py-2 rounded" type="submit">
           {editMode ? "Sauvegarder" : "Ajouter"}
         </button>
         {editMode && onCancel && (
-          <button className="bg-gray-200 px-3 py-2 rounded" type="button" onClick={onCancel}>
+          <button className="bg-slate-200 px-3 py-2 rounded" type="button" onClick={onCancel}>
             Annuler
           </button>
         )}

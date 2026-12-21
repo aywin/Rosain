@@ -16,7 +16,7 @@ export default function AlertModal({ title = "Attention", message, onConfirm, on
         <p className="mb-6">{message}</p>
         <div className="flex justify-end gap-4">
           <button
-            className="px-4 py-2 bg-gray-200 rounded hover:bg-gray-300"
+            className="px-4 py-2 bg-slate-200 rounded hover:bg-slate-300"
             onClick={onCancel}
           >
             Annuler

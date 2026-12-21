@@ -38,7 +38,7 @@ export default function LatexInput({ value, onChange, placeholder }: Props) {
         {/* Champ de saisie */}
         <input
           type="text"
-          className="border border-gray-300 rounded px-2 py-1 text-sm w-full font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="border border-slate-300 rounded px-2 py-1 text-sm w-full font-mono focus:outline-none focus:ring-2 focus:ring-brand-500"
           placeholder={placeholder}
           value={value}
           onChange={(e) => onChange(e.target.value)}
@@ -48,7 +48,7 @@ export default function LatexInput({ value, onChange, placeholder }: Props) {
         {value && value.trim() && (
           <div
             ref={previewRef}
-            className="bg-gray-50 border border-gray-200 rounded px-2 py-1 text-sm text-blue-700 select-text"
+            className="bg-slate-50 border border-slate-200 rounded px-2 py-1 text-sm text-brand-700 select-text"
           >
             <MathJax dynamic>{ensureMathDelimiters(value)}</MathJax>
           </div>

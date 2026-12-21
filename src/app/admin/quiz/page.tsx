@@ -147,7 +147,7 @@ export default function QuizPage() {
               <div className="space-x-2">
                 <button
                   type="button"
-                  className="px-4 py-2 bg-blue-500 text-white rounded"
+                  className="px-4 py-2 bg-brand-500 text-white rounded"
                   onClick={() => handleEdit(quiz)}
                 >
                   Edit

@@ -103,7 +103,7 @@ export default function ProfilePage() {
   const isParentOrTutor = userData.role === "parent" || userData.role === "tuteur";
 
   return (
-    <div className="min-h-[calc(100dvh-4rem)] bg-slate-50 text-gray-800">
+    <div className="min-h-[calc(100dvh-4rem)] bg-slate-50 text-slate-800">
      <div className="container-page py-8">
       {/* Header */}
       <div className="rounded-xl shadow p-6 flex flex-col md:flex-row md:items-center md:justify-between mb-8"
@@ -145,7 +145,7 @@ export default function ProfilePage() {
         <h2 className="text-xl font-semibold mb-2 flex items-center" style={{ color: colors.darkBlue }}>
           <BarChart3 className="mr-2" style={{ color: colors.primaryBlue }} /> Mes Quotas IA
         </h2>
-        <p className="text-gray-600 mb-4">Consultez votre utilisation quotidienne des assistants vidéo et exercices</p>
+        <p className="text-slate-600 mb-4">Consultez votre utilisation quotidienne des assistants vidéo et exercices</p>
         <Link href="/quota-ai" className="inline-block px-6 py-3 rounded-lg font-medium transition text-white"
           style={{ backgroundColor: colors.primaryBlue }}>
           Voir mes quotas →
@@ -172,19 +172,19 @@ export default function ProfilePage() {
           {linkedChildren.length > 0 ? (
             <div className="space-y-2 mb-4">
               {linkedChildren.map(child => (
-                <div key={child.uid} className="flex items-center justify-between bg-white border border-teal-100 px-4 py-2.5 rounded-xl">
+                <div key={child.uid} className="flex items-center justify-between bg-white border border-brand-100 px-4 py-2.5 rounded-xl">
                   <div>
-                    <p className="text-sm font-medium text-gray-800">{child.prenom} {child.nom}</p>
-                    <p className="text-xs text-gray-500">{child.email}</p>
+                    <p className="text-sm font-medium text-slate-800">{child.prenom} {child.nom}</p>
+                    <p className="text-xs text-slate-500">{child.email}</p>
                   </div>
-                  <span className="text-xs bg-teal-50 text-teal-700 border border-teal-200 px-2 py-0.5 rounded-full flex items-center gap-1">
+                  <span className="text-xs bg-brand-50 text-brand-700 border border-brand-200 px-2 py-0.5 rounded-full flex items-center gap-1">
                     <CheckCircle className="w-3 h-3" /> Lié
                   </span>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-sm text-gray-500 mb-4">Aucun enfant lié pour l'instant.</p>
+            <p className="text-sm text-slate-500 mb-4">Aucun enfant lié pour l'instant.</p>
           )}
 
           {/* Emails en attente */}
@@ -238,10 +238,10 @@ function StatCard({ icon, label, value, progress, barColor }: {
   return (
     <div className="bg-white rounded-xl border border-slate-200 p-4 flex flex-col items-center justify-center text-center">
       <div className="mb-2">{icon}</div>
-      <h3 className="text-gray-500">{label}</h3>
+      <h3 className="text-slate-500">{label}</h3>
       <p className="text-xl font-semibold">{value}</p>
       {progress !== undefined && (
-        <div className="w-full h-2 bg-gray-200 rounded mt-2">
+        <div className="w-full h-2 bg-slate-200 rounded mt-2">
           <div className="h-2 rounded" style={{ width: `${progress}%`, backgroundColor: barColor }} />
         </div>
       )}

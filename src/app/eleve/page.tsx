@@ -87,10 +87,10 @@ const STATUS_LABELS: Record<string, string> = {
   submitted: "Remis", corrected: "Corrigé",
 };
 const STATUS_COLORS: Record<string, string> = {
-  not_started: "bg-gray-100 text-gray-500",
-  in_progress: "bg-blue-100 text-blue-700",
+  not_started: "bg-slate-100 text-slate-500",
+  in_progress: "bg-brand-100 text-brand-700",
   submitted: "bg-amber-100 text-amber-700",
-  corrected: "bg-green-100 text-green-700",
+  corrected: "bg-leaf-100 text-leaf-700",
 };
 
 // ── Component ──────────────────────────────────────────────────────────────────
@@ -326,8 +326,8 @@ export default function EleveDashboard() {
   // ── Loading ─────────────────────────────────────────────────────────────────
   if (loading) {
     return (
-      <div className="min-h-[calc(100dvh-4rem)] flex items-center justify-center bg-gray-50">
-        <Loader2 className="w-7 h-7 animate-spin text-teal-700" />
+      <div className="min-h-[calc(100dvh-4rem)] flex items-center justify-center bg-slate-50">
+        <Loader2 className="w-7 h-7 animate-spin text-brand-700" />
       </div>
     );
   }
@@ -348,27 +348,27 @@ export default function EleveDashboard() {
   const renderDashboard = () => (
     <div className="max-w-2xl mx-auto px-4 py-8 space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-gray-800">Bonjour{studentName ? `, ${studentName}` : ""}</h1>
-        <p className="text-gray-500 text-sm mt-1">Vos cours, devoirs et résultats</p>
+        <h1 className="text-2xl font-bold text-slate-800">Bonjour{studentName ? `, ${studentName}` : ""}</h1>
+        <p className="text-slate-500 text-sm mt-1">Vos cours, devoirs et résultats</p>
       </div>
 
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-teal-50 rounded-2xl p-4">
-          <p className="text-2xl font-bold text-teal-700">{assignments.length}</p>
-          <p className="text-xs text-gray-600">Travaux</p>
+        <div className="bg-brand-50 rounded-2xl p-4">
+          <p className="text-2xl font-bold text-brand-700">{assignments.length}</p>
+          <p className="text-xs text-slate-600">Travaux</p>
         </div>
-        <div className={`rounded-2xl p-4 ${todoItems.length > 0 ? "bg-blue-50" : "bg-gray-50"}`}>
-          <p className={`text-2xl font-bold ${todoItems.length > 0 ? "text-blue-600" : "text-gray-400"}`}>{todoItems.length}</p>
-          <p className="text-xs text-gray-600">À faire</p>
+        <div className={`rounded-2xl p-4 ${todoItems.length > 0 ? "bg-brand-50" : "bg-slate-50"}`}>
+          <p className={`text-2xl font-bold ${todoItems.length > 0 ? "text-brand-600" : "text-slate-400"}`}>{todoItems.length}</p>
+          <p className="text-xs text-slate-600">À faire</p>
         </div>
         <div className="bg-amber-50 rounded-2xl p-4">
           <p className="text-2xl font-bold text-amber-600">{assignments.filter(a => getStatus(a) === "submitted").length}</p>
-          <p className="text-xs text-gray-600">En attente</p>
+          <p className="text-xs text-slate-600">En attente</p>
         </div>
-        <div className="bg-green-50 rounded-2xl p-4">
-          <p className="text-2xl font-bold text-green-600">{correctedItems.length}</p>
-          <p className="text-xs text-gray-600">Corrigés</p>
+        <div className="bg-leaf-50 rounded-2xl p-4">
+          <p className="text-2xl font-bold text-leaf-700">{correctedItems.length}</p>
+          <p className="text-xs text-slate-600">Corrigés</p>
         </div>
       </div>
 
@@ -391,13 +391,13 @@ export default function EleveDashboard() {
                       <Clock className="w-4 h-4 text-red-500" />
                     </div>
                     <div className="min-w-0">
-                      <p className="font-medium text-gray-800 text-sm truncate">{a.title}</p>
+                      <p className="font-medium text-slate-800 text-sm truncate">{a.title}</p>
                       <p className="text-xs text-red-500 font-medium">
                         {diffH < 24 ? `${diffH}h restante${diffH !== 1 ? "s" : ""}` : `${Math.ceil(diffH / 24)}j restant${Math.ceil(diffH / 24) !== 1 ? "s" : ""}`}
                       </p>
                     </div>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-gray-300 group-hover:text-red-500 transition flex-shrink-0" />
+                  <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-red-500 transition flex-shrink-0" />
                 </div>
               );
             })}
@@ -410,32 +410,32 @@ export default function EleveDashboard() {
         <section>
           <div className="flex items-center gap-2 mb-3">
             <Star className="w-4 h-4 text-amber-500" />
-            <h2 className="text-sm font-semibold text-gray-700 uppercase tracking-widest">Mes notes</h2>
+            <h2 className="text-sm font-semibold text-slate-700 uppercase tracking-widest">Mes notes</h2>
           </div>
           <div className="space-y-2">
             {correctedItems.map(a => {
               const sub = submissionsMap[a.id];
               return (
                 <div key={a.id} onClick={() => openWorkTab(a)}
-                  className="bg-white border border-green-100 rounded-2xl p-4 cursor-pointer hover:shadow-sm transition">
+                  className="bg-white border border-leaf-100 rounded-2xl p-4 cursor-pointer hover:shadow-sm transition">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-lg bg-green-50 flex items-center justify-center text-green-600">
+                      <div className="w-8 h-8 rounded-lg bg-leaf-50 flex items-center justify-center text-leaf-700">
                         <Check className="w-4 h-4" />
                       </div>
                       <div>
-                        <p className="font-medium text-gray-800 text-sm">{a.title}</p>
-                        <span className="text-xs text-teal-700">{TYPE_LABELS[a.type]}</span>
+                        <p className="font-medium text-slate-800 text-sm">{a.title}</p>
+                        <span className="text-xs text-brand-700">{TYPE_LABELS[a.type]}</span>
                       </div>
                     </div>
                     {sub?.grade !== undefined && (
-                      <div className="bg-green-100 text-green-700 px-3 py-1 rounded-xl font-bold text-lg">
-                        {sub.grade}<span className="text-sm font-normal text-green-500">/20</span>
+                      <div className="bg-leaf-100 text-leaf-700 px-3 py-1 rounded-xl font-bold text-lg">
+                        {sub.grade}<span className="text-sm font-normal text-leaf-700">/20</span>
                       </div>
                     )}
                   </div>
                   {sub?.feedback && (
-                    <div className="mt-2 bg-green-50 rounded-lg px-3 py-2 text-sm text-green-800 italic border border-green-100">
+                    <div className="mt-2 bg-leaf-50 rounded-lg px-3 py-2 text-sm text-leaf-800 italic border border-leaf-100">
                       "{sub.feedback}"
                     </div>
                   )}
@@ -447,10 +447,10 @@ export default function EleveDashboard() {
       )}
 
       {assignments.length === 0 && (
-        <div className="bg-white rounded-2xl border border-gray-100 p-10 text-center">
-          <BookOpen className="w-10 h-10 text-gray-300 mx-auto mb-3" />
-          <p className="text-gray-700 font-semibold mb-1">Aucun travail pour l'instant</p>
-          <p className="text-gray-400 text-sm">Votre professeur n'a pas encore distribué de travaux.</p>
+        <div className="bg-white rounded-2xl border border-slate-100 p-10 text-center">
+          <BookOpen className="w-10 h-10 text-slate-300 mx-auto mb-3" />
+          <p className="text-slate-700 font-semibold mb-1">Aucun travail pour l'instant</p>
+          <p className="text-slate-400 text-sm">Votre professeur n'a pas encore distribué de travaux.</p>
         </div>
       )}
     </div>
@@ -472,7 +472,7 @@ export default function EleveDashboard() {
       const types: AssignType[] = ["exercise", "devoir", "course"];
       return (
         <div className="max-w-2xl mx-auto px-4 py-8 space-y-3">
-          <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-5">
+          <h2 className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-5">
             {tabType === "travaux" ? "Mes travaux" : tabType === "soumissions" ? "Mes soumissions" : "Mes résultats"}
           </h2>
           {types.map(type => {
@@ -481,16 +481,16 @@ export default function EleveDashboard() {
             return (
               <button key={type} type="button"
                 onClick={() => setDrill(tabType, { level: "teachers", selectedType: type })}
-                className="w-full flex items-center justify-between bg-white border border-gray-100 rounded-2xl px-5 py-4 hover:shadow-sm hover:border-teal-200 transition group">
+                className="w-full flex items-center justify-between bg-white border border-slate-100 rounded-2xl px-5 py-4 hover:shadow-sm hover:border-brand-200 transition group">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-teal-50 flex items-center justify-center text-teal-700">
+                  <div className="w-9 h-9 rounded-xl bg-brand-50 flex items-center justify-center text-brand-700">
                     {TYPE_ICONS[type]}
                   </div>
-                  <span className="font-medium text-gray-800">{TYPE_LABELS[type]}</span>
+                  <span className="font-medium text-slate-800">{TYPE_LABELS[type]}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  {count > 0 && <span className="text-xs bg-teal-100 text-teal-700 px-2 py-0.5 rounded-full font-medium">{count}</span>}
-                  <ChevronRight className="w-4 h-4 text-gray-300 group-hover:text-teal-500 transition" />
+                  {count > 0 && <span className="text-xs bg-brand-100 text-brand-700 px-2 py-0.5 rounded-full font-medium">{count}</span>}
+                  <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-brand-500 transition" />
                 </div>
               </button>
             );
@@ -507,12 +507,12 @@ export default function EleveDashboard() {
         <div className="max-w-2xl mx-auto px-4 py-8 space-y-3">
           {/* Breadcrumb */}
           <button type="button" onClick={() => setDrill(tabType, { level: "types" })}
-            className="flex items-center gap-1.5 text-sm text-teal-700 hover:text-teal-900 mb-5 transition">
+            className="flex items-center gap-1.5 text-sm text-brand-700 hover:text-brand-900 mb-5 transition">
             <ChevronLeft className="w-4 h-4" /> {TYPE_LABELS[drill.selectedType]}
           </button>
-          <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-3">Professeurs</h2>
+          <h2 className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-3">Professeurs</h2>
           {teacherIds.length === 0 && (
-            <p className="text-sm text-gray-400 text-center py-8">Aucun résultat</p>
+            <p className="text-sm text-slate-400 text-center py-8">Aucun résultat</p>
           )}
           {teacherIds.map(tid => {
             const count = typeAssignments.filter(a => a.teacherId === tid).length;
@@ -520,16 +520,16 @@ export default function EleveDashboard() {
             return (
               <button key={tid} type="button"
                 onClick={() => setDrill(tabType, { level: "tasks", selectedTeacherId: tid })}
-                className="w-full flex items-center justify-between bg-white border border-gray-100 rounded-2xl px-5 py-4 hover:shadow-sm hover:border-teal-200 transition group">
+                className="w-full flex items-center justify-between bg-white border border-slate-100 rounded-2xl px-5 py-4 hover:shadow-sm hover:border-brand-200 transition group">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-full bg-teal-700 flex items-center justify-center text-white text-sm font-bold flex-shrink-0">
+                  <div className="w-9 h-9 rounded-full bg-brand-700 flex items-center justify-center text-white text-sm font-bold flex-shrink-0">
                     {name.charAt(0).toUpperCase()}
                   </div>
-                  <span className="font-medium text-gray-800">{name}</span>
+                  <span className="font-medium text-slate-800">{name}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full">{count}</span>
-                  <ChevronRight className="w-4 h-4 text-gray-300 group-hover:text-teal-500 transition" />
+                  <span className="text-xs bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">{count}</span>
+                  <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-brand-500 transition" />
                 </div>
               </button>
             );
@@ -547,53 +547,53 @@ export default function EleveDashboard() {
           {/* Breadcrumb */}
           <div className="flex items-center gap-1.5 text-sm mb-5 flex-wrap">
             <button type="button" onClick={() => setDrill(tabType, { level: "types" })}
-              className="text-teal-700 hover:text-teal-900 transition">
+              className="text-brand-700 hover:text-brand-900 transition">
               {TYPE_LABELS[drill.selectedType]}
             </button>
-            <ChevronRight className="w-3.5 h-3.5 text-gray-300" />
+            <ChevronRight className="w-3.5 h-3.5 text-slate-300" />
             <button type="button" onClick={() => setDrill(tabType, { level: "teachers", selectedType: drill.selectedType })}
-              className="text-teal-700 hover:text-teal-900 transition">
+              className="text-brand-700 hover:text-brand-900 transition">
               {teacherName}
             </button>
           </div>
-          {tasks.length === 0 && <p className="text-sm text-gray-400 text-center py-8">Aucun travail</p>}
+          {tasks.length === 0 && <p className="text-sm text-slate-400 text-center py-8">Aucun travail</p>}
           {tasks.map(a => {
             const status = getStatus(a);
             const sub = submissionsMap[a.id];
             return (
-              <div key={a.id} className="bg-white border border-gray-100 rounded-2xl px-5 py-4 shadow-sm space-y-3">
+              <div key={a.id} className="bg-white border border-slate-100 rounded-2xl px-5 py-4 shadow-sm space-y-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1 min-w-0">
-                    <p className="font-medium text-gray-800 text-sm">{a.title}</p>
+                    <p className="font-medium text-slate-800 text-sm">{a.title}</p>
                     <div className="flex items-center gap-2 mt-1 flex-wrap">
                       <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${STATUS_COLORS[status]}`}>
                         {STATUS_LABELS[status]}
                       </span>
                       {a.deadline && (
-                        <span className="flex items-center gap-1 text-xs text-gray-400">
+                        <span className="flex items-center gap-1 text-xs text-slate-400">
                           <Clock className="w-3 h-3" />
                           {new Date((a.deadline as any)?.toDate?.() || a.deadline).toLocaleDateString("fr-FR")}
                         </span>
                       )}
                     </div>
                     {tabType === "resultats" && sub?.grade !== undefined && (
-                      <p className="mt-1.5 font-bold text-green-700">{sub.grade}/20</p>
+                      <p className="mt-1.5 font-bold text-leaf-700">{sub.grade}/20</p>
                     )}
                     {tabType === "resultats" && sub?.feedback && (
-                      <p className="text-xs text-gray-500 italic mt-0.5">"{sub.feedback}"</p>
+                      <p className="text-xs text-slate-500 italic mt-0.5">"{sub.feedback}"</p>
                     )}
                     {tabType === "soumissions" && sub?.textContent && (
-                      <p className="text-xs text-gray-500 mt-1 line-clamp-2 italic">"{sub.textContent}"</p>
+                      <p className="text-xs text-slate-500 mt-1 line-clamp-2 italic">"{sub.textContent}"</p>
                     )}
                   </div>
                   {a.type === "course" ? (
                     <a href={a.contentId ? `/courses/${a.contentId}` : "#"} target="_blank" rel="noopener noreferrer"
-                      className="flex items-center gap-1.5 bg-teal-700 text-white text-xs font-semibold px-3 py-2 rounded-lg hover:bg-teal-800 transition flex-shrink-0">
+                      className="flex items-center gap-1.5 bg-brand-700 text-white text-xs font-semibold px-3 py-2 rounded-lg hover:bg-brand-800 transition flex-shrink-0">
                       <ExternalLink className="w-3.5 h-3.5" /> Ouvrir
                     </a>
                   ) : (
                     <button type="button" onClick={() => openWorkTab(a)}
-                      className="flex items-center gap-1.5 bg-teal-700 text-white text-xs font-semibold px-3 py-2 rounded-lg hover:bg-teal-800 transition flex-shrink-0">
+                      className="flex items-center gap-1.5 bg-brand-700 text-white text-xs font-semibold px-3 py-2 rounded-lg hover:bg-brand-800 transition flex-shrink-0">
                       <ExternalLink className="w-3.5 h-3.5" /> Ouvrir
                     </button>
                   )}
@@ -601,7 +601,7 @@ export default function EleveDashboard() {
                 {a.instructions && (
                   <div className="flex items-start gap-1.5">
                     <AlertCircle className="w-3.5 h-3.5 text-amber-500 flex-shrink-0 mt-0.5" />
-                    <p className="text-xs text-gray-500">{a.instructions}</p>
+                    <p className="text-xs text-slate-500">{a.instructions}</p>
                   </div>
                 )}
               </div>
@@ -618,7 +618,7 @@ export default function EleveDashboard() {
   const renderWorkTab = (tab: TabDef) => {
     if (!tab.assignmentId) return null;
     const a = assignments.find(x => x.id === tab.assignmentId);
-    if (!a) return <div className="p-8 text-sm text-gray-400 text-center">Travail introuvable.</div>;
+    if (!a) return <div className="p-8 text-sm text-slate-400 text-center">Travail introuvable.</div>;
 
     const tabId = tab.id as string;
     const data = workTabData[tabId] || {};
@@ -628,7 +628,7 @@ export default function EleveDashboard() {
       initWorkTab(a, tabId);
       return (
         <div className="flex items-center justify-center py-20">
-          <Loader2 className="w-6 h-6 animate-spin text-teal-700" />
+          <Loader2 className="w-6 h-6 animate-spin text-brand-700" />
         </div>
       );
     }
@@ -636,7 +636,7 @@ export default function EleveDashboard() {
     const status = getStatus(a);
 
     const tabHeader = (
-      <div className="bg-teal-700 text-white px-6 py-5 flex-shrink-0">
+      <div className="bg-brand-700 text-white px-6 py-5 flex-shrink-0">
         <div className="flex items-center gap-3 max-w-2xl mx-auto">
           <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center flex-shrink-0">
             {TYPE_ICONS[a.type]}
@@ -644,9 +644,9 @@ export default function EleveDashboard() {
           <div>
             <h1 className="font-bold text-lg leading-tight">{a.title}</h1>
             <div className="flex items-center gap-2 mt-0.5">
-              <span className="text-teal-200 text-xs">{TYPE_LABELS[a.type]}</span>
+              <span className="text-brand-200 text-xs">{TYPE_LABELS[a.type]}</span>
               {a.deadline && (
-                <span className="flex items-center gap-1 text-xs text-teal-300">
+                <span className="flex items-center gap-1 text-xs text-brand-300">
                   <Clock className="w-3 h-3" />
                   {new Date((a.deadline as any)?.toDate?.() || a.deadline).toLocaleDateString("fr-FR")}
                 </span>
@@ -673,20 +673,20 @@ export default function EleveDashboard() {
             )}
             {a.fileUrl && (
               <a href={a.fileUrl} target="_blank" rel="noopener noreferrer"
-                className="flex items-center gap-3 bg-blue-50 border border-blue-100 rounded-2xl px-4 py-3 text-sm text-blue-700 font-medium hover:bg-blue-100 transition">
+                className="flex items-center gap-3 bg-brand-50 border border-brand-100 rounded-2xl px-4 py-3 text-sm text-brand-700 font-medium hover:bg-brand-100 transition">
                 <Download className="w-4 h-4 flex-shrink-0" />
                 {a.fileName || "Fichier du professeur"}
               </a>
             )}
             {data.loadingExos && (
-              <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-teal-700" /></div>
+              <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-brand-700" /></div>
             )}
             {!data.loadingExos && (data.exos || []).map((exo, idx) => (
-              <div key={exo.id} className="rounded-2xl border border-gray-100 overflow-hidden shadow-sm">
-                <div className="bg-teal-700 px-4 py-3 flex items-center justify-between">
+              <div key={exo.id} className="rounded-2xl border border-slate-100 overflow-hidden shadow-sm">
+                <div className="bg-brand-700 px-4 py-3 flex items-center justify-between">
                   <span className="text-xs font-semibold text-white uppercase tracking-widest">
                     {(data.exos || []).length > 1 ? `Exercice ${idx + 1}` : "Exercice"}
-                    {exo.title && <span className="font-normal text-teal-200 ml-1.5">— {exo.title}</span>}
+                    {exo.title && <span className="font-normal text-brand-200 ml-1.5">— {exo.title}</span>}
                   </span>
                   {exo.difficulty && (
                     <span className="text-xs text-white bg-white/20 px-2 py-0.5 rounded-full">{exo.difficulty}</span>
@@ -697,22 +697,22 @@ export default function EleveDashboard() {
                   {exo.statement_files?.filter(Boolean).map((url, i) => {
                     const isImg = /\.(jpe?g|png|webp|gif)(\?|$)/i.test(url);
                     return isImg
-                      ? <img key={i} src={url} alt={`Illustration ${i + 1}`} className="max-w-full rounded-lg border border-gray-100 mt-2" />
+                      ? <img key={i} src={url} alt={`Illustration ${i + 1}`} className="max-w-full rounded-lg border border-slate-100 mt-2" />
                       : (
                         <a key={i} href={url} target="_blank" rel="noopener noreferrer"
-                          className="flex items-center gap-2 bg-blue-50 border border-blue-100 rounded-xl px-3 py-2 text-sm text-blue-700 hover:bg-blue-100 transition mt-2">
+                          className="flex items-center gap-2 bg-brand-50 border border-brand-100 rounded-xl px-3 py-2 text-sm text-brand-700 hover:bg-brand-100 transition mt-2">
                           <Download className="w-4 h-4 flex-shrink-0" /> PDF {i + 1}
                         </a>
                       );
                   })}
                   {!exo.statement_text && !(exo.statement_files?.filter(Boolean).length) && (
-                    <p className="text-xs text-gray-400 italic">Aucun contenu.</p>
+                    <p className="text-xs text-slate-400 italic">Aucun contenu.</p>
                   )}
                 </div>
               </div>
             ))}
             {!data.loadingExos && (a.questions?.length ?? 0) > 0 && (
-              <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm">
+              <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm">
                 <QuizPlayerEleve
                   questions={a.questions!}
                   existingAnswers={submissionsMap[a.id]?.quizAnswers}
@@ -724,15 +724,15 @@ export default function EleveDashboard() {
             {!data.loadingExos && status === "in_progress" && !data.quizDone && !(a.questions?.length) && (
               <button type="button" disabled={markingDone === a.id}
                 onClick={() => handleMarkDone(a, tabId)}
-                className="w-full flex items-center justify-center gap-2 bg-teal-700 text-white text-sm font-semibold py-3 rounded-xl hover:bg-teal-800 disabled:opacity-50 transition">
+                className="w-full flex items-center justify-center gap-2 bg-brand-700 text-white text-sm font-semibold py-3 rounded-xl hover:bg-brand-800 disabled:opacity-50 transition">
                 {markingDone === a.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
                 J'ai terminé cet exercice
               </button>
             )}
             {(status === "submitted" || status === "corrected") && (
-              <div className="bg-green-50 border border-green-100 rounded-2xl p-4 flex items-center gap-2">
-                <Check className="w-4 h-4 text-green-600" />
-                <p className="text-sm text-green-700 font-medium">Exercice terminé</p>
+              <div className="bg-leaf-50 border border-leaf-100 rounded-2xl p-4 flex items-center gap-2">
+                <Check className="w-4 h-4 text-leaf-700" />
+                <p className="text-sm text-leaf-700 font-medium">Exercice terminé</p>
               </div>
             )}
           </div>
@@ -752,7 +752,7 @@ export default function EleveDashboard() {
           {tabHeader}
           <div className="max-w-2xl mx-auto px-4 py-6 space-y-5">
             {data.loadingSubmission ? (
-              <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-teal-700" /></div>
+              <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-brand-700" /></div>
             ) : (
               <>
                 {a.instructions && (
@@ -767,33 +767,33 @@ export default function EleveDashboard() {
                   </div>
                 )}
                 {data.teacherFileUrl && (
-                  <div className="bg-blue-50 border border-blue-100 rounded-2xl p-4 flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-lg bg-blue-100 flex items-center justify-center flex-shrink-0">
-                      <Eye className="w-4 h-4 text-blue-700" />
+                  <div className="bg-brand-50 border border-brand-100 rounded-2xl p-4 flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-lg bg-brand-100 flex items-center justify-center flex-shrink-0">
+                      <Eye className="w-4 h-4 text-brand-700" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs text-blue-600 font-medium">Document du professeur</p>
-                      <p className="text-sm text-blue-800 font-semibold truncate">{data.teacherFileName}</p>
+                      <p className="text-xs text-brand-600 font-medium">Document du professeur</p>
+                      <p className="text-sm text-brand-800 font-semibold truncate">{data.teacherFileName}</p>
                     </div>
                     <a href={data.teacherFileUrl} target="_blank" rel="noopener noreferrer"
-                      className="text-sm text-blue-600 font-medium bg-white px-3 py-1.5 rounded-lg border border-blue-200 hover:border-blue-300 transition flex-shrink-0">
+                      className="text-sm text-brand-600 font-medium bg-white px-3 py-1.5 rounded-lg border border-brand-200 hover:border-brand-300 transition flex-shrink-0">
                       Ouvrir
                     </a>
                   </div>
                 )}
                 {isCorrected && sub && (
-                  <div className="bg-green-50 border border-green-100 rounded-2xl p-5">
+                  <div className="bg-leaf-50 border border-leaf-100 rounded-2xl p-5">
                     <div className="flex items-center gap-2 mb-3">
-                      <Check className="w-5 h-5 text-green-600" />
-                      <p className="font-semibold text-green-800">Corrigé par votre professeur</p>
+                      <Check className="w-5 h-5 text-leaf-700" />
+                      <p className="font-semibold text-leaf-800">Corrigé par votre professeur</p>
                     </div>
                     {sub.grade !== undefined && (
-                      <div className="text-4xl font-bold text-green-700 mb-2">
-                        {sub.grade}<span className="text-xl text-green-500">/20</span>
+                      <div className="text-4xl font-bold text-leaf-700 mb-2">
+                        {sub.grade}<span className="text-xl text-leaf-700">/20</span>
                       </div>
                     )}
                     {sub.feedback && (
-                      <p className="text-sm text-green-800 italic bg-white rounded-lg px-3 py-2 border border-green-100">
+                      <p className="text-sm text-leaf-800 italic bg-white rounded-lg px-3 py-2 border border-leaf-100">
                         "{sub.feedback}"
                       </p>
                     )}
@@ -809,7 +809,7 @@ export default function EleveDashboard() {
                   </div>
                 )}
                 {(a.questions?.length ?? 0) > 0 && (
-                  <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm">
+                  <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm">
                     <QuizPlayerEleve
                       questions={a.questions!}
                       existingAnswers={sub?.quizAnswers}
@@ -822,8 +822,8 @@ export default function EleveDashboard() {
                     />
                   </div>
                 )}
-                <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm">
-                  <label className="text-sm font-semibold text-gray-700 mb-3 block">
+                <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm">
+                  <label className="text-sm font-semibold text-slate-700 mb-3 block">
                     {canEdit ? "Rédigez votre réponse" : "Votre réponse"}
                   </label>
                   <textarea
@@ -832,12 +832,12 @@ export default function EleveDashboard() {
                     disabled={!canEdit}
                     rows={8}
                     placeholder="Rédigez votre devoir ici…"
-                    className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-teal-500 resize-none disabled:bg-gray-50 disabled:text-gray-600 disabled:cursor-not-allowed"
+                    className="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-brand-500 resize-none disabled:bg-slate-50 disabled:text-slate-600 disabled:cursor-not-allowed"
                   />
-                  <p className="text-xs text-gray-400 mt-1">{(data.text || "").length} caractère(s)</p>
+                  <p className="text-xs text-slate-400 mt-1">{(data.text || "").length} caractère(s)</p>
                 </div>
                 {canEdit && userId && (
-                  <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm">
+                  <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm">
                     <FileUploadZone
                       storagePath={storagePaths.submission(userId, a.id, "")}
                       accept="pdfAndImages"
@@ -850,10 +850,10 @@ export default function EleveDashboard() {
                   </div>
                 )}
                 {!canEdit && data.fileUrl && (
-                  <div className="bg-white rounded-2xl border border-gray-100 p-4 flex items-center gap-3">
-                    <p className="text-sm text-gray-600 flex-1">Fichier joint :</p>
+                  <div className="bg-white rounded-2xl border border-slate-100 p-4 flex items-center gap-3">
+                    <p className="text-sm text-slate-600 flex-1">Fichier joint :</p>
                     <a href={data.fileUrl} target="_blank" rel="noopener noreferrer"
-                      className="flex items-center gap-1.5 text-sm text-blue-600 hover:text-blue-800 font-medium transition">
+                      className="flex items-center gap-1.5 text-sm text-brand-600 hover:text-brand-800 font-medium transition">
                       <Eye className="w-4 h-4" /> {data.fileName || "Voir le fichier"}
                     </a>
                   </div>
@@ -862,7 +862,7 @@ export default function EleveDashboard() {
                   <button type="button"
                     onClick={() => handleDevoirSubmit(a, tabId)}
                     disabled={data.submitting || (!(data.text?.trim()) && !data.fileUrl)}
-                    className="w-full bg-teal-700 text-white py-3 rounded-xl font-semibold text-sm hover:bg-teal-800 disabled:opacity-50 flex items-center justify-center gap-2 transition">
+                    className="w-full bg-brand-700 text-white py-3 rounded-xl font-semibold text-sm hover:bg-brand-800 disabled:opacity-50 flex items-center justify-center gap-2 transition">
                     {data.submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
                     Soumettre le devoir
                   </button>
@@ -887,7 +887,7 @@ export default function EleveDashboard() {
 
   // ── Main render ─────────────────────────────────────────────────────────────
   return (
-    <div className="flex h-[calc(100dvh-4rem)] overflow-hidden bg-gray-100">
+    <div className="flex h-[calc(100dvh-4rem)] overflow-hidden bg-slate-100">
 
       {/* Mobile overlay */}
       {sidebarOpen && (
@@ -897,13 +897,13 @@ export default function EleveDashboard() {
       {/* Sidebar */}
       <aside className={`
         fixed md:static z-50 md:z-auto h-full
-        w-56 bg-teal-800 text-white flex flex-col flex-shrink-0
+        w-56 bg-brand-800 text-white flex flex-col flex-shrink-0
         transition-transform duration-200
         ${sidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"}
       `}>
-        <div className="px-4 py-5 border-b border-teal-700">
+        <div className="px-4 py-5 border-b border-brand-700">
           <p className="font-bold text-white text-sm">Mon espace</p>
-          <p className="text-teal-300 text-xs mt-0.5 truncate">{studentName || "Élève"}</p>
+          <p className="text-brand-300 text-xs mt-0.5 truncate">{studentName || "Élève"}</p>
         </div>
         <nav className="flex-1 py-3 space-y-0.5 px-2">
           {navItems.map(item => (
@@ -919,15 +919,15 @@ export default function EleveDashboard() {
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition ${
                 activeTabId === item.id
                   ? "bg-white/20 text-white"
-                  : "text-teal-200 hover:bg-white/10 hover:text-white"
+                  : "text-brand-200 hover:bg-white/10 hover:text-white"
               }`}>
               {item.icon}
               {item.label}
             </button>
           ))}
         </nav>
-        <div className="px-4 py-3 border-t border-teal-700">
-          <p className="text-xs text-teal-400">{assignments.length} travaux au total</p>
+        <div className="px-4 py-3 border-t border-brand-700">
+          <p className="text-xs text-brand-400">{assignments.length} travaux au total</p>
         </div>
       </aside>
 
@@ -935,9 +935,9 @@ export default function EleveDashboard() {
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
 
         {/* Tab bar */}
-        <div className="bg-white border-b border-gray-200 flex items-center flex-shrink-0">
+        <div className="bg-white border-b border-slate-200 flex items-center flex-shrink-0">
           {/* Mobile hamburger */}
-          <button type="button" title="Menu" className="md:hidden px-3 py-2 text-gray-500 hover:text-gray-700 flex-shrink-0"
+          <button type="button" title="Menu" className="md:hidden px-3 py-2 text-slate-500 hover:text-slate-700 flex-shrink-0"
             onClick={() => setSidebarOpen(true)}>
             <Menu className="w-5 h-5" />
           </button>
@@ -947,14 +947,14 @@ export default function EleveDashboard() {
                 onClick={() => setActiveTabId(tab.id)}
                 className={`flex items-center gap-1.5 px-3 py-2 text-xs font-medium flex-shrink-0 cursor-pointer border border-b-0 rounded-t-lg transition select-none ${
                   activeTabId === tab.id
-                    ? "bg-white text-teal-700 border-gray-200 -mb-px z-10"
-                    : "bg-gray-50 text-gray-500 border-transparent hover:bg-gray-100 hover:text-gray-700"
+                    ? "bg-white text-brand-700 border-slate-200 -mb-px z-10"
+                    : "bg-slate-50 text-slate-500 border-transparent hover:bg-slate-100 hover:text-slate-700"
                 }`}>
                 <span className="truncate max-w-[120px]">{tab.label}</span>
                 {tab.closable && (
                   <button type="button" title="Fermer"
                     onClick={e => { e.stopPropagation(); closeTab(tab.id); }}
-                    className="flex-shrink-0 text-gray-400 hover:text-gray-700 p-0.5 rounded hover:bg-gray-200 transition">
+                    className="flex-shrink-0 text-slate-400 hover:text-slate-700 p-0.5 rounded hover:bg-slate-200 transition">
                     <X className="w-3 h-3" />
                   </button>
                 )}
@@ -964,7 +964,7 @@ export default function EleveDashboard() {
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto bg-gray-50">
+        <div className="flex-1 overflow-y-auto bg-slate-50">
           {activeTabId === "dashboard" && renderDashboard()}
           {activeTabId === "travaux" && renderDrill("travaux")}
           {activeTabId === "soumissions" && renderDrill("soumissions")}

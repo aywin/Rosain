@@ -36,9 +36,14 @@
 
   --color-leaf-50: #F2FAEF;
   --color-leaf-100: #DFF2D8;
+  --color-leaf-200: #C3E6B5;
+  --color-leaf-300: #A0D28F;
+  --color-leaf-400: #82C16A;
   --color-leaf-500: #65B04E;
   --color-leaf-600: #509A3A;
   --color-leaf-700: #3F7D2E;
+  --color-leaf-800: #33632A;
+  --color-leaf-900: #294F23;
 }
 
 /* Jetons utilisés par les composants shadcn (button.tsx…) */

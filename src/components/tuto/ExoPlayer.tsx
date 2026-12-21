@@ -4,8 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { db, auth } from "@/firebase";
 import { doc, getDoc } from "firebase/firestore";
 import { FaSpinner, FaCheckCircle, FaTimesCircle } from "react-icons/fa";
-import { MathJax, MathJaxContext } from "better-react-mathjax";
-import { mathJaxConfig } from "@/components/admin/utils/mathjaxConfig";
+import { MathJax } from "better-react-mathjax";
 import { logExoProgress } from "@/helpers/activityTracker";
 
 interface Option {
@@ -42,8 +41,7 @@ export default function ExoPlayer({ exoId, courseId, onNext, onSubmitted }: ExoP
   const [answers, setAnswers] = useState<{ [key: string]: number[] }>({});
   const [results, setResults] = useState<boolean[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [score, setScore] = useState<number | null>(null);
-  const [total, setTotal] = useState<number | null>(null);
+  const [saved, setSaved] = useState(false);
   const [currentQ, setCurrentQ] = useState(0);
 
   useEffect(() => {
@@ -109,8 +107,6 @@ export default function ExoPlayer({ exoId, courseId, onNext, onSubmitted }: ExoP
     });
 
     setResults(result);
-    setScore(scoreCount);
-    setTotal(totalQ);
 
     // ⚡ Sauvegarder en Firestore si user connecté
     const user = auth.currentUser;
@@ -127,6 +123,7 @@ export default function ExoPlayer({ exoId, courseId, onNext, onSubmitted }: ExoP
           completedAt: new Date(),
         });
         // ⚡ Notifier page.tsx que l'exo est complété
+        setSaved(true);
         onSubmitted?.();
       } catch (err) {
         console.error("Erreur sauvegarde exercice:", err);
@@ -138,8 +135,7 @@ export default function ExoPlayer({ exoId, courseId, onNext, onSubmitted }: ExoP
   const handleReset = () => {
     setAnswers({});
     setResults([]);
-    setScore(null);
-    setTotal(null);
+    setSaved(false);
     setCurrentQ(0);
     localStorage.removeItem(`exoAnswers-${exoId}`);
     localStorage.removeItem(`exoResults-${exoId}`);
@@ -148,7 +144,7 @@ export default function ExoPlayer({ exoId, courseId, onNext, onSubmitted }: ExoP
   if (isLoading)
     return (
       <div className="flex justify-center py-16">
-        <FaSpinner className="animate-spin text-4xl text-teal-600" />
+        <FaSpinner className="animate-spin text-4xl text-brand-600" />
       </div>
     );
   if (!exo)
@@ -157,35 +153,37 @@ export default function ExoPlayer({ exoId, courseId, onNext, onSubmitted }: ExoP
   const currentQuestion = exo.questions[currentQ];
   const answered = answers[`${exoId}-${currentQ}`] || [];
   const submitted = results.length > 0;
+  // Le score se déduit des résultats : il reste affiché (avec « Continuer ») même après un rechargement.
+  const score = submitted ? results.filter(Boolean).length : null;
+  const total = submitted ? results.length : null;
 
   return (
-    <MathJaxContext version={3} config={mathJaxConfig}>
+    <>
       {/* ⚡ Suppression du transform: scale(0.85) hardcodé — rendu responsive natif */}
-      <div className="p-6 w-full max-w-3xl mx-auto bg-gradient-to-br from-[#1B2A41]/5 via-white to-[#FF9F43]/10 rounded-2xl shadow-lg border border-gray-200">
-        <h1 className="text-2xl font-bold mb-6 text-center text-[#1B2A41]">
-          📝 {exo.title}
+      <div className="p-6 w-full max-w-3xl mx-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <h1 className="text-2xl font-bold mb-6 text-center text-navy-800">
+          {exo.title}
         </h1>
 
         {/* Barre de progression */}
-        <div className="w-full bg-gray-200 rounded-full h-2 mb-6">
+        <div className="w-full bg-slate-200 rounded-full h-2 mb-6">
           <div
-            className="h-2 rounded-full transition-all"
-            style={{
-              width: `${((currentQ + 1) / exo.questions.length) * 100}%`,
-              background: "linear-gradient(to right, #0F766E, #FF9F43)",
-            }}
+            className="h-2 rounded-full bg-brand-600 transition-all"
+            style={{ width: `${((currentQ + 1) / exo.questions.length) * 100}%` }}
           />
         </div>
-        <p className="text-sm text-gray-600 mb-6 text-center">
+        <p className="text-sm text-slate-600 mb-6 text-center">
           Question {currentQ + 1} sur {exo.questions.length}
         </p>
 
         {/* Question */}
-        <div className="bg-white shadow-md p-6 rounded-xl mb-6 border border-gray-100">
-          <p className="font-medium text-lg mb-4 text-[#1B2A41]">
-            {currentQ + 1}.{" "}
-            <MathJax dynamic>{ensureMathDelimiters(currentQuestion.question)}</MathJax>
-          </p>
+        <div className="bg-white shadow-md p-6 rounded-xl mb-6 border border-slate-100">
+          <div className="mb-4 flex gap-2 text-lg font-medium text-navy-800">
+            <span className="flex-shrink-0 text-brand-700">{currentQ + 1}.</span>
+            <div className="min-w-0">
+              <MathJax dynamic>{ensureMathDelimiters(currentQuestion.question)}</MathJax>
+            </div>
+          </div>
 
           <div className="grid grid-cols-1 gap-4">
             {currentQuestion.options.map((opt, optIdx) => {
@@ -198,13 +196,13 @@ export default function ExoPlayer({ exoId, courseId, onNext, onSubmitted }: ExoP
                   className={`flex items-center gap-3 p-4 rounded-lg cursor-pointer transition-all border
                     ${showResult
                       ? isChecked && isCorrect
-                        ? "bg-teal-50 border-teal-500"
+                        ? "bg-brand-50 border-brand-500"
                         : isChecked && !isCorrect
                           ? "bg-red-50 border-red-400"
                           : isCorrect
-                            ? "bg-teal-50/40 border-teal-300"
-                            : "border-gray-300"
-                      : "hover:bg-teal-50 border-gray-300"
+                            ? "bg-brand-50/40 border-brand-300"
+                            : "border-slate-300"
+                      : "hover:bg-brand-50 border-slate-300"
                     }`}
                 >
                   <input
@@ -212,12 +210,12 @@ export default function ExoPlayer({ exoId, courseId, onNext, onSubmitted }: ExoP
                     checked={isChecked}
                     onChange={() => handleAnswer(currentQ, optIdx)}
                     disabled={showResult}
-                    className="accent-teal-600"
+                    className="accent-brand-600"
                   />
-                  <span className="flex items-center gap-2 text-[#1B2A41]">
+                  <span className="flex items-center gap-2 text-navy-800">
                     <MathJax dynamic>{ensureMathDelimiters(opt.text)}</MathJax>
                     {showResult && isChecked && isCorrect && (
-                      <FaCheckCircle className="text-teal-500 flex-shrink-0" />
+                      <FaCheckCircle className="text-brand-500 flex-shrink-0" />
                     )}
                     {showResult && isChecked && !isCorrect && (
                       <FaTimesCircle className="text-red-400 flex-shrink-0" />
@@ -233,7 +231,7 @@ export default function ExoPlayer({ exoId, courseId, onNext, onSubmitted }: ExoP
         <div className="flex justify-between items-center mt-4">
           <button
             onClick={() => setCurrentQ((q) => Math.max(0, q - 1))}
-            className="bg-gray-200 text-[#1B2A41] px-4 py-2 rounded-lg hover:bg-gray-300 disabled:opacity-50 transition"
+            className="btn btn-secondary disabled:opacity-50"
             disabled={currentQ === 0}
           >
             ← Précédent
@@ -241,16 +239,14 @@ export default function ExoPlayer({ exoId, courseId, onNext, onSubmitted }: ExoP
           {currentQ < exo.questions.length - 1 ? (
             <button
               onClick={() => setCurrentQ((q) => Math.min(exo.questions.length - 1, q + 1))}
-              className="px-6 py-2 rounded-lg shadow text-white transition"
-              style={{ background: "linear-gradient(to right, #0F766E, #FF9F43)" }}
+              className="btn btn-primary"
             >
               Suivant →
             </button>
           ) : (
             <button
               onClick={handleSubmit}
-              className="px-6 py-2 rounded-lg shadow text-white disabled:opacity-50 transition"
-              style={{ background: "linear-gradient(to right, #0F766E, #FF9F43)" }}
+              className="btn btn-primary disabled:opacity-50"
               disabled={submitted}
             >
               Soumettre
@@ -261,35 +257,30 @@ export default function ExoPlayer({ exoId, courseId, onNext, onSubmitted }: ExoP
         {/* Résultats */}
         {score !== null && total !== null && (
           <div
-            className="mt-8 p-6 rounded-xl shadow-md text-center"
-            style={{
-              background: "linear-gradient(135deg, #0F766E20, #FF6B6B10, #FF9F4320)",
-              border: "1px solid #0F766E50",
-            }}
+            className="mt-8 rounded-xl border border-brand-200 bg-brand-50 p-6 text-center"
           >
-            <p className="font-bold text-lg text-[#1B2A41]">
+            <p className="font-bold text-lg text-navy-800">
               Score : {score}/{total} ({Math.round((score / total) * 100)}%)
             </p>
-            <p className="mt-2 text-sm text-[#1B2A41]">
+            <p className="mt-2 text-sm text-navy-800">
               {score / total >= 0.8
-                ? "Excellent 🚀"
+                ? "Excellent !"
                 : score / total >= 0.5
-                  ? "Bien joué 👌"
-                  : "Continue à t'entraîner 💪"}
+                  ? "Bien joué !"
+                  : "Continuez à vous entraîner."}
             </p>
-            <p className="mt-1 text-xs text-gray-500">✓ Résultats sauvegardés</p>
+            {saved && <p className="mt-1 text-xs text-slate-500">Résultats enregistrés dans votre progression</p>}
             <div className="flex justify-center gap-3 mt-6">
               <button
                 onClick={handleReset}
-                className="bg-[#1B2A41] text-white px-6 py-2 rounded-lg hover:bg-teal-700 transition"
+                className="btn btn-secondary"
               >
                 Recommencer
               </button>
               {onNext && (
                 <button
                   onClick={onNext}
-                  className="px-6 py-2 rounded-lg shadow text-white transition"
-                  style={{ background: "linear-gradient(to right, #0F766E, #FF9F43)" }}
+                  className="btn btn-primary"
                 >
                   Continuer →
                 </button>
@@ -298,6 +289,6 @@ export default function ExoPlayer({ exoId, courseId, onNext, onSubmitted }: ExoP
           </div>
         )}
       </div>
-    </MathJaxContext>
+    </>
   );
 }

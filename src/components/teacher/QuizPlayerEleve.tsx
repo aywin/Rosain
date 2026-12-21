@@ -57,18 +57,18 @@ export default function QuizPlayerEleve({ questions, existingAnswers, submitted:
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <ClipboardList className="w-4 h-4 text-teal-700" />
-          <p className="font-semibold text-gray-800 text-sm">
+          <ClipboardList className="w-4 h-4 text-brand-700" />
+          <p className="font-semibold text-slate-800 text-sm">
             Quiz — {questions.length} question{questions.length !== 1 ? "s" : ""}
           </p>
         </div>
         {done && score !== null ? (
-          <div className="flex items-center gap-1.5 bg-teal-50 text-teal-700 px-3 py-1 rounded-xl text-sm font-bold">
+          <div className="flex items-center gap-1.5 bg-brand-50 text-brand-700 px-3 py-1 rounded-xl text-sm font-bold">
             <Check className="w-4 h-4" />
             {score}/{questions.length} correcte{score > 1 ? "s" : ""}
           </div>
         ) : (
-          <span className="text-xs text-gray-500">
+          <span className="text-xs text-slate-500">
             {answeredCount}/{questions.length} répondue{answeredCount > 1 ? "s" : ""}
           </span>
         )}
@@ -76,9 +76,9 @@ export default function QuizPlayerEleve({ questions, existingAnswers, submitted:
 
       {/* Progress bar */}
       {!done && (
-        <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
+        <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
           <div
-            className="h-full bg-teal-500 rounded-full transition-all"
+            className="h-full bg-brand-500 rounded-full transition-all"
             style={{ width: `${questions.length > 0 ? (answeredCount / questions.length) * 100 : 0}%` }}
           />
         </div>
@@ -96,17 +96,17 @@ export default function QuizPlayerEleve({ questions, existingAnswers, submitted:
             className={`border rounded-xl p-4 transition-colors ${
               done
                 ? isCorrect
-                  ? "border-green-200 bg-green-50/40"
+                  ? "border-leaf-200 bg-leaf-50/40"
                   : "border-red-200 bg-red-50/40"
-                : "border-gray-200 bg-white"
+                : "border-slate-200 bg-white"
             }`}
           >
             {/* Question text */}
             <div className="flex items-start gap-2 mb-3">
-              <span className="text-xs font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full flex-shrink-0">
+              <span className="text-xs font-bold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full flex-shrink-0">
                 {qi + 1}
               </span>
-              <p className="text-sm font-semibold text-gray-800 leading-relaxed">{q.text}</p>
+              <p className="text-sm font-semibold text-slate-800 leading-relaxed">{q.text}</p>
             </div>
 
             {/* Options */}
@@ -115,13 +115,13 @@ export default function QuizPlayerEleve({ questions, existingAnswers, submitted:
                 const isSelected = sel === oi;
                 const isCorrectOpt = q.correctIndex === oi;
 
-                let cls = "border-gray-200 bg-white hover:border-teal-300 hover:bg-teal-50/30";
+                let cls = "border-slate-200 bg-white hover:border-brand-300 hover:bg-brand-50/30";
                 if (done) {
-                  if (isCorrectOpt) cls = "border-green-400 bg-green-50";
+                  if (isCorrectOpt) cls = "border-leaf-400 bg-leaf-50";
                   else if (isSelected && !isCorrectOpt) cls = "border-red-300 bg-red-50";
-                  else cls = "border-gray-100 bg-gray-50/50";
+                  else cls = "border-slate-100 bg-slate-50/50";
                 } else if (isSelected) {
-                  cls = "border-teal-500 bg-teal-50";
+                  cls = "border-brand-500 bg-brand-50";
                 }
 
                 return (
@@ -133,20 +133,20 @@ export default function QuizPlayerEleve({ questions, existingAnswers, submitted:
                     {/* Radio indicator */}
                     <div
                       className={`w-4 h-4 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-colors ${
-                        isSelected ? "border-teal-600 bg-teal-600" : "border-gray-300"
+                        isSelected ? "border-brand-600 bg-brand-600" : "border-slate-300"
                       }`}
                     >
                       {isSelected && <div className="w-2 h-2 rounded-full bg-white" />}
                     </div>
 
                     {/* Option text */}
-                    <span className={`text-sm flex-1 ${done && isCorrectOpt ? "font-semibold text-green-800" : "text-gray-700"}`}>
+                    <span className={`text-sm flex-1 ${done && isCorrectOpt ? "font-semibold text-leaf-800" : "text-slate-700"}`}>
                       {opt}
                     </span>
 
                     {/* Result icon */}
                     {done && isCorrectOpt && (
-                      <span className="w-5 h-5 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0">
+                      <span className="w-5 h-5 bg-leaf-500 rounded-full flex items-center justify-center flex-shrink-0">
                         <Check className="w-3 h-3 text-white" />
                       </span>
                     )}
@@ -163,7 +163,7 @@ export default function QuizPlayerEleve({ questions, existingAnswers, submitted:
             {/* Justification textarea */}
             {q.requireJustification && sel !== undefined && sel >= 0 && (
               <div className="mt-3">
-                <label className="text-xs text-gray-500 font-medium mb-1 block">
+                <label className="text-xs text-slate-500 font-medium mb-1 block">
                   Justifiez votre réponse :
                 </label>
                 <textarea
@@ -172,21 +172,21 @@ export default function QuizPlayerEleve({ questions, existingAnswers, submitted:
                   disabled={done}
                   rows={2}
                   placeholder="Expliquez votre raisonnement…"
-                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-teal-500 resize-none disabled:bg-gray-50 disabled:text-gray-600 disabled:cursor-not-allowed"
+                  className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-brand-500 resize-none disabled:bg-slate-50 disabled:text-slate-600 disabled:cursor-not-allowed"
                 />
               </div>
             )}
 
             {/* Saved justification (read-only after submit) */}
             {done && result?.justification && (
-              <div className="mt-2 text-xs text-gray-500 italic bg-white/70 rounded-lg px-3 py-1.5 border border-gray-100">
+              <div className="mt-2 text-xs text-slate-500 italic bg-white/70 rounded-lg px-3 py-1.5 border border-slate-100">
                 Votre justification : "{result.justification}"
               </div>
             )}
 
             {/* Correction message */}
             {done && !isCorrect && (
-              <div className="mt-2 text-xs text-green-700 bg-green-50 rounded-lg px-3 py-1.5">
+              <div className="mt-2 text-xs text-leaf-700 bg-leaf-50 rounded-lg px-3 py-1.5">
                 Bonne réponse : <strong>{q.options[q.correctIndex]}</strong>
               </div>
             )}
@@ -200,7 +200,7 @@ export default function QuizPlayerEleve({ questions, existingAnswers, submitted:
           type="button"
           onClick={handleSubmit}
           disabled={submitting || !allAnswered}
-          className="w-full flex items-center justify-center gap-2 bg-teal-700 text-white py-3 rounded-xl text-sm font-semibold hover:bg-teal-800 disabled:opacity-50 transition"
+          className="w-full flex items-center justify-center gap-2 bg-brand-700 text-white py-3 rounded-xl text-sm font-semibold hover:bg-brand-800 disabled:opacity-50 transition"
         >
           {submitting ? (
             <Loader2 className="w-4 h-4 animate-spin" />
@@ -213,11 +213,11 @@ export default function QuizPlayerEleve({ questions, existingAnswers, submitted:
 
       {/* Done summary */}
       {done && score !== null && (
-        <div className={`rounded-xl p-4 text-center ${score === questions.length ? "bg-green-50 border border-green-200" : score >= questions.length / 2 ? "bg-amber-50 border border-amber-200" : "bg-red-50 border border-red-200"}`}>
+        <div className={`rounded-xl p-4 text-center ${score === questions.length ? "bg-leaf-50 border border-leaf-200" : score >= questions.length / 2 ? "bg-amber-50 border border-amber-200" : "bg-red-50 border border-red-200"}`}>
           <p className="font-bold text-lg">
             {score}/{questions.length}
           </p>
-          <p className="text-sm mt-0.5 text-gray-600">
+          <p className="text-sm mt-0.5 text-slate-600">
             {score === questions.length
               ? "Parfait ! Toutes les réponses sont correctes."
               : score >= questions.length / 2

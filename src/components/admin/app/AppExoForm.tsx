@@ -293,7 +293,7 @@ export default function AppExoForm({
               newQ[qIdx].options.push({ text: "", isCorrect: false });
               setQuestions(newQ);
             }}
-            className="bg-gray-300 text-black px-3 py-1 rounded hover:bg-gray-400"
+            className="bg-slate-300 text-black px-3 py-1 rounded hover:bg-slate-400"
           >Ajouter une réponse</button>
         </div>
       ))}
@@ -305,12 +305,12 @@ export default function AppExoForm({
           onClick={() =>
             setQuestions([...questions, { question: "", options: [{ text: "", isCorrect: false }] }])
           }
-          className="bg-gray-300 text-black px-3 py-1 rounded hover:bg-gray-400"
+          className="bg-slate-300 text-black px-3 py-1 rounded hover:bg-slate-400"
         >Ajouter une question</button>
 
         <button
           type="submit"
-          className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+          className="bg-brand-600 text-white px-4 py-2 rounded hover:bg-brand-700"
         >{exoToEdit ? "Mettre à jour" : "Enregistrer"}</button>
 
         {exoToEdit && (

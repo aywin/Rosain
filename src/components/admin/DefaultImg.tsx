@@ -104,7 +104,7 @@ export default function DefaultImg() {
             onChange={(e) => setKeyName(e.target.value)}
             placeholder="Clé de l'image par défaut"
             disabled={!!editingId}
-            className="w-full border rounded px-3 py-2 text-sm disabled:bg-gray-100"
+            className="w-full border rounded px-3 py-2 text-sm disabled:bg-slate-100"
           />
         </div>
 
@@ -122,22 +122,22 @@ export default function DefaultImg() {
         </div>
 
         <div className="flex gap-2">
-          <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded text-sm hover:bg-blue-700">
+          <button type="submit" className="px-4 py-2 bg-brand-600 text-white rounded text-sm hover:bg-brand-700">
             {editingId ? "Mettre à jour" : "Enregistrer"}
           </button>
           {editingId && (
-            <button type="button" onClick={handleCancelEdit} className="px-4 py-2 bg-gray-200 text-gray-700 rounded text-sm hover:bg-gray-300">
+            <button type="button" onClick={handleCancelEdit} className="px-4 py-2 bg-slate-200 text-slate-700 rounded text-sm hover:bg-slate-300">
               Annuler
             </button>
           )}
         </div>
       </form>
 
-      {message && <p className="mb-4 text-sm text-gray-700">{message}</p>}
+      {message && <p className="mb-4 text-sm text-slate-700">{message}</p>}
 
       <h3 className="font-semibold mb-3">Images existantes</h3>
       {loading ? (
-        <p className="text-sm text-gray-500">Chargement...</p>
+        <p className="text-sm text-slate-500">Chargement...</p>
       ) : (
         <ul className="space-y-4">
           {defaultImages.map(({ id, url }) => (
@@ -148,7 +148,7 @@ export default function DefaultImg() {
                   <button
                     type="button"
                     onClick={() => handleEdit({ id, url })}
-                    className="px-3 py-1 text-xs bg-blue-100 text-blue-700 rounded hover:bg-blue-200"
+                    className="px-3 py-1 text-xs bg-brand-100 text-brand-700 rounded hover:bg-brand-200"
                   >
                     Modifier
                   </button>
@@ -161,7 +161,7 @@ export default function DefaultImg() {
                   </button>
                 </div>
               </div>
-              <img src={url} alt={id} className="max-w-[200px] h-auto border border-gray-200 rounded" />
+              <img src={url} alt={id} className="max-w-[200px] h-auto border border-slate-200 rounded" />
             </li>
           ))}
         </ul>

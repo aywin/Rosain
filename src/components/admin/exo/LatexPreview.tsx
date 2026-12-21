@@ -54,12 +54,12 @@ export default function LatexPreview({
   }, [value]);
 
   return (
-    <div className="flex flex-col gap-2 p-4 bg-gray-50 rounded-lg shadow-sm">
-      <label className="text-md font-semibold text-gray-700">{label}</label>
+    <div className="flex flex-col gap-2 p-4 bg-slate-50 rounded-lg shadow-sm">
+      <label className="text-md font-semibold text-slate-700">{label}</label>
 
       {/* Zone de saisie */}
       <textarea
-        className="border border-gray-300 px-4 py-3 rounded-lg w-full text-base leading-relaxed min-h-[300px] font-mono focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
+        className="border border-slate-300 px-4 py-3 rounded-lg w-full text-base leading-relaxed min-h-[300px] font-mono focus:outline-none focus:ring-2 focus:ring-brand-500 resize-y"
         placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -69,7 +69,7 @@ export default function LatexPreview({
       {/* Aperçu MathJax */}
       <div
         ref={previewRef}
-        className="border border-gray-200 rounded-lg bg-white p-4 mt-2 text-base leading-relaxed select-text min-h-[100px] markdown-content"
+        className="border border-slate-200 rounded-lg bg-white p-4 mt-2 text-base leading-relaxed select-text min-h-[100px] markdown-content"
       >
         {value && value.trim() ? (
           paragraphs.map((p, i) => {
@@ -85,7 +85,7 @@ export default function LatexPreview({
             );
           })
         ) : (
-          <span className="text-gray-500 italic">
+          <span className="text-slate-500 italic">
             Entrez du code LaTeX pour un aperçu...
           </span>
         )}

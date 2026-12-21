@@ -143,19 +143,19 @@ export default function CoursesPage() {
 
   if (loading) {
     return (
-      <div className="flex flex-col justify-center items-center min-h-[calc(100dvh-4rem)] bg-gray-50">
+      <div className="flex flex-col justify-center items-center min-h-[calc(100dvh-4rem)] bg-slate-50">
         <FaSpinner className="animate-spin text-5xl mb-4" style={{ color: colors.navy }} />
-        <p className="text-xl font-semibold text-gray-700">Chargement des cours...</p>
+        <p className="text-xl font-semibold text-slate-700">Chargement des cours...</p>
       </div>
     );
   }
 
   if (courses.length === 0) {
     return (
-      <div className="flex justify-center items-center min-h-[calc(100dvh-4rem)] bg-gray-50">
+      <div className="flex justify-center items-center min-h-[calc(100dvh-4rem)] bg-slate-50">
         <div className="text-center p-8 bg-white rounded-xl shadow-lg">
-          <FaBook className="text-6xl text-gray-400 mx-auto mb-4" />
-          <p className="text-xl font-semibold text-gray-700">Aucun cours disponible.</p>
+          <FaBook className="text-6xl text-slate-400 mx-auto mb-4" />
+          <p className="text-xl font-semibold text-slate-700">Aucun cours disponible.</p>
         </div>
       </div>
     );
@@ -169,14 +169,14 @@ export default function CoursesPage() {
   });
 
   return (
-    <div className="min-h-[calc(100dvh-4rem)] bg-gray-50">
+    <div className="min-h-[calc(100dvh-4rem)] bg-slate-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
         {/* Header */}
         <div className="text-center mb-12">
-          <h1 className="text-4xl md:text-5xl font-extrabold text-gray-900 mb-4">
+          <h1 className="text-4xl md:text-5xl font-extrabold text-slate-900 mb-4">
             Catalogue de cours
           </h1>
-          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+          <p className="text-lg text-slate-600 max-w-2xl mx-auto">
             Découvrez tous nos cours organisés par niveau et matière
           </p>
         </div>
@@ -193,24 +193,24 @@ export default function CoursesPage() {
                 <FaGraduationCap className="text-2xl" />
                 <h2 className="text-2xl md:text-3xl font-bold">{niveau}</h2>
               </div>
-              <div className="flex-1 h-0.5 bg-gray-300 rounded-full" />
+              <div className="flex-1 h-0.5 bg-slate-300 rounded-full" />
             </div>
 
             {/* Matières */}
             {Object.entries(matieres).map(([matiere, coursList]) => (
               <div
                 key={matiere}
-                className="mb-10 bg-white rounded-xl shadow-md overflow-hidden border border-gray-200"
+                className="mb-10 bg-white rounded-xl shadow-md overflow-hidden border border-slate-200"
               >
                 {/* En-tête matière */}
                 <div
-                  className="px-6 py-4 border-b border-gray-200"
+                  className="px-6 py-4 border-b border-slate-200"
                   style={{ backgroundColor: colors.navyLight }}
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <FaBook className="text-xl" style={{ color: colors.navy }} />
-                      <h3 className="text-xl md:text-2xl font-bold text-gray-900">
+                      <h3 className="text-xl md:text-2xl font-bold text-slate-900">
                         {matiere}
                       </h3>
                     </div>

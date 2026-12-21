@@ -112,7 +112,7 @@ export default function VideoList({ videos, courseId, refreshVideos }: VideoList
               <div key={video.id}>
                 {/* Afficher le lecteur au-dessus */}
                 {selectedVideoId === video.id && (
-                  <div ref={playerRef} className="mb-2 relative border rounded p-2 bg-gray-50">
+                  <div ref={playerRef} className="mb-2 relative border rounded p-2 bg-slate-50">
                     <button
                       onClick={() => setSelectedVideoId(null)}
                       className="absolute top-1 right-1 text-red-500 font-bold"
@@ -146,7 +146,7 @@ export default function VideoList({ videos, courseId, refreshVideos }: VideoList
                             className="border p-1 flex-1 rounded"
                             autoFocus
                           />
-                          <button type="submit" className="bg-green-600 text-white px-2 rounded">
+                          <button type="submit" className="bg-leaf-600 text-white px-2 rounded">
                             ✅
                           </button>
                         </form>
@@ -159,8 +159,8 @@ export default function VideoList({ videos, courseId, refreshVideos }: VideoList
                           }
                           className={`font-medium text-left flex-1 ${
                             selectedVideoId === video.id
-                              ? 'text-blue-600 underline'
-                              : 'text-gray-800 hover:text-blue-500'
+                              ? 'text-brand-600 underline'
+                              : 'text-slate-800 hover:text-brand-500'
                           }`}
                         >
                           {video.title}

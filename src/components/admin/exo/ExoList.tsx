@@ -210,25 +210,25 @@ export default function ExoList({ refreshTrigger }: ExoListProps) {
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+    <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
       <div className="flex items-center gap-3 mb-6">
         <span className="text-3xl">📚</span>
-        <h2 className="text-2xl font-bold text-gray-800">Exercices existants</h2>
-        <span className="ml-auto bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm font-medium">
+        <h2 className="text-2xl font-bold text-slate-800">Exercices existants</h2>
+        <span className="ml-auto bg-brand-100 text-brand-700 px-3 py-1 rounded-full text-sm font-medium">
           {filteredExos.length} exercice{filteredExos.length > 1 ? "s" : ""}
         </span>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-sm font-medium text-slate-700 mb-2">
             Niveau
           </label>
           <select
             title="Filtrer par niveau"
             value={selectedLevel}
             onChange={(e) => setSelectedLevel(e.target.value)}
-            className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+            className="w-full border border-slate-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-500 focus:border-transparent transition"
           >
             <option value="">Tous les niveaux</option>
             {levelOptions.map((lvl) => (
@@ -240,14 +240,14 @@ export default function ExoList({ refreshTrigger }: ExoListProps) {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-sm font-medium text-slate-700 mb-2">
             Matière
           </label>
           <select
             title="Filtrer par matière"
             value={selectedSubject}
             onChange={(e) => setSelectedSubject(e.target.value)}
-            className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+            className="w-full border border-slate-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-500 focus:border-transparent transition"
           >
             <option value="">Toutes les matières</option>
             {subjectOptions.map((sub) => (
@@ -259,14 +259,14 @@ export default function ExoList({ refreshTrigger }: ExoListProps) {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-sm font-medium text-slate-700 mb-2">
             Cours
           </label>
           <select
             title="Filtrer par cours"
             value={selectedCourse}
             onChange={(e) => setSelectedCourse(e.target.value)}
-            className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+            className="w-full border border-slate-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand-500 focus:border-transparent transition"
           >
             <option value="">Tous les cours</option>
             {courseOptions.map((c) => (
@@ -280,13 +280,13 @@ export default function ExoList({ refreshTrigger }: ExoListProps) {
 
       {loading ? (
         <div className="flex items-center justify-center py-12">
-          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600"></div>
-          <p className="ml-4 text-gray-500">Chargement...</p>
+          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-brand-600"></div>
+          <p className="ml-4 text-slate-500">Chargement...</p>
         </div>
       ) : filteredExos.length === 0 ? (
-        <div className="text-center py-12 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300">
+        <div className="text-center py-12 bg-slate-50 rounded-lg border-2 border-dashed border-slate-300">
           <span className="text-5xl mb-4 block">📭</span>
-          <p className="text-gray-500 text-lg">Aucun exercice trouvé.</p>
+          <p className="text-slate-500 text-lg">Aucun exercice trouvé.</p>
         </div>
       ) : (
         <DragDropContext onDragEnd={handleDragEnd}>
@@ -305,9 +305,9 @@ export default function ExoList({ refreshTrigger }: ExoListProps) {
                         <div
                           ref={provided.innerRef}
                           {...provided.draggableProps}
-                          className={`bg-gradient-to-r from-white to-gray-50 border rounded-xl p-4 transition-all duration-200 ${snapshot.isDragging
-                            ? "shadow-2xl scale-105 border-blue-400"
-                            : "shadow-sm hover:shadow-md border-gray-200"
+                          className={`bg-gradient-to-r from-white to-slate-50 border rounded-xl p-4 transition-all duration-200 ${snapshot.isDragging
+                            ? "shadow-2xl scale-105 border-brand-400"
+                            : "shadow-sm hover:shadow-md border-slate-200"
                             }`}
                         >
                           <div className="flex items-start gap-4">
@@ -315,20 +315,20 @@ export default function ExoList({ refreshTrigger }: ExoListProps) {
                               {...provided.dragHandleProps}
                               className="flex-shrink-0 cursor-grab active:cursor-grabbing mt-1"
                             >
-                              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 text-white flex items-center justify-center font-bold shadow-sm">
+                              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-500 to-brand-600 text-white flex items-center justify-center font-bold shadow-sm">
                                 {exo.order}
                               </div>
                             </div>
 
                             <div className="flex-1 min-w-0">
-                              <h3 className="font-semibold text-gray-900 text-lg mb-1">
+                              <h3 className="font-semibold text-slate-900 text-lg mb-1">
                                 {exo.title}
                               </h3>
-                              <p className="text-sm text-gray-500 flex items-center gap-2 flex-wrap">
+                              <p className="text-sm text-slate-500 flex items-center gap-2 flex-wrap">
                                 <span className="font-medium">{course?.title}</span>
-                                <span className="text-gray-400">•</span>
+                                <span className="text-slate-400">•</span>
                                 <span>{levelMap[course?.levelId]}</span>
-                                <span className="text-gray-400">•</span>
+                                <span className="text-slate-400">•</span>
                                 <span>{subjectMap[course?.subjectId]}</span>
                               </p>
                             </div>
@@ -338,7 +338,7 @@ export default function ExoList({ refreshTrigger }: ExoListProps) {
                                 type="number"
                                 min="1"
                                 title="Ordre"
-                                className="w-16 border border-gray-300 rounded-lg px-2 py-1 text-center font-medium focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                                className="w-16 border border-slate-300 rounded-lg px-2 py-1 text-center font-medium focus:ring-2 focus:ring-brand-500 focus:border-transparent transition"
                                 value={
                                   editingOrders[exo.id] !== undefined
                                     ? editingOrders[exo.id]

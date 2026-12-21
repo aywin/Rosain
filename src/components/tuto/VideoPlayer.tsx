@@ -69,6 +69,9 @@ export default function VideoPlayer({
   const maxPositionRef = useRef<number>(initialPosition);
   const ninetyPercentFiredRef = useRef<boolean>(false);
   const lastLoggedRef = useRef<number>(0);
+  const countdownRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const isPlayingRef = useRef(false);
+  const quizOpenRef = useRef(false);
 
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -90,6 +93,8 @@ export default function VideoPlayer({
   useEffect(() => { onVideoEndedRef.current = onVideoEnded; }, [onVideoEnded]);
   useEffect(() => { displayedRef.current = displayedQuizzes; }, [displayedQuizzes]);
   useEffect(() => { savedAnswersRef.current = savedQuizAnswers; }, [savedQuizAnswers]);
+  useEffect(() => { isPlayingRef.current = isPlaying; }, [isPlaying]);
+  useEffect(() => { quizOpenRef.current = currentQuiz !== null; }, [currentQuiz]);
 
   const getVideoId = (url: string) => {
     const match = url.match(/(?:v=|youtu\.be\/)([a-zA-Z0-9_-]+)/);
@@ -106,7 +111,7 @@ export default function VideoPlayer({
     setCurrentTime(0);
     setDuration(0);
     setIsPlaying(false);
-    setCountdown(null);
+    cancelCountdown();
     maxPositionRef.current = initialPosition;
     lastLoggedRef.current = 0;
     ninetyPercentFiredRef.current = false;
@@ -151,7 +156,12 @@ export default function VideoPlayer({
 
     const initPlayer = () => {
       if (!playerRef.current) {
-        new window.YT.Player(containerRef.current, {
+        const mount = document.createElement("div");
+        mount.style.width = "100%";
+        mount.style.height = "100%";
+        containerRef.current!.innerHTML = "";
+        containerRef.current!.appendChild(mount);
+        new window.YT.Player(mount, {
           videoId,
           playerVars: {
             modestbranding: 1,
@@ -188,6 +198,8 @@ export default function VideoPlayer({
       stopProgressLoop();
       if (playerRef.current?.destroy) playerRef.current.destroy();
       playerRef.current = null;
+      cancelCountdown();
+      if (containerRef.current) containerRef.current.innerHTML = "";
       setIsPlayerReady(false);
       window.onYouTubeIframeAPIReady = () => { };
     };
@@ -371,24 +383,55 @@ export default function VideoPlayer({
     setCurrentTime(newTime);
   };
 
+  const cancelCountdown = () => {
+    if (countdownRef.current) {
+      clearInterval(countdownRef.current);
+      countdownRef.current = null;
+    }
+    setCountdown(null);
+  };
+
+  // Un seul décompte à la fois, annulable : « Passer » et « Rester ici » l'arrêtent proprement.
   const startCountdown = (seconds: number) => {
+    cancelCountdown();
     let timeLeft = seconds;
     setCountdown(timeLeft);
-    const interval = setInterval(() => {
+    countdownRef.current = setInterval(() => {
       timeLeft -= 1;
-      if (timeLeft > 0) setCountdown(timeLeft);
-      else {
-        clearInterval(interval);
-        setCountdown(null);
+      if (timeLeft > 0) {
+        setCountdown(timeLeft);
+      } else {
+        cancelCountdown();
         onNextRef.current?.();
       }
     }, 1000);
   };
 
+  // Raccourcis clavier (le clavier natif de YouTube est désactivé) : espace, ← → et K.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (el && (/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(el.tagName) || el.isContentEditable)) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || quizOpenRef.current || !playerRef.current) return;
+      if (e.code === "Space" || e.key === "k") {
+        e.preventDefault();
+        handlePlayPause();
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        handleSeek((playerRef.current.getCurrentTime?.() ?? 0) + 10);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        handleSeek((playerRef.current.getCurrentTime?.() ?? 0) - 10);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
   return (
-    <div className="flex flex-col items-center relative w-full max-w-5xl mx-auto px-2 md:px-0">
+    <div className="relative mx-auto flex w-full max-w-[min(56rem,calc((100dvh-24rem)*16/9))] min-w-[min(100%,20rem)] flex-col items-center">
       {/* Titre */}
-      <h2 className="text-lg md:text-2xl font-bold mb-4 md:mb-6 text-gray-800 text-center w-full">
+      <h2 className="mb-4 w-full text-lg font-bold text-navy-800 md:mb-5 md:text-2xl">
         {title}
       </h2>
 
@@ -399,16 +442,22 @@ export default function VideoPlayer({
       ) : (
         <>
           {/* ── Vidéo : plein écran sur mobile, 70% sur desktop ── */}
-          <div className="relative w-full md:w-[70%] aspect-video rounded-xl overflow-hidden shadow-2xl">
-            <div ref={containerRef} className="w-full h-full pointer-events-none" />
+          <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-black shadow-lg">
+            <div ref={containerRef} className="pointer-events-none h-full w-full [&_iframe]:h-full [&_iframe]:w-full" />
+            {!isPlayerReady && (
+              <div className="absolute inset-0 z-[5] grid place-items-center bg-navy-900" role="status" aria-label="Chargement de la vidéo">
+                <span className="h-9 w-9 animate-spin rounded-full border-[3px] border-white/20 border-t-brand-400" />
+              </div>
+            )}
             <div
               className="absolute inset-0 z-10 cursor-pointer"
               onClick={handlePlayPause}
+              aria-hidden="true"
             />
           </div>
 
           {/* ── Progress bar : même largeur que la vidéo ── */}
-          <div className="w-full md:w-[70%]">
+          <div className="w-full">
             <ProgressBar currentTime={currentTime} duration={duration} onSeek={handleSeek} />
           </div>
 
@@ -423,35 +472,39 @@ export default function VideoPlayer({
             onNext={() => onNextRef.current?.()}
           />
 
-          {/* ── Countdown chapitre suivant ── */}
+          {/* ── Décompte avant l'élément suivant ── */}
           {countdown !== null && (
-            <div className="mt-4 md:mt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between bg-gradient-to-r from-blue-50 to-green-50 p-3 md:p-4 rounded-lg shadow-md border border-blue-200 w-full md:w-[70%] gap-3 sm:gap-0">
+            <div
+              className="mt-4 flex w-full flex-col gap-3 rounded-xl border border-brand-200 bg-brand-50 p-3 sm:flex-row sm:items-center sm:justify-between md:p-4"
+              role="status"
+            >
               <div className="flex items-center gap-3">
-                <FaClock className="text-blue-600 text-xl animate-pulse flex-shrink-0" />
-                <p className="text-gray-800 font-medium text-sm md:text-base">
-                  Prochain chapitre dans{" "}
-                  <span className="font-bold text-blue-600">{countdown}</span> sec...
+                <FaClock className="flex-shrink-0 animate-pulse text-xl text-brand-600" />
+                <p className="text-sm font-medium text-navy-800 md:text-base">
+                  Élément suivant dans <span className="font-bold text-brand-700">{countdown}</span> s
                 </p>
               </div>
-              <button
-                onClick={() => {
-                  setCountdown(null);
-                  onNextRef.current?.();
-                }}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-semibold shadow-sm text-sm w-full sm:w-auto"
-              >
-                Passer maintenant →
-              </button>
+              <div className="flex gap-2">
+                <button onClick={cancelCountdown} className="btn btn-secondary flex-1 sm:flex-none">
+                  Rester ici
+                </button>
+                <button
+                  onClick={() => {
+                    cancelCountdown();
+                    onNextRef.current?.();
+                  }}
+                  className="btn btn-primary flex-1 sm:flex-none"
+                >
+                  Passer maintenant
+                </button>
+              </div>
             </div>
           )}
 
-          {/* ── Bouton assistant ── */}
-          <button
-            onClick={onAssistantClick}
-            className="mt-4 md:mt-6 self-end flex items-center gap-2 px-3 md:px-4 py-2.5 md:py-3 bg-gradient-to-r from-green-500 to-blue-500 text-white rounded-lg hover:from-green-600 hover:to-blue-600 transition font-semibold shadow-md text-sm md:text-base"
-          >
-            <FaRobot className="text-base md:text-lg" />
-            <span>Ouvrir Assistant IA</span>
+          {/* ── Assistant ── */}
+          <button onClick={onAssistantClick} className="btn btn-primary mt-4 self-end md:mt-5">
+            <FaRobot className="text-base" />
+            Ouvrir l'assistant IA
           </button>
 
           <VideoTranscript

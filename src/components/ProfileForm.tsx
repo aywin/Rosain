@@ -82,19 +82,19 @@ export default function ProfileForm() {
           type="email"
           value={form.email}
           disabled
-          className="input w-full bg-gray-100 cursor-not-allowed"
+          className="input w-full bg-slate-100 cursor-not-allowed"
         />
       </div>
 
       <button
         type="submit"
-        className="bg-blue-700 text-white px-4 py-2 rounded w-full hover:bg-blue-800"
+        className="bg-brand-700 text-white px-4 py-2 rounded w-full hover:bg-brand-800"
       >
         Mettre à jour
       </button>
 
       {message && (
-        <p className="text-center mt-3 text-sm text-green-600">{message}</p>
+        <p className="text-center mt-3 text-sm text-leaf-700">{message}</p>
       )}
     </form>
   );

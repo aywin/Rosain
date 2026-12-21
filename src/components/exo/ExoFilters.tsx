@@ -58,12 +58,12 @@ export default function ExoFilters({
           {/* Ligne 1 : Niveau et Matière */}
           <div className="grid grid-cols-2 gap-4 mb-4">
             <div className="flex flex-col gap-2">
-              <label className="flex items-center gap-2 text-sm font-medium text-gray-700">
-                <FaGraduationCap className="text-blue-600" />
+              <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
+                <FaGraduationCap className="text-brand-600" />
                 Niveau
               </label>
               <select
-                className="w-full border border-gray-300 bg-white px-3 py-2.5 rounded-lg shadow-sm hover:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                className="w-full border border-slate-300 bg-white px-3 py-2.5 rounded-lg shadow-sm hover:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition"
                 value={levelId}
                 onChange={e => {
                   setLevelId(e.target.value);
@@ -79,12 +79,12 @@ export default function ExoFilters({
             </div>
 
             <div className="flex flex-col gap-2">
-              <label className="flex items-center gap-2 text-sm font-medium text-gray-700">
-                <FaLayerGroup className="text-blue-600" />
+              <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
+                <FaLayerGroup className="text-brand-600" />
                 Matière
               </label>
               <select
-                className="w-full border border-gray-300 bg-white px-3 py-2.5 rounded-lg shadow-sm hover:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                className="w-full border border-slate-300 bg-white px-3 py-2.5 rounded-lg shadow-sm hover:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition"
                 value={subjectId}
                 onChange={e => {
                   setSubjectId(e.target.value);
@@ -101,11 +101,11 @@ export default function ExoFilters({
 
           {/* Ligne 2 : Cours sélectionnés */}
           <div className="flex flex-col gap-2">
-            <label className="flex items-center gap-2 text-sm font-medium text-gray-700">
-              <FaBook className="text-blue-600" />
+            <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
+              <FaBook className="text-brand-600" />
               Cours
               {courseIds.length > 0 && (
-                <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-semibold">
+                <span className="text-xs bg-brand-100 text-brand-700 px-2 py-0.5 rounded-full font-semibold">
                   {courseIds.length}
                 </span>
               )}
@@ -116,12 +116,12 @@ export default function ExoFilters({
               {selectedCourses.map(course => (
                 <div
                   key={course.id}
-                  className="flex items-center gap-2 bg-blue-50 border border-blue-300 text-blue-800 px-3 py-1.5 rounded-lg hover:bg-blue-100 transition"
+                  className="flex items-center gap-2 bg-brand-50 border border-brand-300 text-brand-800 px-3 py-1.5 rounded-lg hover:bg-brand-100 transition"
                 >
                   <span className="text-sm font-medium">{course.title}</span>
                   <button
                     onClick={() => removeCourse(course.id)}
-                    className="hover:bg-blue-200 rounded-full p-1 transition"
+                    className="hover:bg-brand-200 rounded-full p-1 transition"
                     title="Retirer ce cours"
                   >
                     <FaTimes size={12} />
@@ -134,7 +134,7 @@ export default function ExoFilters({
                 <div className="relative">
                   <button
                     onClick={() => setShowCourseSelector(!showCourseSelector)}
-                    className="flex items-center gap-2 bg-gray-100 hover:bg-gray-200 border border-gray-300 text-gray-700 px-3 py-1.5 rounded-lg font-medium transition"
+                    className="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 px-3 py-1.5 rounded-lg font-medium transition"
                   >
                     <FaPlus size={12} />
                     <span className="text-sm">
@@ -149,12 +149,12 @@ export default function ExoFilters({
                         className="fixed inset-0 z-10"
                         onClick={() => setShowCourseSelector(false)}
                       />
-                      <div className="absolute top-full left-0 mt-2 bg-white border border-gray-300 rounded-lg shadow-xl z-20 w-80 max-h-64 overflow-y-auto">
+                      <div className="absolute top-full left-0 mt-2 bg-white border border-slate-300 rounded-lg shadow-xl z-20 w-80 max-h-64 overflow-y-auto">
                         {availableCourses.map(course => (
                           <button
                             key={course.id}
                             onClick={() => addCourse(course.id)}
-                            className="w-full text-left px-4 py-2.5 hover:bg-blue-50 transition text-sm border-b border-gray-100 last:border-b-0"
+                            className="w-full text-left px-4 py-2.5 hover:bg-brand-50 transition text-sm border-b border-slate-100 last:border-b-0"
                           >
                             {course.title}
                           </button>
@@ -167,7 +167,7 @@ export default function ExoFilters({
 
               {/* Message si tous sélectionnés */}
               {availableCourses.length === 0 && safeCoursIds.length > 0 && (
-                <span className="text-sm text-gray-500 italic">
+                <span className="text-sm text-slate-500 italic">
                   Tous les cours sont sélectionnés
                 </span>
               )}
@@ -176,16 +176,16 @@ export default function ExoFilters({
 
           {/* Ligne 3 : Mode de filtrage (si plusieurs cours) */}
           {safeCoursIds.length > 1 && (
-            <div className="mt-3 pt-3 border-t border-gray-200 flex items-center justify-between">
-              <span className="text-sm text-gray-600 font-medium">
+            <div className="mt-3 pt-3 border-t border-slate-200 flex items-center justify-between">
+              <span className="text-sm text-slate-600 font-medium">
                 Parmi les cours sélectionnés, afficher les exercices qui concernent :
               </span>
               <div className="flex gap-2">
                 <button
                   onClick={() => setFilterMode("any")}
                   className={`px-4 py-2 rounded-lg font-medium text-sm transition ${filterMode === "any"
-                    ? "bg-blue-600 text-white shadow-md"
-                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                    ? "bg-brand-600 text-white shadow-md"
+                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                     }`}
                 >
                   un des cours
@@ -193,8 +193,8 @@ export default function ExoFilters({
                 <button
                   onClick={() => setFilterMode("all")}
                   className={`px-4 py-2 rounded-lg font-medium text-sm transition ${filterMode === "all"
-                    ? "bg-purple-600 text-white shadow-md"
-                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                    ? "bg-brand-600 text-white shadow-md"
+                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                     }`}
                 >
                   tous les cours
@@ -210,14 +210,14 @@ export default function ExoFilters({
         <div className="px-4 py-3">
           <button
             onClick={() => setMobileFiltersOpen(true)}
-            className="w-full flex items-center justify-between bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-lg shadow-sm transition"
+            className="w-full flex items-center justify-between bg-brand-600 hover:bg-brand-700 text-white px-4 py-3 rounded-lg shadow-sm transition"
           >
             <span className="flex items-center gap-2 font-medium">
               <FaFilter />
               Filtres
             </span>
             {activeFiltersCount > 0 && (
-              <span className="bg-white text-blue-600 px-2.5 py-1 rounded-full text-xs font-bold">
+              <span className="bg-white text-brand-600 px-2.5 py-1 rounded-full text-xs font-bold">
                 {activeFiltersCount}
               </span>
             )}
@@ -232,14 +232,14 @@ export default function ExoFilters({
             {/* Header */}
             <div className="sticky top-0 bg-white border-b px-4 py-4 flex items-center justify-between z-10">
               <h3 className="text-lg font-semibold flex items-center gap-2">
-                <FaFilter className="text-blue-600" />
+                <FaFilter className="text-brand-600" />
                 Filtres
               </h3>
               <button
                 onClick={() => setMobileFiltersOpen(false)}
-                className="p-2 hover:bg-gray-100 rounded-full transition"
+                className="p-2 hover:bg-slate-100 rounded-full transition"
               >
-                <FaTimes className="text-gray-600" />
+                <FaTimes className="text-slate-600" />
               </button>
             </div>
 
@@ -247,12 +247,12 @@ export default function ExoFilters({
             <div className="p-4 space-y-6">
               {/* Niveau */}
               <div className="flex flex-col gap-3">
-                <label className="flex items-center gap-2 text-base font-semibold text-gray-800">
-                  <FaGraduationCap className="text-blue-600" size={18} />
+                <label className="flex items-center gap-2 text-base font-semibold text-slate-800">
+                  <FaGraduationCap className="text-brand-600" size={18} />
                   Niveau
                 </label>
                 <select
-                  className="w-full border-2 border-gray-300 bg-white px-4 py-3 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                  className="w-full border-2 border-slate-300 bg-white px-4 py-3 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition"
                   value={levelId}
                   onChange={e => {
                     setLevelId(e.target.value);
@@ -269,12 +269,12 @@ export default function ExoFilters({
 
               {/* Matière */}
               <div className="flex flex-col gap-3">
-                <label className="flex items-center gap-2 text-base font-semibold text-gray-800">
-                  <FaLayerGroup className="text-blue-600" size={18} />
+                <label className="flex items-center gap-2 text-base font-semibold text-slate-800">
+                  <FaLayerGroup className="text-brand-600" size={18} />
                   Matière
                 </label>
                 <select
-                  className="w-full border-2 border-gray-300 bg-white px-4 py-3 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                  className="w-full border-2 border-slate-300 bg-white px-4 py-3 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition"
                   value={subjectId}
                   onChange={e => {
                     setSubjectId(e.target.value);
@@ -290,11 +290,11 @@ export default function ExoFilters({
 
               {/* Cours */}
               <div className="flex flex-col gap-3">
-                <label className="flex items-center gap-2 text-base font-semibold text-gray-800">
-                  <FaBook className="text-blue-600" size={18} />
+                <label className="flex items-center gap-2 text-base font-semibold text-slate-800">
+                  <FaBook className="text-brand-600" size={18} />
                   Cours
                   {safeCoursIds.length > 0 && (
-                    <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full font-semibold">
+                    <span className="text-xs bg-brand-100 text-brand-700 px-2 py-1 rounded-full font-semibold">
                       {safeCoursIds.length}
                     </span>
                   )}
@@ -306,12 +306,12 @@ export default function ExoFilters({
                     {selectedCourses.map(course => (
                       <div
                         key={course.id}
-                        className="flex items-center gap-2 bg-blue-50 border border-blue-300 text-blue-800 px-3 py-2 rounded-lg"
+                        className="flex items-center gap-2 bg-brand-50 border border-brand-300 text-brand-800 px-3 py-2 rounded-lg"
                       >
                         <span className="text-sm font-medium">{course.title}</span>
                         <button
                           onClick={() => removeCourse(course.id)}
-                          className="hover:bg-blue-200 rounded-full p-1 transition"
+                          className="hover:bg-brand-200 rounded-full p-1 transition"
                         >
                           <FaTimes size={12} />
                         </button>
@@ -324,14 +324,14 @@ export default function ExoFilters({
                 {availableCourses.length > 0 ? (
                   <button
                     onClick={() => setShowCourseSelector(!showCourseSelector)}
-                    className="flex items-center justify-center gap-2 bg-gray-100 hover:bg-gray-200 border-2 border-gray-300 text-gray-700 px-4 py-3 rounded-xl font-medium transition"
+                    className="flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 text-slate-700 px-4 py-3 rounded-xl font-medium transition"
                   >
                     <FaPlus size={14} />
                     <span>{safeCoursIds.length === 0 ? "Sélectionner un cours" : "Ajouter un cours"}</span>
                   </button>
                 ) : (
                   safeCoursIds.length > 0 && (
-                    <p className="text-sm text-gray-500 italic text-center py-2">
+                    <p className="text-sm text-slate-500 italic text-center py-2">
                       Tous les cours disponibles sont sélectionnés
                     </p>
                   )
@@ -339,12 +339,12 @@ export default function ExoFilters({
 
                 {/* Dropdown de sélection (mobile) */}
                 {showCourseSelector && availableCourses.length > 0 && (
-                  <div className="border-2 border-gray-300 rounded-xl overflow-hidden max-h-64 overflow-y-auto">
+                  <div className="border-2 border-slate-300 rounded-xl overflow-hidden max-h-64 overflow-y-auto">
                     {availableCourses.map((course, index) => (
                       <button
                         key={course.id}
                         onClick={() => addCourse(course.id)}
-                        className={`w-full text-left px-4 py-3 hover:bg-blue-50 active:bg-blue-100 transition ${index !== availableCourses.length - 1 ? 'border-b border-gray-200' : ''
+                        className={`w-full text-left px-4 py-3 hover:bg-brand-50 active:bg-brand-100 transition ${index !== availableCourses.length - 1 ? 'border-b border-slate-200' : ''
                           }`}
                       >
                         <span className="text-sm font-medium">{course.title}</span>
@@ -356,16 +356,16 @@ export default function ExoFilters({
 
               {/* Mode de filtrage */}
               {safeCoursIds.length > 1 && (
-                <div className="flex flex-col gap-3 pt-3 border-t border-gray-200">
-                  <label className="text-base font-semibold text-gray-800">
+                <div className="flex flex-col gap-3 pt-3 border-t border-slate-200">
+                  <label className="text-base font-semibold text-slate-800">
                     Parmi les cours sélectionnés, afficher les exercices qui concernent :
                   </label>
                   <div className="grid grid-cols-2 gap-3">
                     <button
                       onClick={() => setFilterMode("any")}
                       className={`px-4 py-3 rounded-xl font-medium transition ${filterMode === "any"
-                        ? "bg-blue-600 text-white shadow-lg"
-                        : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                        ? "bg-brand-600 text-white shadow-lg"
+                        : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                         }`}
                     >
                       un des cours
@@ -373,14 +373,14 @@ export default function ExoFilters({
                     <button
                       onClick={() => setFilterMode("all")}
                       className={`px-4 py-3 rounded-xl font-medium transition ${filterMode === "all"
-                        ? "bg-purple-600 text-white shadow-lg"
-                        : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                        ? "bg-brand-600 text-white shadow-lg"
+                        : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                         }`}
                     >
                       tous les cours
                     </button>
                   </div>
-                  <p className="text-xs text-gray-600">
+                  <p className="text-xs text-slate-600">
                     {filterMode === "any"
                       ? "Exercices concernant au moins l'un des cours sélectionnés"
                       : "Uniquement les exercices qui combinent tous les cours"}
@@ -397,7 +397,7 @@ export default function ExoFilters({
                       setSubjectId("");
                       setCourseIds([]);
                     }}
-                    className="w-full bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-3 rounded-xl font-medium transition"
+                    className="w-full bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-3 rounded-xl font-medium transition"
                   >
                     Réinitialiser les filtres
                   </button>
@@ -405,7 +405,7 @@ export default function ExoFilters({
 
                 <button
                   onClick={() => setMobileFiltersOpen(false)}
-                  className="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-xl font-semibold shadow-lg transition"
+                  className="w-full bg-brand-600 hover:bg-brand-700 text-white px-4 py-3 rounded-xl font-semibold shadow-lg transition"
                 >
                   Appliquer les filtres
                 </button>

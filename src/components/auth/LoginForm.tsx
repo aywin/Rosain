@@ -101,7 +101,7 @@ export default function LoginForm() {
       )}
 
       {error && <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
-      {message && <div className="mb-3 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800">{message}</div>}
+      {message && <div className="mb-3 rounded-lg border border-leaf-200 bg-leaf-50 px-3 py-2 text-sm text-leaf-800">{message}</div>}
 
       {!resetMode ? (
         <button type="submit" className="btn btn-primary w-full">

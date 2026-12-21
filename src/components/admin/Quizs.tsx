@@ -88,7 +88,7 @@ export default function Quizs({ quizId, onClose }: QuizsProps) {
       <div className="bg-white rounded-lg p-6 w-full max-w-xl shadow-lg relative">
         <button
           onClick={onClose}
-          className="absolute top-2 right-2 text-gray-500 hover:text-black"
+          className="absolute top-2 right-2 text-slate-500 hover:text-black"
         >
           ✖
         </button>
@@ -118,7 +118,7 @@ export default function Quizs({ quizId, onClose }: QuizsProps) {
 
             <button
               onClick={handleSubmit}
-              className="bg-blue-500 text-white px-4 py-2 rounded"
+              className="bg-brand-500 text-white px-4 py-2 rounded"
             >
               Valider mes réponses
             </button>
@@ -131,7 +131,7 @@ export default function Quizs({ quizId, onClose }: QuizsProps) {
             <div className="flex justify-center gap-4">
               <button
                 onClick={onClose}
-                className="bg-green-500 text-white px-4 py-2 rounded"
+                className="bg-leaf-500 text-white px-4 py-2 rounded"
               >
                 Continuer quand même
               </button>

@@ -3,7 +3,8 @@
 import React, { useEffect, useState } from "react";
 import { auth, db } from "@/firebase";
 import { collection, query, where, getDocs } from "firebase/firestore";
-import { onAuthStateChanged, signInAnonymously } from "firebase/auth";
+import { onAuthStateChanged } from "firebase/auth";
+import Link from "next/link";
 import {
   QuizResponse,
   VideoProgress,
@@ -146,32 +147,34 @@ export default function MarkPage() {
     setOpenSections((prev) => ({ ...prev, [courseId]: !prev[courseId] }));
 
   // États de chargement et erreurs
-  if (loading) return <div className="flex min-h-[calc(100dvh-4rem)] items-center justify-center bg-gray-100"><div className="text-2xl font-semibold text-gray-600 animate-pulse">Chargement des activités...</div></div>;
+  if (loading) return <div className="flex min-h-[calc(100dvh-4rem)] items-center justify-center bg-slate-100"><div className="text-2xl font-semibold text-slate-600 animate-pulse">Chargement des activités...</div></div>;
   if (error) return (
-    <div className="flex min-h-[calc(100dvh-4rem)] items-center justify-center bg-gray-100">
+    <div className="flex min-h-[calc(100dvh-4rem)] items-center justify-center bg-slate-100">
       <div className="text-center">
         <p className="text-2xl text-red-500 mb-4">{error}</p>
-        <button onClick={() => window.location.reload()} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Réessayer</button>
+        <button onClick={() => window.location.reload()} className="px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700">Réessayer</button>
       </div>
     </div>
   );
   if (!userId) return (
-    <div className="flex min-h-[calc(100dvh-4rem)] items-center justify-center bg-gray-100">
+    <div className="flex min-h-[calc(100dvh-4rem)] items-center justify-center bg-slate-100">
       <div className="text-center">
-        <p className="text-2xl text-red-500 mb-4">Connexion requise.</p>
-        <button onClick={() => signInAnonymously(auth)} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Se connecter anonymement</button>
+        <p className="mb-4 text-xl font-semibold text-navy-800">Connexion requise</p>
+        <Link href="/login?next=%2Fmark" className="btn btn-primary">Se connecter</Link>
       </div>
     </div>
   );
 
   // Rendu principal
   return (
-    <div className="min-h-[calc(100dvh-4rem)] bg-gradient-to-b from-blue-50 to-gray-100 p-6">
-      <h1 className="mb-8 text-center text-4xl font-bold text-gray-800">📊 Mes Activités</h1>
+    <div className="min-h-[calc(100dvh-4rem)] bg-slate-50">
+     <div className="container-page max-w-5xl py-10">
+      <p className="eyebrow">Suivi</p>
+      <h1 className="section-title mb-8 mt-1">Mes activités</h1>
 
       {enrollments.length === 0 ? (
-        <div className="rounded-lg bg-white p-6 text-center shadow-lg">
-          <p className="text-lg text-gray-500">Aucun cours inscrit.</p>
+        <div className="card p-6 text-center">
+          <p className="text-lg text-slate-500">Aucun cours inscrit.</p>
         </div>
       ) : (
         enrollments.map((enrollment) => {
@@ -187,7 +190,7 @@ export default function MarkPage() {
           const qStats: Record<string, QuizStatsType> = getQuizStats(courseQuizResponses);
 
           return (
-            <div key={enrollment.id} className="mb-6 rounded-lg bg-white p-6 shadow-lg">
+            <div key={enrollment.id} className="card mb-6 p-6">
               <CourseStats
                 enrollment={enrollment}
                 courseTitle={courseTitle}
@@ -207,6 +210,7 @@ export default function MarkPage() {
           );
         })
       )}
+     </div>
     </div>
   );
 }

@@ -352,38 +352,38 @@ const ExoAssistantPanel = memo(function ExoAssistantPanel({
         <div className="h-full flex flex-col bg-white">
             <div className="flex items-center justify-between px-4 py-3 border-b">
                 <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-full bg-teal-700 flex items-center justify-center"><span className="text-white text-xs font-bold">IA</span></div>
-                    <h2 className="text-sm font-semibold text-gray-800">Assistant IA</h2>
+                    <div className="w-7 h-7 rounded-full bg-brand-700 flex items-center justify-center"><span className="text-white text-xs font-bold">IA</span></div>
+                    <h2 className="text-sm font-semibold text-slate-800">Assistant IA</h2>
                 </div>
                 <div className="flex items-center gap-1">
-                    <button onClick={createNewSession} className="flex items-center gap-1.5 bg-teal-700 text-white text-xs font-medium px-3 py-1.5 rounded-lg hover:bg-teal-800 transition">
+                    <button onClick={createNewSession} className="flex items-center gap-1.5 bg-brand-700 text-white text-xs font-medium px-3 py-1.5 rounded-lg hover:bg-brand-800 transition">
                         <Plus size={13} /> Nouvelle session
                     </button>
-                    <button onClick={onClose} className="p-1.5 hover:bg-gray-100 rounded-lg transition text-gray-400 ml-1"><X size={16} /></button>
+                    <button onClick={onClose} className="p-1.5 hover:bg-slate-100 rounded-lg transition text-slate-400 ml-1"><X size={16} /></button>
                 </div>
             </div>
             <div className="flex-1 overflow-y-auto">
                 {historyLoading ? (
                     <div className="h-full flex items-center justify-center">
-                        <div className="flex items-center gap-2"><div className="w-2 h-2 bg-teal-500 rounded-full animate-bounce" /><div className="w-2 h-2 bg-teal-500 rounded-full animate-bounce" style={{ animationDelay: "0.15s" }} /><div className="w-2 h-2 bg-teal-500 rounded-full animate-bounce" style={{ animationDelay: "0.3s" }} /></div>
+                        <div className="flex items-center gap-2"><div className="w-2 h-2 bg-brand-500 rounded-full animate-bounce" /><div className="w-2 h-2 bg-brand-500 rounded-full animate-bounce" style={{ animationDelay: "0.15s" }} /><div className="w-2 h-2 bg-brand-500 rounded-full animate-bounce" style={{ animationDelay: "0.3s" }} /></div>
                     </div>
                 ) : sessions.length === 0 ? (
                     <div className="h-full flex flex-col items-center justify-center text-center px-6">
-                        <div className="w-14 h-14 rounded-2xl bg-teal-700 flex items-center justify-center mb-4"><span className="text-white text-xl font-bold">IA</span></div>
-                        <h3 className="text-base font-semibold text-gray-800 mb-1">Aucune session</h3>
-                        <p className="text-sm text-gray-500 mb-5">Commence une nouvelle session pour poser tes questions</p>
-                        <button onClick={createNewSession} className="flex items-center gap-2 bg-teal-700 text-white px-5 py-2.5 rounded-xl font-medium text-sm hover:bg-teal-800 transition"><Plus size={16} /> Nouvelle session</button>
+                        <div className="w-14 h-14 rounded-2xl bg-brand-700 flex items-center justify-center mb-4"><span className="text-white text-xl font-bold">IA</span></div>
+                        <h3 className="text-base font-semibold text-slate-800 mb-1">Aucune session</h3>
+                        <p className="text-sm text-slate-500 mb-5">Commence une nouvelle session pour poser tes questions</p>
+                        <button onClick={createNewSession} className="flex items-center gap-2 bg-brand-700 text-white px-5 py-2.5 rounded-xl font-medium text-sm hover:bg-brand-800 transition"><Plus size={16} /> Nouvelle session</button>
                     </div>
                 ) : (
                     <div className="p-3 space-y-1">
                         {sessions.map(session => (
-                            <button key={session.id} onClick={() => openSession(session.id)} className="w-full text-left px-4 py-3 rounded-xl hover:bg-gray-50 transition">
-                                <p className="text-sm font-medium text-gray-800 line-clamp-2">{session.title || "Session sans titre"}</p>
+                            <button key={session.id} onClick={() => openSession(session.id)} className="w-full text-left px-4 py-3 rounded-xl hover:bg-slate-50 transition">
+                                <p className="text-sm font-medium text-slate-800 line-clamp-2">{session.title || "Session sans titre"}</p>
                                 <div className="flex items-center gap-2 mt-1">
-                                    <Clock size={11} className="text-gray-300" />
-                                    <span className="text-xs text-gray-400">{formatRelativeDate(session.updatedAt)}</span>
-                                    <span className="text-xs text-gray-300">·</span>
-                                    <span className="text-xs text-gray-400">{session.messageCount} message{session.messageCount > 1 ? "s" : ""}</span>
+                                    <Clock size={11} className="text-slate-300" />
+                                    <span className="text-xs text-slate-400">{formatRelativeDate(session.updatedAt)}</span>
+                                    <span className="text-xs text-slate-300">·</span>
+                                    <span className="text-xs text-slate-400">{session.messageCount} message{session.messageCount > 1 ? "s" : ""}</span>
                                 </div>
                             </button>
                         ))}
@@ -397,18 +397,18 @@ const ExoAssistantPanel = memo(function ExoAssistantPanel({
     return (
         <div ref={dropZoneRef} className="h-full flex flex-col bg-white relative">
             {isDragging && (
-                <div className="absolute inset-0 bg-teal-500/10 border-4 border-dashed border-teal-500 z-50 flex items-center justify-center">
-                    <div className="text-center bg-white p-6 rounded-xl shadow-lg"><Upload size={48} className="text-teal-600 mx-auto mb-2" /><p className="text-lg font-semibold text-teal-700">Dépose ton image ici</p></div>
+                <div className="absolute inset-0 bg-brand-500/10 border-4 border-dashed border-brand-500 z-50 flex items-center justify-center">
+                    <div className="text-center bg-white p-6 rounded-xl shadow-lg"><Upload size={48} className="text-brand-600 mx-auto mb-2" /><p className="text-lg font-semibold text-brand-700">Dépose ton image ici</p></div>
                 </div>
             )}
             {showDeleteConfirm && (
                 <div className="absolute inset-0 bg-black/40 z-50 flex items-center justify-center px-4">
                     <div className="bg-white rounded-2xl shadow-xl p-5 w-full max-w-xs text-center">
                         <Trash2 className="w-8 h-8 text-red-400 mx-auto mb-3" />
-                        <p className="font-semibold text-gray-800 mb-1">Supprimer cette session ?</p>
-                        <p className="text-xs text-gray-500 mb-4">Cette action est irréversible.</p>
+                        <p className="font-semibold text-slate-800 mb-1">Supprimer cette session ?</p>
+                        <p className="text-xs text-slate-500 mb-4">Cette action est irréversible.</p>
                         <div className="flex gap-2">
-                            <button onClick={() => setShowDeleteConfirm(false)} className="flex-1 py-2 rounded-lg bg-gray-100 text-gray-700 text-sm font-medium hover:bg-gray-200 transition">Annuler</button>
+                            <button onClick={() => setShowDeleteConfirm(false)} className="flex-1 py-2 rounded-lg bg-slate-100 text-slate-700 text-sm font-medium hover:bg-slate-200 transition">Annuler</button>
                             <button onClick={deleteCurrentSession} className="flex-1 py-2 rounded-lg bg-red-500 text-white text-sm font-medium hover:bg-red-600 transition">Supprimer</button>
                         </div>
                     </div>
@@ -417,45 +417,45 @@ const ExoAssistantPanel = memo(function ExoAssistantPanel({
             <div className="flex items-center justify-between px-4 py-3 border-b bg-white">
                 <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
-                        <button onClick={() => setView("sessions")} className="p-1 text-gray-400 hover:text-teal-700 transition rounded"><ChevronLeft size={18} /></button>
-                        <div className="w-6 h-6 rounded-full bg-teal-700 flex items-center justify-center flex-shrink-0"><span className="text-white text-[9px] font-bold">IA</span></div>
-                        <h2 className="text-sm font-semibold text-gray-800 truncate">{sessions.find(s => s.id === currentSessionId)?.title || "Nouvelle session"}</h2>
-                        {messages.length > 0 && <button onClick={() => setShowDeleteConfirm(true)} className="ml-1 p-1 text-gray-300 hover:text-red-400 transition rounded flex-shrink-0"><Trash2 size={13} /></button>}
-                        <button onClick={onClose} className="ml-auto p-1.5 hover:bg-gray-100 rounded-lg transition text-gray-400 flex-shrink-0"><X size={16} /></button>
+                        <button onClick={() => setView("sessions")} className="p-1 text-slate-400 hover:text-brand-700 transition rounded"><ChevronLeft size={18} /></button>
+                        <div className="w-6 h-6 rounded-full bg-brand-700 flex items-center justify-center flex-shrink-0"><span className="text-white text-[9px] font-bold">IA</span></div>
+                        <h2 className="text-sm font-semibold text-slate-800 truncate">{sessions.find(s => s.id === currentSessionId)?.title || "Nouvelle session"}</h2>
+                        {messages.length > 0 && <button onClick={() => setShowDeleteConfirm(true)} className="ml-1 p-1 text-slate-300 hover:text-red-400 transition rounded flex-shrink-0"><Trash2 size={13} /></button>}
+                        <button onClick={onClose} className="ml-auto p-1.5 hover:bg-slate-100 rounded-lg transition text-slate-400 flex-shrink-0"><X size={16} /></button>
                     </div>
                     {activeExercises.length > 0 && (
                         <div className="flex items-center gap-1.5 flex-wrap mt-2">
                             {activeExercises.slice(0, 3).map(ex => (
-                                <div key={ex.id} className="flex items-center gap-1 bg-teal-50 border border-teal-100 px-2 py-0.5 rounded-full text-xs">
-                                    <span className="text-teal-600">{ex.source === "pdf" ? "📄" : ex.source === "photo" ? "📷" : `#${ex.order}`}</span>
-                                    <span className="text-teal-800 truncate max-w-[100px] font-medium">{ex.title}</span>
-                                    {(ex.source === "photo" || ex.source === "pdf") && <button onClick={() => removeExercise(ex.id)} className="text-teal-400 hover:text-red-500 transition ml-0.5"><FaTimes size={9} /></button>}
+                                <div key={ex.id} className="flex items-center gap-1 bg-brand-50 border border-brand-100 px-2 py-0.5 rounded-full text-xs">
+                                    <span className="text-brand-600">{ex.source === "pdf" ? "📄" : ex.source === "photo" ? "📷" : `#${ex.order}`}</span>
+                                    <span className="text-brand-800 truncate max-w-[100px] font-medium">{ex.title}</span>
+                                    {(ex.source === "photo" || ex.source === "pdf") && <button onClick={() => removeExercise(ex.id)} className="text-brand-400 hover:text-red-500 transition ml-0.5"><FaTimes size={9} /></button>}
                                 </div>
                             ))}
-                            {activeExercises.length > 3 && <span className="text-xs text-gray-400">+{activeExercises.length - 3}</span>}
+                            {activeExercises.length > 3 && <span className="text-xs text-slate-400">+{activeExercises.length - 3}</span>}
                         </div>
                     )}
                 </div>
             </div>
             <div className="flex-1 overflow-y-auto p-4">
                 {historyLoading ? (
-                    <div className="h-full flex items-center justify-center"><div className="flex items-center gap-2 text-gray-400 text-sm"><div className="w-2 h-2 bg-teal-500 rounded-full animate-bounce" /><div className="w-2 h-2 bg-teal-500 rounded-full animate-bounce" style={{ animationDelay: "0.15s" }} /><div className="w-2 h-2 bg-teal-500 rounded-full animate-bounce" style={{ animationDelay: "0.3s" }} /><span className="ml-1">Chargement…</span></div></div>
+                    <div className="h-full flex items-center justify-center"><div className="flex items-center gap-2 text-slate-400 text-sm"><div className="w-2 h-2 bg-brand-500 rounded-full animate-bounce" /><div className="w-2 h-2 bg-brand-500 rounded-full animate-bounce" style={{ animationDelay: "0.15s" }} /><div className="w-2 h-2 bg-brand-500 rounded-full animate-bounce" style={{ animationDelay: "0.3s" }} /><span className="ml-1">Chargement…</span></div></div>
                 ) : messages.length === 0 ? (
                     <div className="h-full flex flex-col items-center justify-center text-center px-6">
-                        <div className="w-14 h-14 rounded-2xl bg-teal-700 flex items-center justify-center mb-4 shadow-md"><span className="text-white text-xl font-bold">IA</span></div>
-                        <h3 className="text-base font-semibold text-gray-800 mb-1">Nouvelle session</h3>
-                        <p className="text-sm text-gray-500 mb-6">Pose ta question ou envoie une image de ton exercice</p>
+                        <div className="w-14 h-14 rounded-2xl bg-brand-700 flex items-center justify-center mb-4 shadow-md"><span className="text-white text-xl font-bold">IA</span></div>
+                        <h3 className="text-base font-semibold text-slate-800 mb-1">Nouvelle session</h3>
+                        <p className="text-sm text-slate-500 mb-6">Pose ta question ou envoie une image de ton exercice</p>
                         <div className="w-full max-w-xs space-y-2 text-left">
-                            <div className="flex items-center gap-2 text-xs text-gray-400 bg-gray-50 rounded-lg px-3 py-2"><Paperclip size={13} className="flex-shrink-0" /><span>Clique sur 📎 pour envoyer une image</span></div>
-                            <div className="flex items-center gap-2 text-xs text-gray-400 bg-gray-50 rounded-lg px-3 py-2"><Upload size={13} className="flex-shrink-0" /><span>Glisse-dépose ou colle (Ctrl+V)</span></div>
+                            <div className="flex items-center gap-2 text-xs text-slate-400 bg-slate-50 rounded-lg px-3 py-2"><Paperclip size={13} className="flex-shrink-0" /><span>Clique sur 📎 pour envoyer une image</span></div>
+                            <div className="flex items-center gap-2 text-xs text-slate-400 bg-slate-50 rounded-lg px-3 py-2"><Upload size={13} className="flex-shrink-0" /><span>Glisse-dépose ou colle (Ctrl+V)</span></div>
                         </div>
                     </div>
                 ) : (
                     <div className="space-y-4">
                         {messages.map(msg => (
                             <div key={msg.id} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
-                                <div className={`max-w-[85%] rounded-2xl px-4 py-3 ${msg.role === "user" ? "bg-teal-700 text-white" : "bg-gray-100 text-gray-800"}`}>
-                                    {msg.role === "assistant" && <div className="flex items-center gap-1.5 mb-2"><div className="w-4 h-4 rounded-full bg-teal-700 flex items-center justify-center"><span className="text-white text-[8px] font-bold">IA</span></div><span className="text-xs font-semibold text-teal-700">Assistant</span></div>}
+                                <div className={`max-w-[85%] rounded-2xl px-4 py-3 ${msg.role === "user" ? "bg-brand-700 text-white" : "bg-slate-100 text-slate-800"}`}>
+                                    {msg.role === "assistant" && <div className="flex items-center gap-1.5 mb-2"><div className="w-4 h-4 rounded-full bg-brand-700 flex items-center justify-center"><span className="text-white text-[8px] font-bold">IA</span></div><span className="text-xs font-semibold text-brand-700">Assistant</span></div>}
                                     {msg.imagePreview && <div className="mb-2"><img src={msg.imagePreview} alt="Capture" className="max-w-full rounded-lg border-2 border-white/30 shadow-md" style={{ maxHeight: "300px" }} /></div>}
                                     {msg.content && <div className="leading-relaxed">{msg.role === "assistant" ? renderMessageContent(msg.content) : <p className="text-sm whitespace-pre-wrap">{msg.content}</p>}</div>}
                                     <span className="text-xs opacity-50 mt-1.5 block">{msg.timestamp.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</span>
@@ -463,7 +463,7 @@ const ExoAssistantPanel = memo(function ExoAssistantPanel({
                             </div>
                         ))}
                         {(loading || uploadingImage) && (
-                            <div className="flex justify-start"><div className="bg-gray-100 rounded-2xl px-4 py-3"><div className="flex items-center gap-1.5"><div className="w-2 h-2 bg-teal-500 rounded-full animate-bounce" /><div className="w-2 h-2 bg-teal-500 rounded-full animate-bounce" style={{ animationDelay: "0.15s" }} /><div className="w-2 h-2 bg-teal-500 rounded-full animate-bounce" style={{ animationDelay: "0.3s" }} /><span className="text-xs text-gray-500 ml-1.5">{uploadingImage ? "Analyse..." : "Réflexion..."}</span></div></div></div>
+                            <div className="flex justify-start"><div className="bg-slate-100 rounded-2xl px-4 py-3"><div className="flex items-center gap-1.5"><div className="w-2 h-2 bg-brand-500 rounded-full animate-bounce" /><div className="w-2 h-2 bg-brand-500 rounded-full animate-bounce" style={{ animationDelay: "0.15s" }} /><div className="w-2 h-2 bg-brand-500 rounded-full animate-bounce" style={{ animationDelay: "0.3s" }} /><span className="text-xs text-slate-500 ml-1.5">{uploadingImage ? "Analyse..." : "Réflexion..."}</span></div></div></div>
                         )}
                         <div ref={messagesEndRef} />
                     </div>
@@ -472,28 +472,28 @@ const ExoAssistantPanel = memo(function ExoAssistantPanel({
             <div className="px-3 pb-3 pt-2 border-t">
                 <input ref={fileInputGalleryRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) { handleImageUpload(f); setShowAttachMenu(false); } e.target.value = ""; }} />
                 <input ref={fileInputCameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) { handleImageUpload(f); setShowAttachMenu(false); } e.target.value = ""; }} />
-                <div className="flex items-end gap-2 bg-gray-100 rounded-2xl px-3 py-2.5">
+                <div className="flex items-end gap-2 bg-slate-100 rounded-2xl px-3 py-2.5">
                     <div className="relative flex-shrink-0" ref={attachMenuRef}>
-                        <button onClick={() => setShowAttachMenu(v => !v)} disabled={loading || uploadingImage} className={`p-1.5 rounded-lg transition disabled:opacity-50 ${showAttachMenu ? "bg-teal-700 text-white" : "text-gray-500 hover:text-teal-700 hover:bg-gray-200"}`}><Paperclip size={18} /></button>
+                        <button onClick={() => setShowAttachMenu(v => !v)} disabled={loading || uploadingImage} className={`p-1.5 rounded-lg transition disabled:opacity-50 ${showAttachMenu ? "bg-brand-700 text-white" : "text-slate-500 hover:text-brand-700 hover:bg-slate-200"}`}><Paperclip size={18} /></button>
                         {showAttachMenu && (
-                            <div className="absolute bottom-10 left-0 bg-white rounded-xl shadow-lg border border-gray-100 py-1.5 w-44 z-50 overflow-hidden">
-                                <button onClick={() => fileInputGalleryRef.current?.click()} className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-gray-50 transition text-left"><ImagePlus size={15} className="text-teal-600 flex-shrink-0" /><span className="text-sm text-gray-700">Galerie photos</span></button>
-                                <button onClick={() => fileInputCameraRef.current?.click()} className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-gray-50 transition text-left"><Camera size={15} className="text-teal-600 flex-shrink-0" /><span className="text-sm text-gray-700">Prendre une photo</span></button>
+                            <div className="absolute bottom-10 left-0 bg-white rounded-xl shadow-lg border border-slate-100 py-1.5 w-44 z-50 overflow-hidden">
+                                <button onClick={() => fileInputGalleryRef.current?.click()} className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-slate-50 transition text-left"><ImagePlus size={15} className="text-brand-600 flex-shrink-0" /><span className="text-sm text-slate-700">Galerie photos</span></button>
+                                <button onClick={() => fileInputCameraRef.current?.click()} className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-slate-50 transition text-left"><Camera size={15} className="text-brand-600 flex-shrink-0" /><span className="text-sm text-slate-700">Prendre une photo</span></button>
                             </div>
                         )}
                     </div>
-                    <textarea ref={textareaRef} className="flex-1 bg-transparent resize-none focus:outline-none text-sm text-gray-800 placeholder-gray-400 max-h-32 py-0.5" rows={1}
+                    <textarea ref={textareaRef} className="flex-1 bg-transparent resize-none focus:outline-none text-sm text-slate-800 placeholder-slate-400 max-h-32 py-0.5" rows={1}
                         placeholder={activeExercises.length > 0 ? "Pose ta question sur les exercices..." : "Pose ta question..."}
                         value={question} onChange={(e) => { setQuestion(e.target.value); e.target.style.height = "auto"; e.target.style.height = Math.min(e.target.scrollHeight, 128) + "px"; }}
                         onKeyDown={handleKeyDown} disabled={loading || uploadingImage || historyLoading} />
                     <button onClick={askAI} disabled={loading || uploadingImage || !question.trim() || historyLoading}
-                        className={`flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center transition ${question.trim() && !loading && !uploadingImage && !historyLoading ? "bg-teal-700 hover:bg-teal-800 text-white shadow-sm" : "bg-gray-300 text-gray-400 cursor-not-allowed"}`}>
+                        className={`flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center transition ${question.trim() && !loading && !uploadingImage && !historyLoading ? "bg-brand-700 hover:bg-brand-800 text-white shadow-sm" : "bg-slate-300 text-slate-400 cursor-not-allowed"}`}>
                         <Send size={15} />
                     </button>
                 </div>
-                <p className="text-[11px] text-gray-400 mt-1.5 text-center">
-                    <kbd className="px-1 py-0.5 bg-gray-100 rounded text-[10px]">Entrée</kbd> pour envoyer ·{" "}
-                    <kbd className="px-1 py-0.5 bg-gray-100 rounded text-[10px]">Ctrl+V</kbd> pour coller
+                <p className="text-[11px] text-slate-400 mt-1.5 text-center">
+                    <kbd className="px-1 py-0.5 bg-slate-100 rounded text-[10px]">Entrée</kbd> pour envoyer ·{" "}
+                    <kbd className="px-1 py-0.5 bg-slate-100 rounded text-[10px]">Ctrl+V</kbd> pour coller
                 </p>
             </div>
         </div>

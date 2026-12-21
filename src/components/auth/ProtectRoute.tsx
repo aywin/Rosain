@@ -24,7 +24,7 @@ export default function ProtectRoute({ children }: { children: React.ReactNode }
   if (!allowed) {
     return (
       <div className="min-h-[50vh] flex items-center justify-center">
-        <div className="text-gray-500 text-sm">Chargement...</div>
+        <div className="text-slate-500 text-sm">Chargement...</div>
       </div>
     );
   }

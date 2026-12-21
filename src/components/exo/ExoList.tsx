@@ -159,10 +159,10 @@ export default function ExoList() {
 
   if (loading) {
     return (
-      <div className="min-h-[calc(100dvh-4rem)] flex items-center justify-center bg-gray-50">
+      <div className="min-h-[calc(100dvh-4rem)] flex items-center justify-center bg-slate-50">
         <div className="text-center">
-          <FaSpinner className="animate-spin text-blue-500 text-4xl mx-auto mb-4" />
-          <p className="text-gray-600 text-lg">Chargement des exercices...</p>
+          <FaSpinner className="animate-spin text-brand-500 text-4xl mx-auto mb-4" />
+          <p className="text-slate-600 text-lg">Chargement des exercices...</p>
         </div>
       </div>
     );
@@ -180,7 +180,7 @@ export default function ExoList() {
   ) : null;
 
   return (
-    <div className="flex h-[calc(100dvh-4rem)] overflow-hidden bg-gray-50">
+    <div className="flex h-[calc(100dvh-4rem)] overflow-hidden bg-slate-50">
 
       <div className="hidden md:flex flex-col h-full">
         <ExoSidebar
@@ -204,7 +204,7 @@ export default function ExoList() {
         <div className="max-w-4xl mx-auto px-3 md:px-6 py-6 pb-24">
           {filteredExos.length === 0 ? (
             <div className="text-center py-16">
-              <p className="text-gray-500 text-base">
+              <p className="text-slate-500 text-base">
                 {courseIds.length > 1 && filterMode === "all"
                   ? "Aucun exercice ne combine tous ces cours"
                   : "Aucun exercice trouvé pour cette sélection"}
@@ -221,9 +221,9 @@ export default function ExoList() {
                   if (courseExos.length === 0) return null;
                   return (
                     <div key={course.id} className="space-y-4">
-                      <h3 className="text-lg font-bold text-gray-800 border-b-2 border-blue-500 pb-2 flex items-center justify-between">
+                      <h3 className="text-lg font-bold text-slate-800 border-b-2 border-brand-500 pb-2 flex items-center justify-between">
                         <span>{course.title}</span>
-                        <span className="text-sm font-normal text-gray-500">{courseExos.length} exercice{courseExos.length > 1 ? "s" : ""}</span>
+                        <span className="text-sm font-normal text-slate-500">{courseExos.length} exercice{courseExos.length > 1 ? "s" : ""}</span>
                       </h3>
                       {courseExos.map(exo => (
                         <ExoCard key={exo.id} exo={exo} levels={levels} subjects={subjects} courses={courses}
@@ -239,13 +239,13 @@ export default function ExoList() {
               ) : (
                 <>
                   <div className="flex items-center justify-between mb-2">
-                    <h3 className="text-lg font-bold text-gray-800">
+                    <h3 className="text-lg font-bold text-slate-800">
                       {filterMode === "all" && courseIds.length > 1
                         ? `Exercices combinant ${courseIds.length} cours`
                         : `${filteredExos.length} exercice${filteredExos.length > 1 ? "s" : ""} trouvé${filteredExos.length > 1 ? "s" : ""}`}
                     </h3>
                     {filterMode === "all" && courseIds.length > 1 && (
-                      <span className="text-xs bg-purple-100 text-purple-700 px-2.5 py-1 rounded-full">🔗 Multi-thématiques</span>
+                      <span className="text-xs bg-brand-100 text-brand-700 px-2.5 py-1 rounded-full">🔗 Multi-thématiques</span>
                     )}
                   </div>
                   <div className="space-y-4">
@@ -267,29 +267,29 @@ export default function ExoList() {
 
       {!showAssistant && (
         <button onClick={() => { setCurrentExoContext(null); setShowAssistant(true); }}
-          className="hidden md:flex fixed bottom-8 right-8 bg-teal-700 hover:bg-teal-800 text-white rounded-full px-5 py-3.5 shadow-2xl transition-all hover:scale-105 z-40 items-center gap-2.5">
+          className="hidden md:flex fixed bottom-8 right-8 bg-brand-700 hover:bg-brand-800 text-white rounded-full px-5 py-3.5 shadow-2xl transition-all hover:scale-105 z-40 items-center gap-2.5">
           <FaRobot className="text-xl" />
           <span className="font-semibold text-sm">Assistant IA</span>
           {selectedExerciseIds.size > 0 && (
-            <span className="absolute -top-2 -right-2 bg-blue-600 text-white text-xs w-6 h-6 rounded-full flex items-center justify-center font-bold shadow">{selectedExerciseIds.size}</span>
+            <span className="absolute -top-2 -right-2 bg-brand-600 text-white text-xs w-6 h-6 rounded-full flex items-center justify-center font-bold shadow">{selectedExerciseIds.size}</span>
           )}
         </button>
       )}
 
       {!showAssistant && (
         <button onClick={() => { setCurrentExoContext(null); setShowAssistant(true); }}
-          className="md:hidden fixed bottom-4 right-4 bg-teal-700 text-white rounded-full w-14 h-14 shadow-2xl z-40 flex items-center justify-center">
+          className="md:hidden fixed bottom-4 right-4 bg-brand-700 text-white rounded-full w-14 h-14 shadow-2xl z-40 flex items-center justify-center">
           <FaRobot className="text-xl" />
           {selectedExerciseIds.size > 0 && (
-            <span className="absolute -top-1 -right-1 bg-blue-600 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold">{selectedExerciseIds.size}</span>
+            <span className="absolute -top-1 -right-1 bg-brand-600 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold">{selectedExerciseIds.size}</span>
           )}
         </button>
       )}
 
       {showAssistant && (
         <div className="hidden md:block fixed right-0 top-0 h-full bg-white shadow-2xl z-50 border-l" style={{ width: `${assistantWidth}px` }}>
-          <div className="absolute left-0 top-0 w-1 h-full cursor-col-resize hover:bg-teal-400 transition-colors group z-10" onMouseDown={() => setIsResizing(true)}>
-            <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-16 bg-gray-200 group-hover:bg-teal-400 rounded-r transition" />
+          <div className="absolute left-0 top-0 w-1 h-full cursor-col-resize hover:bg-brand-400 transition-colors group z-10" onMouseDown={() => setIsResizing(true)}>
+            <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-16 bg-slate-200 group-hover:bg-brand-400 rounded-r transition" />
           </div>
           {assistantPanel}
         </div>
@@ -297,9 +297,9 @@ export default function ExoList() {
 
       {showAssistant && (
         <div className="md:hidden fixed inset-0 bg-white z-50 flex flex-col">
-          <div className="bg-teal-700 text-white px-4 py-3 flex items-center justify-between shadow-md flex-shrink-0">
+          <div className="bg-brand-700 text-white px-4 py-3 flex items-center justify-between shadow-md flex-shrink-0">
             <div className="flex items-center gap-3"><FaRobot className="text-xl" /><h2 className="font-semibold text-lg">Assistant IA</h2></div>
-            <button onClick={() => { setShowAssistant(false); setCurrentExoContext(null); }} className="p-2 hover:bg-teal-800 rounded-full transition">
+            <button onClick={() => { setShowAssistant(false); setCurrentExoContext(null); }} className="p-2 hover:bg-brand-800 rounded-full transition">
               <FaTimes className="text-xl" />
             </button>
           </div>

@@ -70,6 +70,9 @@ export default function TutoPage() {
   const [loading, setLoading] = useState(true);
   const [allowed, setAllowed] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
+  const [authChecked, setAuthChecked] = useState(false);
+  // Vrai quand la progression (reprise, étapes terminées) est connue : le lecteur démarre à la bonne position.
+  const [progressReady, setProgressReady] = useState(false);
   const [courseLoaded, setCourseLoaded] = useState(false);
   const [contentLoaded, setContentLoaded] = useState(false);
 
@@ -84,6 +87,7 @@ export default function TutoPage() {
   useEffect(() => {
     const unsub = auth.onAuthStateChanged((user) => {
       setUserId(user?.uid ?? null);
+      setAuthChecked(true);
     });
     return () => unsub();
   }, []);
@@ -234,8 +238,11 @@ export default function TutoPage() {
   // ⚡ Dépendances sur videoIds/exoIds (strings) pas sur videos (array d'objets)
   //    pour éviter les re-renders infinis sur changement de référence
   useEffect(() => {
-    if (!userId) return;
-    if (videoIds.length === 0 && exoIds.length === 0) return;
+    if (!authChecked || !contentLoaded) return;
+    if (!userId || (videoIds.length === 0 && exoIds.length === 0)) {
+      setProgressReady(true);
+      return;
+    }
 
     const loadProgress = async () => {
       const alreadyCompleted = new Set<string>();
@@ -266,8 +273,10 @@ export default function TutoPage() {
     };
 
     // Une erreur de lecture de la progression ne doit jamais bloquer le cours.
-    loadProgress().catch((e) => console.error("Progression non chargée :", e));
-  }, [userId, videoIds.join(","), exoIds.join(",")]);
+    loadProgress()
+      .catch((e) => console.error("Progression non chargée :", e))
+      .finally(() => setProgressReady(true));
+  }, [userId, authChecked, contentLoaded, videoIds.join(","), exoIds.join(",")]);
   // .join(",") sérialise les arrays en string stable — React compare par valeur
 
   // ── Statut cours ──
@@ -302,7 +311,7 @@ export default function TutoPage() {
 
   if (!courseId)
     return <Gate icon={<SearchX size={28} />} title="Cours introuvable" text="L'adresse de ce cours est incorrecte." actions={[{ href: "/courses", label: "Voir le catalogue" }]} />;
-  if (loading || !courseLoaded || (allowed && !contentLoaded))
+  if (loading || !courseLoaded || (allowed && (!contentLoaded || !progressReady)))
     return (
       <div className="grid min-h-[60vh] place-items-center" role="status">
         <span className="h-9 w-9 animate-spin rounded-full border-[3px] border-brand-100 border-t-brand-700" />
@@ -360,7 +369,7 @@ export default function TutoPage() {
         <div className="fixed inset-0 bg-black/30 z-20 lg:hidden" onClick={() => setSidebarOpen(false)} />
       )}
 
-      <div className="flex-1 flex flex-col bg-gray-50 relative overflow-y-auto">
+      <div className="flex-1 flex flex-col bg-slate-50 relative overflow-y-auto">
         <CourseHeader
           courseId={courseId}
           titre={course.titre}
@@ -368,10 +377,11 @@ export default function TutoPage() {
           onToggleSidebar={() => setSidebarOpen((v) => !v)}
         />
 
-        <div className="flex-1 flex flex-col px-4 py-4">
+        <div className="flex flex-1 flex-col px-4 py-5 md:px-8 md:py-6">
           {currentItem ? (
             currentItem.type === "video" ? (
               <VideoPlayer
+                key={currentItem.id}
                 url={currentItem.url}
                 title={currentItem.title}
                 courseId={courseId}
@@ -389,6 +399,7 @@ export default function TutoPage() {
               />
             ) : (
               <ExoPlayer
+                key={currentItem.id}
                 exoId={currentItem.id}
                 courseId={courseId}
                 onNext={goNext}
@@ -396,7 +407,7 @@ export default function TutoPage() {
               />
             )
           ) : (
-            <div className="text-gray-800 mt-12 text-lg">Veuillez sélectionner un élément.</div>
+            <div className="text-slate-800 mt-12 text-lg">Veuillez sélectionner un élément.</div>
           )}
         </div>
       </div>

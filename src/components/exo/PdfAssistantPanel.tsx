@@ -284,20 +284,20 @@ export default function PdfPage() {
             : { position: "absolute", width: "1px", height: "1px", overflow: "hidden", opacity: 0, pointerEvents: "none", zIndex: -1 };
 
     return (
-        <div className="h-[calc(100dvh-4rem)] flex flex-col bg-gray-100 overflow-hidden">
+        <div className="h-[calc(100dvh-4rem)] flex flex-col bg-slate-100 overflow-hidden">
 
             {/* ── Top bar ── */}
             <div className="flex items-center gap-2 md:gap-3 px-3 md:px-4 py-2 md:py-2.5 bg-white border-b shadow-sm flex-shrink-0">
                 {/* FIX 2 : useRouter au lieu de <Link> — navigation immédiate sans attendre le fetch */}
                 <button
                     onClick={() => router.push("/exercices")}
-                    className="flex items-center gap-1 md:gap-1.5 text-sm text-gray-500 hover:text-gray-800 transition flex-shrink-0"
+                    className="flex items-center gap-1 md:gap-1.5 text-sm text-slate-500 hover:text-slate-800 transition flex-shrink-0"
                 >
                     <ArrowLeft size={16} /><span className="hidden sm:inline">Exercices</span>
                 </button>
-                <div className="w-px h-4 bg-gray-200 hidden sm:block" />
-                <span className="text-sm font-semibold text-gray-700 truncate flex-1 min-w-0">{fileName || "Maths PDF"}</span>
-                <button onClick={() => fileInputRef.current?.click()} className="text-xs md:text-sm px-2.5 md:px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition font-medium flex-shrink-0">
+                <div className="w-px h-4 bg-slate-200 hidden sm:block" />
+                <span className="text-sm font-semibold text-slate-700 truncate flex-1 min-w-0">{fileName || "Maths PDF"}</span>
+                <button onClick={() => fileInputRef.current?.click()} className="text-xs md:text-sm px-2.5 md:px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white rounded-lg transition font-medium flex-shrink-0">
                     <span className="hidden sm:inline">Charger un PDF</span>
                     <span className="sm:hidden">PDF</span>
                 </button>
@@ -309,21 +309,21 @@ export default function PdfPage() {
             <div className="flex flex-1 overflow-hidden relative">
 
                 {/* Zone PDF — canvas toujours dans le DOM */}
-                <div className="flex flex-col overflow-hidden border-r border-gray-200 bg-gray-200" style={pdfZoneStyle}>
+                <div className="flex flex-col overflow-hidden border-r border-slate-200 bg-slate-200" style={pdfZoneStyle}>
                     {pdfDoc && (
                         <div className="flex items-center justify-between px-3 md:px-4 py-2 bg-white border-b flex-shrink-0">
                             <div className="flex items-center gap-1.5">
-                                <button onClick={() => changePage(currentPage - 1)} disabled={currentPage <= 1} className="p-1.5 rounded-lg hover:bg-gray-100 disabled:opacity-40 transition"><ChevronLeft size={18} /></button>
-                                <div className="flex items-center gap-1 text-sm text-gray-600">
+                                <button onClick={() => changePage(currentPage - 1)} disabled={currentPage <= 1} className="p-1.5 rounded-lg hover:bg-slate-100 disabled:opacity-40 transition"><ChevronLeft size={18} /></button>
+                                <div className="flex items-center gap-1 text-sm text-slate-600">
                                     <input type="number" min={1} max={totalPages} value={currentPage}
                                         onChange={(e) => { const v = parseInt(e.target.value); if (!isNaN(v)) changePage(v); }}
-                                        className="w-10 md:w-12 text-center border border-gray-300 rounded-md py-0.5 text-sm focus:outline-none focus:border-blue-500" />
+                                        className="w-10 md:w-12 text-center border border-slate-300 rounded-md py-0.5 text-sm focus:outline-none focus:border-brand-500" />
                                     <span>/ {totalPages}</span>
                                 </div>
-                                <button onClick={() => changePage(currentPage + 1)} disabled={currentPage >= totalPages} className="p-1.5 rounded-lg hover:bg-gray-100 disabled:opacity-40 transition"><ChevronRight size={18} /></button>
+                                <button onClick={() => changePage(currentPage + 1)} disabled={currentPage >= totalPages} className="p-1.5 rounded-lg hover:bg-slate-100 disabled:opacity-40 transition"><ChevronRight size={18} /></button>
                             </div>
                             <button onClick={() => selMode ? exitSelection() : enterSelection()}
-                                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs md:text-sm font-semibold transition ${selMode ? "bg-red-100 text-red-700 hover:bg-red-200" : "bg-blue-600 text-white hover:bg-blue-700"}`}>
+                                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs md:text-sm font-semibold transition ${selMode ? "bg-red-100 text-red-700 hover:bg-red-200" : "bg-brand-600 text-white hover:bg-brand-700"}`}>
                                 {selMode ? <><X size={13} /> Annuler</> : <><Crop size={13} /> Sélectionner</>}
                             </button>
                         </div>
@@ -331,16 +331,16 @@ export default function PdfPage() {
 
                     <div className="flex-1 overflow-auto flex justify-center" style={{ padding: pdfDoc ? "24px" : 0 }}>
                         {!pdfDoc && !pdfLoading && (
-                            <div className="flex flex-col items-center justify-center h-full gap-4 text-gray-400">
+                            <div className="flex flex-col items-center justify-center h-full gap-4 text-slate-400">
                                 <div className="text-5xl">📄</div>
                                 <p className="text-base font-medium">Charge un PDF pour commencer</p>
-                                <button onClick={() => fileInputRef.current?.click()} className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-medium transition text-sm">Choisir un PDF</button>
+                                <button onClick={() => fileInputRef.current?.click()} className="px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-medium transition text-sm">Choisir un PDF</button>
                             </div>
                         )}
                         {pdfLoading && (
                             <div className="flex items-center justify-center h-full">
-                                <div className="flex flex-col items-center gap-3 text-gray-500">
-                                    <div className="w-8 h-8 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
+                                <div className="flex flex-col items-center gap-3 text-slate-500">
+                                    <div className="w-8 h-8 border-4 border-brand-200 border-t-brand-600 rounded-full animate-spin" />
                                     <p className="text-sm">Chargement…</p>
                                 </div>
                             </div>
@@ -399,16 +399,16 @@ export default function PdfPage() {
 
             {/* Tab bar mobile */}
             {!isDesktop && (
-                <div className="flex flex-shrink-0 bg-white border-t border-gray-200">
+                <div className="flex flex-shrink-0 bg-white border-t border-slate-200">
                     <button
                         onClick={() => setMobileTab("pdf")}
-                        className={`flex-1 flex flex-col items-center justify-center gap-1 py-2.5 text-xs font-medium transition ${mobileTab === "pdf" ? "text-blue-600 border-t-2 border-blue-600 -mt-px" : "text-gray-500"}`}
+                        className={`flex-1 flex flex-col items-center justify-center gap-1 py-2.5 text-xs font-medium transition ${mobileTab === "pdf" ? "text-brand-600 border-t-2 border-brand-600 -mt-px" : "text-slate-500"}`}
                     >
                         <FileText size={20} /><span>PDF</span>
                     </button>
                     <button
                         onClick={() => setMobileTab("assistant")}
-                        className={`flex-1 flex flex-col items-center justify-center gap-1 py-2.5 text-xs font-medium transition ${mobileTab === "assistant" ? "text-teal-600 border-t-2 border-teal-600 -mt-px" : "text-gray-500"}`}
+                        className={`flex-1 flex flex-col items-center justify-center gap-1 py-2.5 text-xs font-medium transition ${mobileTab === "assistant" ? "text-brand-600 border-t-2 border-brand-600 -mt-px" : "text-slate-500"}`}
                     >
                         <Bot size={20} /><span>Assistant</span>
                     </button>

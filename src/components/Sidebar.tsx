@@ -13,17 +13,17 @@ interface SidebarProps {
 
 export default function Sidebar({ videos, current, setCurrent }: SidebarProps) {
   return (
-    <div className="w-64 bg-gray-200 border-r p-4">
+    <div className="w-64 bg-slate-200 border-r p-4">
       <h2 className="text-lg font-bold mb-4">Chapitres du cours</h2>
       {videos.length === 0 ? (
-        <p className="text-gray-600">Aucune vidéo disponible.</p>
+        <p className="text-slate-600">Aucune vidéo disponible.</p>
       ) : (
         <ul>
           {videos.map((v, idx) => (
             <li
               key={v.id}
               className={`mb-2 cursor-pointer ${
-                current === idx ? "font-bold text-blue-700" : ""
+                current === idx ? "font-bold text-brand-700" : ""
               }`}
               onClick={() => setCurrent(idx)}
             >

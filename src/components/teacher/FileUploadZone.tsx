@@ -85,13 +85,13 @@ export default function FileUploadZone({
   // Uploaded file display
   if (fileUrl && fileName) {
     return (
-      <div className="flex items-center gap-3 bg-green-50 border border-green-200 rounded-xl px-4 py-3">
-        <div className="w-9 h-9 rounded-lg bg-green-100 flex items-center justify-center flex-shrink-0">
-          {isPdf ? <FileText className="w-4 h-4 text-green-700" /> : <Image className="w-4 h-4 text-green-700" />}
+      <div className="flex items-center gap-3 bg-leaf-50 border border-leaf-200 rounded-xl px-4 py-3">
+        <div className="w-9 h-9 rounded-lg bg-leaf-100 flex items-center justify-center flex-shrink-0">
+          {isPdf ? <FileText className="w-4 h-4 text-leaf-700" /> : <Image className="w-4 h-4 text-leaf-700" />}
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-medium text-green-800 truncate">{fileName}</p>
-          <p className="text-xs text-green-600 flex items-center gap-1">
+          <p className="text-sm font-medium text-leaf-800 truncate">{fileName}</p>
+          <p className="text-xs text-leaf-700 flex items-center gap-1">
             <Check className="w-3 h-3" /> Fichier envoyé
           </p>
         </div>
@@ -100,7 +100,7 @@ export default function FileUploadZone({
             href={fileUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="p-1.5 text-green-600 hover:text-green-800 hover:bg-green-100 rounded-lg transition"
+            className="p-1.5 text-leaf-700 hover:text-leaf-800 hover:bg-leaf-100 rounded-lg transition"
             title="Ouvrir"
           >
             <Eye className="w-4 h-4" />
@@ -109,7 +109,7 @@ export default function FileUploadZone({
             type="button"
             title="Supprimer le fichier"
             onClick={handleRemove}
-            className="p-1.5 text-green-600 hover:text-red-500 hover:bg-red-50 rounded-lg transition"
+            className="p-1.5 text-leaf-700 hover:text-red-500 hover:bg-red-50 rounded-lg transition"
           >
             <X className="w-4 h-4" />
           </button>
@@ -121,14 +121,14 @@ export default function FileUploadZone({
   // Upload in progress
   if (progress !== null) {
     return (
-      <div className="border border-gray-200 rounded-xl px-4 py-3 space-y-2">
-        <div className="flex items-center gap-2 text-sm text-gray-600">
-          <Loader2 className="w-4 h-4 animate-spin text-teal-600" />
+      <div className="border border-slate-200 rounded-xl px-4 py-3 space-y-2">
+        <div className="flex items-center gap-2 text-sm text-slate-600">
+          <Loader2 className="w-4 h-4 animate-spin text-brand-600" />
           <span>Envoi en cours… {progress}%</span>
         </div>
-        <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
+        <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
           <div
-            className="h-full bg-teal-500 rounded-full transition-all"
+            className="h-full bg-brand-500 rounded-full transition-all"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -139,7 +139,7 @@ export default function FileUploadZone({
   // Drop zone
   return (
     <div>
-      {label && <p className="text-xs font-medium text-gray-600 mb-1.5">{label}</p>}
+      {label && <p className="text-xs font-medium text-slate-600 mb-1.5">{label}</p>}
       <div
         onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
         onDragLeave={() => setDragging(false)}
@@ -147,18 +147,18 @@ export default function FileUploadZone({
         onClick={() => inputRef.current?.click()}
         className={`border-2 border-dashed rounded-xl px-4 py-6 flex flex-col items-center gap-2 cursor-pointer transition ${
           dragging
-            ? "border-teal-400 bg-teal-50"
-            : "border-gray-200 bg-white hover:border-teal-300 hover:bg-gray-50"
+            ? "border-brand-400 bg-brand-50"
+            : "border-slate-200 bg-white hover:border-brand-300 hover:bg-slate-50"
         }`}
       >
-        <div className="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center">
-          <Upload className="w-5 h-5 text-gray-400" />
+        <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center">
+          <Upload className="w-5 h-5 text-slate-400" />
         </div>
         <div className="text-center">
-          <p className="text-sm font-medium text-gray-600">
-            Glissez un fichier ici ou <span className="text-teal-600 underline">parcourez</span>
+          <p className="text-sm font-medium text-slate-600">
+            Glissez un fichier ici ou <span className="text-brand-600 underline">parcourez</span>
           </p>
-          <p className="text-xs text-gray-400 mt-0.5">
+          <p className="text-xs text-slate-400 mt-0.5">
             {accept === "pdf"
               ? "PDF uniquement · max 10 MB"
               : "PDF, JPEG, PNG, WebP · max 10 MB"}

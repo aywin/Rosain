@@ -38,11 +38,11 @@ export default function LevelForm({ onSubmit, initialValue = "", editMode = fals
         onChange={(e) => setName(e.target.value)}
         required
       />
-      <button className="bg-blue-600 text-white px-4 py-2 rounded" type="submit">
+      <button className="bg-brand-600 text-white px-4 py-2 rounded" type="submit">
         {editMode ? "Sauvegarder" : "Ajouter"}
       </button>
       {editMode && onCancel && (
-        <button className="bg-gray-200 px-3 py-2 rounded" type="button" onClick={onCancel}>
+        <button className="bg-slate-200 px-3 py-2 rounded" type="button" onClick={onCancel}>
           Annuler
         </button>
       )}

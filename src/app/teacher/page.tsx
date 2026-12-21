@@ -54,8 +54,8 @@ const STATUS_LABELS: Record<string, string> = {
   submitted: "Soumis", corrected: "Corrigé",
 };
 const STATUS_COLORS: Record<string, string> = {
-  not_started: "bg-gray-100 text-gray-500", in_progress: "bg-blue-100 text-blue-700",
-  submitted: "bg-amber-100 text-amber-700", corrected: "bg-green-100 text-green-700",
+  not_started: "bg-slate-100 text-slate-500", in_progress: "bg-brand-100 text-brand-700",
+  submitted: "bg-amber-100 text-amber-700", corrected: "bg-leaf-100 text-leaf-700",
 };
 
 // ── Main component ─────────────────────────────────────────────────────────────
@@ -447,7 +447,7 @@ export default function TeacherPage() {
     const students = (g?.studentIds || []).map((uid) => studentMap[uid]).filter(Boolean);
     return (
       <div className="space-y-3">
-        {students.length === 0 && <p className="text-sm text-gray-400 text-center py-4">Aucun élève dans ce groupe.</p>}
+        {students.length === 0 && <p className="text-sm text-slate-400 text-center py-4">Aucun élève dans ce groupe.</p>}
         {students.map((student) => {
           const sub = subForStudent(aId, student.uid);
           const status = sub?.status || "not_started";
@@ -455,62 +455,62 @@ export default function TeacherPage() {
           const g2 = grades[key] || { grade: "", feedback: "" };
           const canCorrect = status === "submitted" || status === "corrected";
           return (
-            <div key={student.uid} className="bg-white border border-gray-100 rounded-xl p-4">
+            <div key={student.uid} className="bg-white border border-slate-100 rounded-xl p-4">
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-full bg-teal-700 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+                  <div className="w-7 h-7 rounded-full bg-brand-700 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
                     {student.prenom?.[0]?.toUpperCase() || "?"}
                   </div>
-                  <span className="text-sm font-medium text-gray-800">{student.prenom} {student.nom}</span>
+                  <span className="text-sm font-medium text-slate-800">{student.prenom} {student.nom}</span>
                 </div>
                 <span className={`text-xs px-2.5 py-0.5 rounded-full font-medium ${STATUS_COLORS[status]}`}>{STATUS_LABELS[status]}</span>
               </div>
               {sub?.quizAnswers && sub.quizAnswers.length > 0 && a.questions && (
-                <div className="mb-3 bg-blue-50 border border-blue-100 rounded-lg p-3">
-                  <p className="text-xs font-semibold text-blue-800">
+                <div className="mb-3 bg-brand-50 border border-brand-100 rounded-lg p-3">
+                  <p className="text-xs font-semibold text-brand-800">
                     Quiz : {sub.quizAnswers.filter((qa) => qa.isCorrect).length}/{a.questions.length} correctes
                   </p>
                 </div>
               )}
               {sub?.textContent && (
-                <div className="bg-gray-50 rounded-lg p-3 mb-3">
-                  <p className="text-xs text-gray-500 mb-1 font-medium">Réponse écrite</p>
-                  <p className="text-sm text-gray-700 whitespace-pre-wrap line-clamp-4">{sub.textContent}</p>
+                <div className="bg-slate-50 rounded-lg p-3 mb-3">
+                  <p className="text-xs text-slate-500 mb-1 font-medium">Réponse écrite</p>
+                  <p className="text-sm text-slate-700 whitespace-pre-wrap line-clamp-4">{sub.textContent}</p>
                 </div>
               )}
               {(sub as any)?.fileUrl && (
                 <div className="flex items-center gap-2 mb-3">
-                  <span className="text-xs text-gray-500">Fichier :</span>
-                  <a href={(sub as any).fileUrl} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-600 hover:underline font-medium">
+                  <span className="text-xs text-slate-500">Fichier :</span>
+                  <a href={(sub as any).fileUrl} target="_blank" rel="noopener noreferrer" className="text-xs text-brand-600 hover:underline font-medium">
                     {(sub as any).fileName || "Voir le fichier"}
                   </a>
                 </div>
               )}
               {canCorrect && (
-                <div className="space-y-2 mt-2 pt-2 border-t border-gray-100">
+                <div className="space-y-2 mt-2 pt-2 border-t border-slate-100">
                   {status === "corrected" && sub?.grade !== undefined && (
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="text-xs bg-green-50 text-green-700 font-bold px-2 py-0.5 rounded-lg">Note : {sub.grade}/20</span>
-                      {sub.feedback && <span className="text-xs text-gray-500 italic truncate">"{sub.feedback}"</span>}
+                      <span className="text-xs bg-leaf-50 text-leaf-700 font-bold px-2 py-0.5 rounded-lg">Note : {sub.grade}/20</span>
+                      {sub.feedback && <span className="text-xs text-slate-500 italic truncate">"{sub.feedback}"</span>}
                     </div>
                   )}
                   <div className="flex gap-2">
                     <div className="w-24 flex-shrink-0">
-                      <label className="text-xs text-gray-500 mb-1 block">Note /20</label>
+                      <label className="text-xs text-slate-500 mb-1 block">Note /20</label>
                       <input type="number" title={`Note de ${student.prenom}`} min={0} max={20} step={0.5} value={g2.grade}
                         onChange={(e) => setGrades((p) => ({ ...p, [key]: { ...p[key], grade: e.target.value } }))}
-                        className="w-full border border-gray-200 rounded-lg px-2 py-1.5 text-sm outline-none focus:border-teal-500" placeholder="0–20" />
+                        className="w-full border border-slate-200 rounded-lg px-2 py-1.5 text-sm outline-none focus:border-brand-500" placeholder="0–20" />
                     </div>
                     <div className="flex-1">
-                      <label className="text-xs text-gray-500 mb-1 block">Commentaire</label>
+                      <label className="text-xs text-slate-500 mb-1 block">Commentaire</label>
                       <input type="text" title="Commentaire" value={g2.feedback}
                         onChange={(e) => setGrades((p) => ({ ...p, [key]: { ...p[key], feedback: e.target.value } }))}
                         placeholder="Bon travail, à revoir…"
-                        className="w-full border border-gray-200 rounded-lg px-2 py-1.5 text-sm outline-none focus:border-teal-500" />
+                        className="w-full border border-slate-200 rounded-lg px-2 py-1.5 text-sm outline-none focus:border-brand-500" />
                     </div>
                   </div>
                   <button type="button" onClick={() => handleSaveCorrection(aId, student.uid)} disabled={savingCorrection === key || !g2.grade}
-                    className="flex items-center gap-1.5 bg-teal-700 text-white text-xs font-medium px-3 py-1.5 rounded-lg hover:bg-teal-800 disabled:opacity-50 transition">
+                    className="flex items-center gap-1.5 bg-brand-700 text-white text-xs font-medium px-3 py-1.5 rounded-lg hover:bg-brand-800 disabled:opacity-50 transition">
                     {savingCorrection === key ? <Loader2 className="w-3 h-3 animate-spin" /> : <Check className="w-3 h-3" />}
                     {status === "corrected" ? "Modifier la note" : "Enregistrer la note"}
                   </button>
@@ -528,8 +528,8 @@ export default function TeacherPage() {
     return (
       <div className="space-y-3">
         {aList.length === 0 && (
-          <div className="bg-white rounded-2xl border border-gray-100 p-8 text-center">
-            <p className="text-gray-400 text-sm">Aucun travail assigné.</p>
+          <div className="bg-white rounded-2xl border border-slate-100 p-8 text-center">
+            <p className="text-slate-400 text-sm">Aucun travail assigné.</p>
           </div>
         )}
         {aList.map((a) => {
@@ -543,26 +543,26 @@ export default function TeacherPage() {
           const aGroupNames = aGroupIds.map((id) => groups.find((g) => g.id === id)?.name).filter(Boolean).join(", ");
 
           return (
-            <div key={a.id} className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+            <div key={a.id} className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
               <div className="px-5 py-4 flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3 flex-1 min-w-0">
-                  <div className="w-8 h-8 rounded-lg bg-teal-50 flex items-center justify-center text-teal-700 flex-shrink-0">
+                  <div className="w-8 h-8 rounded-lg bg-brand-50 flex items-center justify-center text-brand-700 flex-shrink-0">
                     {TYPE_ICONS[a.type]}
                   </div>
                   <div className="min-w-0">
-                    <p className="font-semibold text-gray-800 text-sm truncate">{a.title}</p>
+                    <p className="font-semibold text-slate-800 text-sm truncate">{a.title}</p>
                     <div className="flex flex-wrap items-center gap-2 mt-0.5 text-xs">
-                      <span className="text-teal-700 font-medium">{TYPE_LABELS[a.type]}</span>
-                      {aGroupNames && <span className="text-gray-500">{aGroupNames}</span>}
+                      <span className="text-brand-700 font-medium">{TYPE_LABELS[a.type]}</span>
+                      {aGroupNames && <span className="text-slate-500">{aGroupNames}</span>}
                       {hasQuiz && <span className="bg-amber-50 text-amber-700 px-1.5 py-0.5 rounded-full">{a.questions!.length}Q quiz</span>}
                       {a.deadline && (
-                        <span className="flex items-center gap-1 text-gray-500">
+                        <span className="flex items-center gap-1 text-slate-500">
                           <Clock className="w-3 h-3" />
                           {new Date((a.deadline as any)?.toDate?.() || a.deadline).toLocaleDateString("fr-FR")}
                         </span>
                       )}
                       {submittedCount > 0 && <span className="bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full font-semibold">{submittedCount} à corriger</span>}
-                      {correctedCount > 0 && <span className="bg-green-100 text-green-700 px-1.5 py-0.5 rounded-full">{correctedCount} corrigé(s)</span>}
+                      {correctedCount > 0 && <span className="bg-leaf-100 text-leaf-700 px-1.5 py-0.5 rounded-full">{correctedCount} corrigé(s)</span>}
                     </div>
                   </div>
                 </div>
@@ -570,18 +570,18 @@ export default function TeacherPage() {
                   <button type="button" onClick={() => {
                     if (isGlobal) setCorrOpenAssignId(isOpen ? null : a.id);
                     else setGroupOpenAssignId((p) => ({ ...p, [context]: isOpen ? null : a.id }));
-                  }} className="text-xs font-medium text-teal-700 hover:text-teal-900 flex items-center gap-1 px-2 py-1.5 rounded-lg hover:bg-teal-50 transition">
+                  }} className="text-xs font-medium text-brand-700 hover:text-brand-900 flex items-center gap-1 px-2 py-1.5 rounded-lg hover:bg-brand-50 transition">
                     {isOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                     Copies
                   </button>
                   <button type="button" title="Supprimer" onClick={() => handleDeleteAssignment(a.id)}
-                    className="text-gray-400 hover:text-red-500 p-1.5 rounded-lg hover:bg-red-50 transition">
+                    className="text-slate-400 hover:text-red-500 p-1.5 rounded-lg hover:bg-red-50 transition">
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
               </div>
               {isOpen && (
-                <div className="px-5 pb-4 bg-gray-50/50">
+                <div className="px-5 pb-4 bg-slate-50/50">
                   {renderCopyPanel(a.id, aGroupIds[0] || context)}
                 </div>
               )}
@@ -596,10 +596,10 @@ export default function TeacherPage() {
   function renderAssignForm(context: string) {
     const isForGroup = context !== "global";
     return (
-      <div className="bg-white border border-teal-100 rounded-2xl p-5 space-y-5 mb-4">
+      <div className="bg-white border border-brand-100 rounded-2xl p-5 space-y-5 mb-4">
         <div className="flex items-center justify-between">
-          <p className="font-semibold text-gray-800">Assigner un travail</p>
-          <button type="button" title="Fermer" onClick={() => setShowAssignForm(null)} className="text-gray-400 hover:text-gray-600"><X className="w-4 h-4" /></button>
+          <p className="font-semibold text-slate-800">Assigner un travail</p>
+          <button type="button" title="Fermer" onClick={() => setShowAssignForm(null)} className="text-slate-400 hover:text-slate-600"><X className="w-4 h-4" /></button>
         </div>
 
         {teacherContent.length > 0 && (
@@ -624,22 +624,22 @@ export default function TeacherPage() {
               setAssignType(t); setAssignContentId(""); setSelectedExos([]);
               setShowExoPicker(false); setAssignFileUrl(null); setAssignFileName(null);
             }}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border transition ${assignType === t ? "bg-teal-700 text-white border-teal-700" : "bg-white text-gray-600 border-gray-200 hover:border-teal-400"}`}>
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border transition ${assignType === t ? "bg-brand-700 text-white border-brand-700" : "bg-white text-slate-600 border-slate-200 hover:border-brand-400"}`}>
               {TYPE_ICONS[t]} {TYPE_LABELS[t]}
             </button>
           ))}
         </div>
 
         <div>
-          <label className="text-xs font-medium text-gray-600 mb-1 block">Titre *</label>
+          <label className="text-xs font-medium text-slate-600 mb-1 block">Titre *</label>
           <input type="text" value={assignTitle} onChange={(e) => setAssignTitle(e.target.value)} placeholder="Titre du travail…"
-            className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-teal-500" />
+            className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-brand-500" />
         </div>
 
         <div className="space-y-3">
-          <label className="text-xs font-medium text-gray-600 block">Destinataires *</label>
+          <label className="text-xs font-medium text-slate-600 block">Destinataires *</label>
           <div>
-            <p className="text-xs text-gray-500 mb-1.5">Groupes</p>
+            <p className="text-xs text-slate-500 mb-1.5">Groupes</p>
             <div className="flex flex-wrap gap-2">
               {groups.map((g) => {
                 const sel = selectedGroupIds.includes(g.id);
@@ -647,37 +647,37 @@ export default function TeacherPage() {
                 return (
                   <button key={g.id} type="button" disabled={locked}
                     onClick={() => setSelectedGroupIds((prev) => sel ? prev.filter((id) => id !== g.id) : [...prev, g.id])}
-                    className={`flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-lg border transition ${sel ? "bg-teal-700 text-white border-teal-700" : "bg-white text-gray-600 border-gray-200 hover:border-teal-400"} ${locked ? "opacity-70 cursor-default" : ""}`}>
+                    className={`flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-lg border transition ${sel ? "bg-brand-700 text-white border-brand-700" : "bg-white text-slate-600 border-slate-200 hover:border-brand-400"} ${locked ? "opacity-70 cursor-default" : ""}`}>
                     <Users className="w-3 h-3" /> {g.name}
                     {sel && !locked && <X className="w-3 h-3" />}
                   </button>
                 );
               })}
-              {groups.length === 0 && <p className="text-xs text-gray-400">Aucun groupe.</p>}
+              {groups.length === 0 && <p className="text-xs text-slate-400">Aucun groupe.</p>}
             </div>
           </div>
           <div>
-            <p className="text-xs text-gray-500 mb-1.5">Élèves individuels (optionnel)</p>
+            <p className="text-xs text-slate-500 mb-1.5">Élèves individuels (optionnel)</p>
             <div className="flex gap-2">
               <input type="email" value={studentSearchQ} onChange={(e) => setStudentSearchQ(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleStudentSearch()}
                 placeholder="Rechercher par email…"
-                className="flex-1 border border-gray-200 rounded-lg px-3 py-1.5 text-sm outline-none focus:border-teal-500" />
-              <button type="button" title="Rechercher" onClick={handleStudentSearch} className="bg-gray-100 text-gray-600 px-3 py-1.5 rounded-lg text-sm hover:bg-gray-200 transition">
+                className="flex-1 border border-slate-200 rounded-lg px-3 py-1.5 text-sm outline-none focus:border-brand-500" />
+              <button type="button" title="Rechercher" onClick={handleStudentSearch} className="bg-slate-100 text-slate-600 px-3 py-1.5 rounded-lg text-sm hover:bg-slate-200 transition">
                 <Search className="w-4 h-4" />
               </button>
             </div>
             {studentSearchResult === "not_found" && <p className="text-xs text-red-500 mt-1">Aucun compte trouvé.</p>}
             {studentSearchResult && studentSearchResult !== "not_found" && (
               <button type="button" onClick={() => addStudentToAssign(studentSearchResult as StudentInfo)}
-                className="mt-1.5 flex items-center gap-2 bg-teal-50 text-teal-800 text-xs px-3 py-1.5 rounded-lg border border-teal-200 hover:bg-teal-100 transition">
+                className="mt-1.5 flex items-center gap-2 bg-brand-50 text-brand-800 text-xs px-3 py-1.5 rounded-lg border border-brand-200 hover:bg-brand-100 transition">
                 <Plus className="w-3 h-3" /> {(studentSearchResult as StudentInfo).prenom} {(studentSearchResult as StudentInfo).nom} — {(studentSearchResult as StudentInfo).email}
               </button>
             )}
             {selectedStudents.length > 0 && (
               <div className="flex flex-wrap gap-1.5 mt-2">
                 {selectedStudents.map((s) => (
-                  <span key={s.uid} className="flex items-center gap-1 bg-teal-50 border border-teal-200 text-teal-800 text-xs px-2 py-0.5 rounded-full">
+                  <span key={s.uid} className="flex items-center gap-1 bg-brand-50 border border-brand-200 text-brand-800 text-xs px-2 py-0.5 rounded-full">
                     {s.prenom} {s.nom}
                     <button type="button" title="Retirer" onClick={() => {
                       setSelectedStudentIds((p) => p.filter((id) => id !== s.uid));
@@ -692,9 +692,9 @@ export default function TeacherPage() {
 
         {assignType === "course" && (
           <div>
-            <label className="text-xs font-medium text-gray-600 mb-1 block">Cours *</label>
+            <label className="text-xs font-medium text-slate-600 mb-1 block">Cours *</label>
             <select title="Choisir un cours" value={assignContentId} onChange={(e) => setAssignContentId(e.target.value)}
-              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-teal-500">
+              className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-brand-500">
               <option value="">Sélectionner un cours…</option>
               {courses.map((c) => <option key={c.id} value={c.id}>{c.titre || c.title || c.id}</option>)}
             </select>
@@ -703,20 +703,20 @@ export default function TeacherPage() {
 
         {assignType === "exercise" && (
           <div className="space-y-2">
-            <label className="text-xs font-medium text-gray-600 block">Exercices *</label>
+            <label className="text-xs font-medium text-slate-600 block">Exercices *</label>
             <button type="button" onClick={() => setShowExoPicker((v) => !v)}
-              className="w-full flex items-center justify-between border border-gray-200 rounded-xl px-4 py-2.5 text-sm bg-white hover:border-teal-400 transition text-left">
-              <span className={selectedExos.length ? "text-gray-800 font-medium" : "text-gray-400"}>
+              className="w-full flex items-center justify-between border border-slate-200 rounded-xl px-4 py-2.5 text-sm bg-white hover:border-brand-400 transition text-left">
+              <span className={selectedExos.length ? "text-slate-800 font-medium" : "text-slate-400"}>
                 {selectedExos.length ? `${selectedExos.length} exercice(s) sélectionné(s)` : "Cliquer pour ajouter des exercices…"}
               </span>
-              <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform ${showExoPicker ? "rotate-180" : ""}`} />
+              <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${showExoPicker ? "rotate-180" : ""}`} />
             </button>
             {showExoPicker && (
-              <div className="border border-gray-200 rounded-2xl bg-white shadow-lg overflow-hidden">
-                <div className="flex border-b border-gray-100">
+              <div className="border border-slate-200 rounded-2xl bg-white shadow-lg overflow-hidden">
+                <div className="flex border-b border-slate-100">
                   {(["teacherContent", "exercises"] as const).map((tab) => (
                     <button key={tab} type="button" onClick={() => { setExoPickerTab(tab); setExoSearch(""); setExoSubjectFilter(""); setExoCourseFilter(""); }}
-                      className={`flex-1 py-2.5 text-sm font-medium transition border-b-2 ${exoPickerTab === tab ? "text-teal-700 border-teal-700" : "text-gray-500 border-transparent hover:text-gray-700"}`}>
+                      className={`flex-1 py-2.5 text-sm font-medium transition border-b-2 ${exoPickerTab === tab ? "text-brand-700 border-brand-700" : "text-slate-500 border-transparent hover:text-slate-700"}`}>
                       {tab === "teacherContent" ? "Ma bibliothèque" : "Rosaine Academy"}
                     </button>
                   ))}
@@ -725,14 +725,14 @@ export default function TeacherPage() {
                   {exoPickerTab === "teacherContent" ? (
                     <>
                       <input type="text" placeholder="Rechercher…" value={exoSearch} onChange={(e) => setExoSearch(e.target.value)}
-                        className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-teal-500" />
+                        className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-brand-500" />
                       <div className="max-h-52 overflow-y-auto space-y-0.5">
                         {teacherContent.filter((r) => r.type === "exercise" && (!exoSearch || r.title.toLowerCase().includes(exoSearch.toLowerCase()))).map((r) => {
                           const isSel = selectedExos.some((e) => e.id === r.id && e.source === "teacherContent");
                           return (
                             <button key={r.id} type="button" onClick={() => setSelectedExos((prev) => isSel ? prev.filter((e) => !(e.id === r.id && e.source === "teacherContent")) : [...prev, { id: r.id, source: "teacherContent", title: r.title }])}
-                              className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-left transition ${isSel ? "bg-teal-50 text-teal-800" : "hover:bg-gray-50 text-gray-700"}`}>
-                              <div className={`w-4 h-4 rounded border flex-shrink-0 flex items-center justify-center ${isSel ? "bg-teal-700 border-teal-700" : "border-gray-300"}`}>
+                              className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-left transition ${isSel ? "bg-brand-50 text-brand-800" : "hover:bg-slate-50 text-slate-700"}`}>
+                              <div className={`w-4 h-4 rounded border flex-shrink-0 flex items-center justify-center ${isSel ? "bg-brand-700 border-brand-700" : "border-slate-300"}`}>
                                 {isSel && <Check className="w-3 h-3 text-white" />}
                               </div>
                               <span className="flex-1 truncate">{r.title}</span>
@@ -740,20 +740,20 @@ export default function TeacherPage() {
                           );
                         })}
                         {teacherContent.filter((r) => r.type === "exercise").length === 0 && (
-                          <p className="text-xs text-gray-400 text-center py-4">Aucun exercice dans votre bibliothèque.</p>
+                          <p className="text-xs text-slate-400 text-center py-4">Aucun exercice dans votre bibliothèque.</p>
                         )}
                       </div>
                     </>
                   ) : (
                     <>
                       <select title="Matière" value={exoSubjectFilter} onChange={(e) => { setExoSubjectFilter(e.target.value); setExoCourseFilter(""); }}
-                        className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-teal-500">
+                        className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-brand-500">
                         <option value="">Matière…</option>
                         {subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
                       </select>
                       {exoSubjectFilter && (
                         <select title="Cours" value={exoCourseFilter} onChange={(e) => setExoCourseFilter(e.target.value)}
-                          className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-teal-500">
+                          className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-brand-500">
                           <option value="">Cours…</option>
                           {courses.filter((c) => c.subject_id === exoSubjectFilter).map((c) => <option key={c.id} value={c.id}>{c.titre || c.title || c.id}</option>)}
                         </select>
@@ -765,8 +765,8 @@ export default function TeacherPage() {
                             const isSel = selectedExos.some((s) => s.id === e.id && s.source === "exercises");
                             return (
                               <button key={e.id} type="button" onClick={() => setSelectedExos((prev) => isSel ? prev.filter((s) => !(s.id === e.id && s.source === "exercises")) : [...prev, { id: e.id, source: "exercises", title: label }])}
-                                className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-left transition ${isSel ? "bg-teal-50 text-teal-800" : "hover:bg-gray-50 text-gray-700"}`}>
-                                <div className={`w-4 h-4 rounded border flex-shrink-0 flex items-center justify-center ${isSel ? "bg-teal-700 border-teal-700" : "border-gray-300"}`}>
+                                className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-left transition ${isSel ? "bg-brand-50 text-brand-800" : "hover:bg-slate-50 text-slate-700"}`}>
+                                <div className={`w-4 h-4 rounded border flex-shrink-0 flex items-center justify-center ${isSel ? "bg-brand-700 border-brand-700" : "border-slate-300"}`}>
                                   {isSel && <Check className="w-3 h-3 text-white" />}
                                 </div>
                                 <span className="flex-1 truncate">{label}</span>
@@ -775,20 +775,20 @@ export default function TeacherPage() {
                           })}
                         </div>
                       )}
-                      {!exoSubjectFilter && <p className="text-xs text-gray-400 text-center py-3">Sélectionnez une matière.</p>}
+                      {!exoSubjectFilter && <p className="text-xs text-slate-400 text-center py-3">Sélectionnez une matière.</p>}
                     </>
                   )}
                 </div>
-                <div className="border-t border-gray-100 px-3 py-2 flex items-center justify-between bg-gray-50 rounded-b-2xl">
-                  <span className="text-xs text-gray-500">{selectedExos.length > 0 ? `${selectedExos.length} sélectionné(s)` : "Aucun"}</span>
-                  <button type="button" onClick={() => setShowExoPicker(false)} className={`text-xs font-semibold px-4 py-1.5 rounded-lg transition ${selectedExos.length > 0 ? "bg-teal-700 text-white hover:bg-teal-800" : "bg-gray-200 text-gray-500"}`}>Confirmer</button>
+                <div className="border-t border-slate-100 px-3 py-2 flex items-center justify-between bg-slate-50 rounded-b-2xl">
+                  <span className="text-xs text-slate-500">{selectedExos.length > 0 ? `${selectedExos.length} sélectionné(s)` : "Aucun"}</span>
+                  <button type="button" onClick={() => setShowExoPicker(false)} className={`text-xs font-semibold px-4 py-1.5 rounded-lg transition ${selectedExos.length > 0 ? "bg-brand-700 text-white hover:bg-brand-800" : "bg-slate-200 text-slate-500"}`}>Confirmer</button>
                 </div>
               </div>
             )}
             {selectedExos.length > 0 && (
               <div className="flex flex-wrap gap-2 pt-1">
                 {selectedExos.map((e) => (
-                  <span key={`${e.source}-${e.id}`} className="flex items-center gap-1.5 bg-teal-50 border border-teal-200 text-teal-800 text-xs font-medium px-2.5 py-1 rounded-full">
+                  <span key={`${e.source}-${e.id}`} className="flex items-center gap-1.5 bg-brand-50 border border-brand-200 text-brand-800 text-xs font-medium px-2.5 py-1 rounded-full">
                     <span className="truncate max-w-[160px]">{e.title}</span>
                     <button type="button" title="Retirer" onClick={() => setSelectedExos((p) => p.filter((s) => !(s.id === e.id && s.source === e.source)))}><X className="w-3 h-3" /></button>
                   </span>
@@ -799,15 +799,15 @@ export default function TeacherPage() {
         )}
 
         <div>
-          <label className="text-xs font-medium text-gray-600 mb-1 block">Instructions (optionnel)</label>
+          <label className="text-xs font-medium text-slate-600 mb-1 block">Instructions (optionnel)</label>
           <textarea value={assignInstructions} onChange={(e) => setAssignInstructions(e.target.value)} rows={2}
             placeholder="Consignes particulières…"
-            className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-teal-500 resize-none" />
+            className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-brand-500 resize-none" />
         </div>
 
         {assignType !== "course" && teacherId && (
           <div>
-            <label className="text-xs font-medium text-gray-600 mb-1 block">Fichier joint (optionnel)</label>
+            <label className="text-xs font-medium text-slate-600 mb-1 block">Fichier joint (optionnel)</label>
             <FileUploadZone storagePath={storagePaths.assignment(teacherId)} accept="pdfAndImages"
               initialUrl={assignFileUrl || undefined} initialName={assignFileName || undefined}
               onUploadComplete={(url, name) => { setAssignFileUrl(url); setAssignFileName(name); }}
@@ -816,20 +816,20 @@ export default function TeacherPage() {
         )}
 
         <div>
-          <label className="text-xs font-medium text-gray-600 mb-1 block">Date limite (optionnel)</label>
+          <label className="text-xs font-medium text-slate-600 mb-1 block">Date limite (optionnel)</label>
           <input type="datetime-local" title="Date limite" value={assignDeadline} onChange={(e) => setAssignDeadline(e.target.value)}
-            className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-teal-500" />
+            className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-brand-500" />
         </div>
 
         {(assignType === "devoir" || assignType === "exercise") && (
-          <div className="border-t border-gray-100 pt-4">
+          <div className="border-t border-slate-100 pt-4">
             <QuizBuilder questions={assignQuestions} onChange={setAssignQuestions} />
           </div>
         )}
 
         <button type="button" onClick={handleCreateAssignment}
           disabled={savingAssign || !assignTitle.trim() || (assignType === "course" && !assignContentId) || (assignType === "exercise" && selectedExos.length === 0) || (selectedGroupIds.length === 0 && selectedStudentIds.length === 0)}
-          className="w-full bg-teal-700 text-white py-2.5 rounded-xl text-sm font-medium hover:bg-teal-800 disabled:opacity-50 flex items-center justify-center gap-2">
+          className="w-full bg-brand-700 text-white py-2.5 rounded-xl text-sm font-medium hover:bg-brand-800 disabled:opacity-50 flex items-center justify-center gap-2">
           {savingAssign ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
           Assigner
         </button>
@@ -843,15 +843,15 @@ export default function TeacherPage() {
       <div className="space-y-6">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {[
-            { icon: <Users className="w-5 h-5 text-teal-700" />, val: groups.length, label: "Groupe(s)", bg: "bg-teal-50" },
-            { icon: <Users className="w-5 h-5 text-blue-600" />, val: totalStudents, label: "Élève(s)", bg: "bg-blue-50" },
-            { icon: <Briefcase className="w-5 h-5 text-purple-600" />, val: assignments.length, label: "Travaux assignés", bg: "bg-purple-50" },
-            { icon: <ClipboardCheck className={`w-5 h-5 ${pendingSubmissions.length > 0 ? "text-amber-600" : "text-gray-400"}`} />, val: pendingSubmissions.length, label: "À corriger", bg: pendingSubmissions.length > 0 ? "bg-amber-50 ring-1 ring-amber-200" : "bg-gray-50" },
+            { icon: <Users className="w-5 h-5 text-brand-700" />, val: groups.length, label: "Groupe(s)", bg: "bg-brand-50" },
+            { icon: <Users className="w-5 h-5 text-brand-600" />, val: totalStudents, label: "Élève(s)", bg: "bg-brand-50" },
+            { icon: <Briefcase className="w-5 h-5 text-brand-600" />, val: assignments.length, label: "Travaux assignés", bg: "bg-brand-50" },
+            { icon: <ClipboardCheck className={`w-5 h-5 ${pendingSubmissions.length > 0 ? "text-amber-600" : "text-slate-400"}`} />, val: pendingSubmissions.length, label: "À corriger", bg: pendingSubmissions.length > 0 ? "bg-amber-50 ring-1 ring-amber-200" : "bg-slate-50" },
           ].map(({ icon, val, label, bg }, i) => (
             <div key={i} className={`${bg} rounded-2xl p-4`}>
               {icon}
-              <p className="text-2xl font-bold text-gray-800 mt-1">{val}</p>
-              <p className="text-xs text-gray-600">{label}</p>
+              <p className="text-2xl font-bold text-slate-800 mt-1">{val}</p>
+              <p className="text-xs text-slate-600">{label}</p>
             </div>
           ))}
         </div>
@@ -877,8 +877,8 @@ export default function TeacherPage() {
                         <ClipboardCheck className="w-4 h-4 text-amber-600" />
                       </div>
                       <div className="min-w-0">
-                        <p className="font-medium text-gray-800 text-sm truncate">{a.title}</p>
-                        <p className="text-xs text-gray-500">{TYPE_LABELS[a.type]}</p>
+                        <p className="font-medium text-slate-800 text-sm truncate">{a.title}</p>
+                        <p className="text-xs text-slate-500">{TYPE_LABELS[a.type]}</p>
                       </div>
                     </div>
                     <span className="bg-amber-100 text-amber-700 text-xs font-bold px-2.5 py-1 rounded-full flex-shrink-0">
@@ -892,19 +892,19 @@ export default function TeacherPage() {
         )}
 
         <div>
-          <h2 className="text-sm font-semibold uppercase tracking-widest text-gray-400 mb-3">Actions rapides</h2>
+          <h2 className="text-sm font-semibold uppercase tracking-widest text-slate-400 mb-3">Actions rapides</h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {[
-              { label: "Créer un groupe", desc: "Ajouter une classe ou section", icon: <Users className="w-5 h-5 text-teal-700" />, bg: "bg-teal-50", action: () => { activateTab("groupes"); setShowGroupForm(true); } },
-              { label: "Assigner un travail", desc: "Exercice, devoir ou cours", icon: <Plus className="w-5 h-5 text-blue-600" />, bg: "bg-blue-50", action: () => activateTab("travaux") },
-              { label: "Ma bibliothèque", desc: "Créer ou éditer du contenu", icon: <Library className="w-5 h-5 text-purple-600" />, bg: "bg-purple-50", action: () => activateTab("bibliotheque") },
+              { label: "Créer un groupe", desc: "Ajouter une classe ou section", icon: <Users className="w-5 h-5 text-brand-700" />, bg: "bg-brand-50", action: () => { activateTab("groupes"); setShowGroupForm(true); } },
+              { label: "Assigner un travail", desc: "Exercice, devoir ou cours", icon: <Plus className="w-5 h-5 text-brand-600" />, bg: "bg-brand-50", action: () => activateTab("travaux") },
+              { label: "Ma bibliothèque", desc: "Créer ou éditer du contenu", icon: <Library className="w-5 h-5 text-brand-600" />, bg: "bg-brand-50", action: () => activateTab("bibliotheque") },
             ].map(({ label, desc, icon, bg, action }) => (
               <button key={label} type="button" onClick={action}
-                className="bg-white border border-gray-100 rounded-2xl p-4 text-left hover:border-teal-200 hover:shadow-sm transition flex items-center gap-4">
+                className="bg-white border border-slate-100 rounded-2xl p-4 text-left hover:border-brand-200 hover:shadow-sm transition flex items-center gap-4">
                 <div className={`w-10 h-10 rounded-xl ${bg} flex items-center justify-center flex-shrink-0`}>{icon}</div>
                 <div>
-                  <p className="text-sm font-bold text-gray-800">{label}</p>
-                  <p className="text-xs text-gray-500">{desc}</p>
+                  <p className="text-sm font-bold text-slate-800">{label}</p>
+                  <p className="text-xs text-slate-500">{desc}</p>
                 </div>
               </button>
             ))}
@@ -918,16 +918,16 @@ export default function TeacherPage() {
   function renderTravaux() {
     if (travauxDrill.level === "types") {
       const types = [
-        { type: "exercise" as const, label: "Exercices", icon: <FileText className="w-6 h-6 text-green-600" />, bg: "bg-green-50", count: assignments.filter((a) => a.type === "exercise").length },
-        { type: "devoir" as const, label: "Devoirs", icon: <ClipboardList className="w-6 h-6 text-teal-600" />, bg: "bg-teal-50", count: assignments.filter((a) => a.type === "devoir").length },
-        { type: "course" as const, label: "Cours", icon: <BookOpen className="w-6 h-6 text-blue-600" />, bg: "bg-blue-50", count: assignments.filter((a) => a.type === "course").length },
+        { type: "exercise" as const, label: "Exercices", icon: <FileText className="w-6 h-6 text-leaf-700" />, bg: "bg-leaf-50", count: assignments.filter((a) => a.type === "exercise").length },
+        { type: "devoir" as const, label: "Devoirs", icon: <ClipboardList className="w-6 h-6 text-brand-600" />, bg: "bg-brand-50", count: assignments.filter((a) => a.type === "devoir").length },
+        { type: "course" as const, label: "Cours", icon: <BookOpen className="w-6 h-6 text-brand-600" />, bg: "bg-brand-50", count: assignments.filter((a) => a.type === "course").length },
       ];
       return (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold uppercase tracking-widest text-gray-400">Travaux assignés</h2>
+            <h2 className="text-sm font-semibold uppercase tracking-widest text-slate-400">Travaux assignés</h2>
             <button type="button" onClick={() => openAssignForm("global")}
-              className="flex items-center gap-2 bg-teal-700 text-white text-sm font-medium px-4 py-2 rounded-xl hover:bg-teal-800 transition">
+              className="flex items-center gap-2 bg-brand-700 text-white text-sm font-medium px-4 py-2 rounded-xl hover:bg-brand-800 transition">
               <Plus className="w-4 h-4" /> Assigner
             </button>
           </div>
@@ -935,13 +935,13 @@ export default function TeacherPage() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {types.map(({ type, label, icon, bg, count }) => (
               <button key={type} type="button" onClick={() => setTravauxDrill({ level: "assignments", type })}
-                className="bg-white border border-gray-100 rounded-2xl p-5 text-left hover:border-teal-200 hover:shadow-sm transition group flex items-center gap-4">
+                className="bg-white border border-slate-100 rounded-2xl p-5 text-left hover:border-brand-200 hover:shadow-sm transition group flex items-center gap-4">
                 <div className={`w-12 h-12 rounded-xl ${bg} flex items-center justify-center flex-shrink-0`}>{icon}</div>
                 <div>
-                  <p className="font-bold text-gray-800">{label}</p>
-                  <p className="text-sm text-gray-500">{count} assigné{count !== 1 ? "s" : ""}</p>
+                  <p className="font-bold text-slate-800">{label}</p>
+                  <p className="text-sm text-slate-500">{count} assigné{count !== 1 ? "s" : ""}</p>
                 </div>
-                <ChevronRight className="w-4 h-4 text-gray-300 group-hover:text-teal-600 ml-auto transition" />
+                <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-brand-600 ml-auto transition" />
               </button>
             ))}
           </div>
@@ -955,13 +955,13 @@ export default function TeacherPage() {
       <div className="space-y-4">
         <div className="flex items-center gap-3">
           <button type="button" onClick={() => setTravauxDrill({ level: "types" })}
-            className="flex items-center gap-1.5 text-sm text-teal-700 hover:text-teal-900 transition">
+            className="flex items-center gap-1.5 text-sm text-brand-700 hover:text-brand-900 transition">
             <ChevronLeft className="w-4 h-4" /> Retour
           </button>
-          <span className="text-gray-300">/</span>
-          <span className="text-sm font-semibold text-gray-700">{TYPE_LABELS[type]}s</span>
+          <span className="text-slate-300">/</span>
+          <span className="text-sm font-semibold text-slate-700">{TYPE_LABELS[type]}s</span>
           <button type="button" onClick={() => openAssignForm("global")}
-            className="ml-auto flex items-center gap-2 bg-teal-700 text-white text-sm font-medium px-3 py-1.5 rounded-xl hover:bg-teal-800 transition">
+            className="ml-auto flex items-center gap-2 bg-brand-700 text-white text-sm font-medium px-3 py-1.5 rounded-xl hover:bg-brand-800 transition">
             <Plus className="w-4 h-4" /> Assigner
           </button>
         </div>
@@ -976,34 +976,34 @@ export default function TeacherPage() {
     return (
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold uppercase tracking-widest text-gray-400">Mes groupes</h2>
+          <h2 className="text-sm font-semibold uppercase tracking-widest text-slate-400">Mes groupes</h2>
           <button type="button" onClick={() => setShowGroupForm((v) => !v)}
-            className="flex items-center gap-2 bg-teal-700 text-white text-sm font-medium px-4 py-2 rounded-xl hover:bg-teal-800 transition">
+            className="flex items-center gap-2 bg-brand-700 text-white text-sm font-medium px-4 py-2 rounded-xl hover:bg-brand-800 transition">
             <Plus className="w-4 h-4" /> Créer un groupe
           </button>
         </div>
 
         {showGroupForm && (
-          <div className="bg-white border border-teal-100 rounded-2xl p-4 flex gap-3">
+          <div className="bg-white border border-brand-100 rounded-2xl p-4 flex gap-3">
             <input autoFocus type="text" value={newGroupName} onChange={(e) => setNewGroupName(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleCreateGroup()}
               placeholder="Nom du groupe (ex : Terminale C…)"
-              className="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-teal-500" />
+              className="flex-1 border border-slate-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-brand-500" />
             <button type="button" onClick={handleCreateGroup} disabled={creatingGroup || !newGroupName.trim()}
-              className="bg-teal-700 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-teal-800 disabled:opacity-50 flex items-center gap-1">
+              className="bg-brand-700 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-brand-800 disabled:opacity-50 flex items-center gap-1">
               {creatingGroup ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />} Créer
             </button>
-            <button type="button" title="Annuler" onClick={() => setShowGroupForm(false)} className="text-gray-400 hover:text-gray-600">
+            <button type="button" title="Annuler" onClick={() => setShowGroupForm(false)} className="text-slate-400 hover:text-slate-600">
               <X className="w-5 h-5" />
             </button>
           </div>
         )}
 
         {groups.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-gray-100 p-10 text-center">
-            <Users className="w-10 h-10 text-gray-300 mx-auto mb-3" />
-            <p className="text-gray-700 font-semibold mb-1">Aucun groupe pour l'instant</p>
-            <p className="text-gray-400 text-sm">Créez votre premier groupe pour commencer à assigner des travaux.</p>
+          <div className="bg-white rounded-2xl border border-slate-100 p-10 text-center">
+            <Users className="w-10 h-10 text-slate-300 mx-auto mb-3" />
+            <p className="text-slate-700 font-semibold mb-1">Aucun groupe pour l'instant</p>
+            <p className="text-slate-400 text-sm">Créez votre premier groupe pour commencer à assigner des travaux.</p>
           </div>
         ) : (
           <div className="space-y-3">
@@ -1011,25 +1011,25 @@ export default function TeacherPage() {
               const gAssign = groupAssignments(g.id);
               const gPending = groupSubmissions(g.id).filter((s) => s.status === "submitted").length;
               return (
-                <div key={g.id} className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+                <div key={g.id} className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
                   <div className="flex items-center justify-between px-5 py-4">
                     {renamingId === g.id ? (
                       <div className="flex items-center gap-2 flex-1 mr-4">
                         <input autoFocus type="text" title="Nouveau nom" placeholder="Nouveau nom…" value={renameVal}
                           onChange={(e) => setRenameVal(e.target.value)}
                           onKeyDown={(e) => e.key === "Enter" && handleRenameGroup(g.id)}
-                          className="flex-1 border border-gray-200 rounded-lg px-3 py-1.5 text-sm outline-none focus:border-teal-500" />
-                        <button type="button" title="Confirmer" onClick={() => handleRenameGroup(g.id)} className="text-teal-700"><Check className="w-4 h-4" /></button>
-                        <button type="button" title="Annuler" onClick={() => setRenamingId(null)} className="text-gray-400"><X className="w-4 h-4" /></button>
+                          className="flex-1 border border-slate-200 rounded-lg px-3 py-1.5 text-sm outline-none focus:border-brand-500" />
+                        <button type="button" title="Confirmer" onClick={() => handleRenameGroup(g.id)} className="text-brand-700"><Check className="w-4 h-4" /></button>
+                        <button type="button" title="Annuler" onClick={() => setRenamingId(null)} className="text-slate-400"><X className="w-4 h-4" /></button>
                       </div>
                     ) : (
                       <button type="button" onClick={() => openGroupTab(g)} className="flex items-center gap-4 flex-1 text-left group">
-                        <div className="w-10 h-10 rounded-xl bg-teal-50 flex items-center justify-center flex-shrink-0">
-                          <Users className="w-5 h-5 text-teal-700" />
+                        <div className="w-10 h-10 rounded-xl bg-brand-50 flex items-center justify-center flex-shrink-0">
+                          <Users className="w-5 h-5 text-brand-700" />
                         </div>
                         <div className="min-w-0">
-                          <p className="font-semibold text-gray-900 group-hover:text-teal-700 transition">{g.name}</p>
-                          <div className="flex items-center gap-3 mt-0.5 text-xs text-gray-500">
+                          <p className="font-semibold text-slate-900 group-hover:text-brand-700 transition">{g.name}</p>
+                          <div className="flex items-center gap-3 mt-0.5 text-xs text-slate-500">
                             <span>{g.studentIds.length} élève{g.studentIds.length !== 1 ? "s" : ""}</span>
                             <span>{gAssign.length} travaux</span>
                             {gPending > 0 && (
@@ -1043,9 +1043,9 @@ export default function TeacherPage() {
                     )}
                     {renamingId !== g.id && (
                       <div className="flex items-center gap-1.5 flex-shrink-0">
-                        <button type="button" onClick={() => openGroupTab(g)} className="bg-teal-50 text-teal-700 text-xs font-medium px-3 py-1.5 rounded-lg hover:bg-teal-100 transition">Ouvrir</button>
-                        <button type="button" title="Renommer" onClick={() => { setRenamingId(g.id); setRenameVal(g.name); }} className="text-gray-400 hover:text-gray-600 p-1.5 rounded-lg hover:bg-gray-100"><Pencil className="w-4 h-4" /></button>
-                        <button type="button" title="Supprimer" onClick={() => handleDeleteGroup(g.id)} className="text-gray-400 hover:text-red-500 p-1.5 rounded-lg hover:bg-red-50"><Trash2 className="w-4 h-4" /></button>
+                        <button type="button" onClick={() => openGroupTab(g)} className="bg-brand-50 text-brand-700 text-xs font-medium px-3 py-1.5 rounded-lg hover:bg-brand-100 transition">Ouvrir</button>
+                        <button type="button" title="Renommer" onClick={() => { setRenamingId(g.id); setRenameVal(g.name); }} className="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100"><Pencil className="w-4 h-4" /></button>
+                        <button type="button" title="Supprimer" onClick={() => handleDeleteGroup(g.id)} className="text-slate-400 hover:text-red-500 p-1.5 rounded-lg hover:bg-red-50"><Trash2 className="w-4 h-4" /></button>
                       </div>
                     )}
                   </div>
@@ -1063,29 +1063,29 @@ export default function TeacherPage() {
     if (correctionsDrill.level === "groups") {
       return (
         <div className="space-y-4">
-          <h2 className="text-sm font-semibold uppercase tracking-widest text-gray-400">Corrections par groupe</h2>
-          {groups.length === 0 && <p className="text-sm text-gray-400 text-center py-8">Aucun groupe.</p>}
+          <h2 className="text-sm font-semibold uppercase tracking-widest text-slate-400">Corrections par groupe</h2>
+          {groups.length === 0 && <p className="text-sm text-slate-400 text-center py-8">Aucun groupe.</p>}
           <div className="space-y-3">
             {groups.map((g) => {
               const pending = groupSubmissions(g.id).filter((s) => s.status === "submitted").length;
               const corrected = groupSubmissions(g.id).filter((s) => s.status === "corrected").length;
               return (
                 <button key={g.id} type="button" onClick={() => setCorrectionsDrill({ level: "copies", groupId: g.id })}
-                  className="w-full bg-white border border-gray-100 rounded-2xl px-5 py-4 flex items-center justify-between hover:shadow-sm transition group text-left">
+                  className="w-full bg-white border border-slate-100 rounded-2xl px-5 py-4 flex items-center justify-between hover:shadow-sm transition group text-left">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-teal-50 flex items-center justify-center flex-shrink-0">
-                      <Users className="w-5 h-5 text-teal-700" />
+                    <div className="w-10 h-10 rounded-xl bg-brand-50 flex items-center justify-center flex-shrink-0">
+                      <Users className="w-5 h-5 text-brand-700" />
                     </div>
                     <div>
-                      <p className="font-semibold text-gray-800">{g.name}</p>
-                      <div className="flex items-center gap-2 mt-0.5 text-xs text-gray-500">
+                      <p className="font-semibold text-slate-800">{g.name}</p>
+                      <div className="flex items-center gap-2 mt-0.5 text-xs text-slate-500">
                         {pending > 0 && <span className="text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full font-semibold">{pending} à corriger</span>}
-                        {corrected > 0 && <span className="text-green-700">{corrected} corrigé(s)</span>}
+                        {corrected > 0 && <span className="text-leaf-700">{corrected} corrigé(s)</span>}
                         {pending === 0 && corrected === 0 && <span>Aucune soumission</span>}
                       </div>
                     </div>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-gray-300 group-hover:text-teal-600 transition" />
+                  <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-brand-600 transition" />
                 </button>
               );
             })}
@@ -1104,16 +1104,16 @@ export default function TeacherPage() {
       <div className="space-y-4">
         <div className="flex items-center gap-3">
           <button type="button" onClick={() => setCorrectionsDrill({ level: "groups" })}
-            className="flex items-center gap-1.5 text-sm text-teal-700 hover:text-teal-900 transition">
+            className="flex items-center gap-1.5 text-sm text-brand-700 hover:text-brand-900 transition">
             <ChevronLeft className="w-4 h-4" /> Groupes
           </button>
-          <span className="text-gray-300">/</span>
-          <span className="text-sm font-semibold text-gray-700">{g?.name || ""}</span>
+          <span className="text-slate-300">/</span>
+          <span className="text-sm font-semibold text-slate-700">{g?.name || ""}</span>
         </div>
         {relevantAssign.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-gray-100 p-10 text-center">
-            <Check className="w-10 h-10 text-green-400 mx-auto mb-3" />
-            <p className="text-gray-700 font-semibold mb-1">Aucune copie en attente</p>
+          <div className="bg-white rounded-2xl border border-slate-100 p-10 text-center">
+            <Check className="w-10 h-10 text-leaf-400 mx-auto mb-3" />
+            <p className="text-slate-700 font-semibold mb-1">Aucune copie en attente</p>
           </div>
         ) : (
           <div className="space-y-4">
@@ -1122,21 +1122,21 @@ export default function TeacherPage() {
               const pending = subs.filter((s) => s.status === "submitted").length;
               const isOpen = corrOpenAssignId === a.id;
               return (
-                <div key={a.id} className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-                  <div className="px-5 py-3 border-b border-gray-100 flex items-center gap-3">
-                    <div className="w-7 h-7 rounded-lg bg-teal-50 flex items-center justify-center text-teal-700 flex-shrink-0">{TYPE_ICONS[a.type]}</div>
+                <div key={a.id} className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                  <div className="px-5 py-3 border-b border-slate-100 flex items-center gap-3">
+                    <div className="w-7 h-7 rounded-lg bg-brand-50 flex items-center justify-center text-brand-700 flex-shrink-0">{TYPE_ICONS[a.type]}</div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-gray-800 text-sm truncate">{a.title}</p>
+                      <p className="font-semibold text-slate-800 text-sm truncate">{a.title}</p>
                     </div>
                     {pending > 0 && <span className="text-xs bg-amber-100 text-amber-700 font-semibold px-2.5 py-1 rounded-full flex-shrink-0">{pending} à corriger</span>}
                     <button type="button" onClick={() => setCorrOpenAssignId(isOpen ? null : a.id)}
-                      className="text-xs font-medium text-teal-700 flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-teal-50 transition">
+                      className="text-xs font-medium text-brand-700 flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-brand-50 transition">
                       {isOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                       {subs.length} copie{subs.length > 1 ? "s" : ""}
                     </button>
                   </div>
                   {isOpen && correctionsDrill.groupId && (
-                    <div className="px-5 py-4 bg-gray-50/50">
+                    <div className="px-5 py-4 bg-slate-50/50">
                       {renderCopyPanel(a.id, correctionsDrill.groupId)}
                     </div>
                   )}
@@ -1154,30 +1154,30 @@ export default function TeacherPage() {
     return (
       <div className="space-y-5">
         {showLibForm ? (
-          <div className="bg-white border border-teal-100 rounded-2xl p-6 space-y-5">
+          <div className="bg-white border border-brand-100 rounded-2xl p-6 space-y-5">
             <div className="flex items-center justify-between">
-              <p className="font-bold text-gray-800">{libEditingId ? "Modifier" : "Nouveau contenu"}</p>
-              <button type="button" title="Annuler" onClick={resetLibForm} className="text-gray-400 hover:text-gray-600"><X className="w-5 h-5" /></button>
+              <p className="font-bold text-slate-800">{libEditingId ? "Modifier" : "Nouveau contenu"}</p>
+              <button type="button" title="Annuler" onClick={resetLibForm} className="text-slate-400 hover:text-slate-600"><X className="w-5 h-5" /></button>
             </div>
             <div className="flex gap-2 flex-wrap">
               {(["cours", "devoir", "exercise"] as const).map((t) => (
                 <button key={t} type="button" onClick={() => setLibFormType(t)}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border transition ${libFormType === t ? "bg-teal-700 text-white border-teal-700" : "bg-white text-gray-600 border-gray-200 hover:border-teal-400"}`}>
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border transition ${libFormType === t ? "bg-brand-700 text-white border-brand-700" : "bg-white text-slate-600 border-slate-200 hover:border-brand-400"}`}>
                   {LIB_ICONS[t]} {LIB_LABELS[t]}
                 </button>
               ))}
             </div>
             <div>
-              <label className="text-xs font-medium text-gray-600 mb-1 block">Titre *</label>
+              <label className="text-xs font-medium text-slate-600 mb-1 block">Titre *</label>
               <input type="text" value={libFormTitle} onChange={(e) => setLibFormTitle(e.target.value)} placeholder="Titre…"
-                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-teal-500" />
+                className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-brand-500" />
             </div>
             <div>
-              <label className="text-xs font-medium text-gray-600 mb-1 block">{libFormType === "cours" ? "Contenu / Résumé" : "Consignes / Description"}</label>
+              <label className="text-xs font-medium text-slate-600 mb-1 block">{libFormType === "cours" ? "Contenu / Résumé" : "Consignes / Description"}</label>
               <textarea value={libFormDesc} onChange={(e) => setLibFormDesc(e.target.value)} rows={4}
                 title={libFormType === "cours" ? "Contenu du cours" : "Description"}
                 placeholder={libFormType === "cours" ? "Rédigez ici un résumé ou le contenu textuel du cours…" : "Décrivez les attentes, les critères d'évaluation…"}
-                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-teal-500 resize-none" />
+                className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-brand-500 resize-none" />
             </div>
             {teacherId && (
               <FileUploadZone storagePath={storagePaths.teacherResource(teacherId, libEditingId || "draft", "")}
@@ -1188,49 +1188,49 @@ export default function TeacherPage() {
                 onRemove={() => { setLibFormFileUrl(null); setLibFormFileName(null); }} />
             )}
             {(libFormType === "devoir" || libFormType === "exercise") && (
-              <div className="border-t border-gray-100 pt-4">
+              <div className="border-t border-slate-100 pt-4">
                 <QuizBuilder questions={libFormQuestions} onChange={setLibFormQuestions} />
               </div>
             )}
             <button type="button" onClick={handleLibSave} disabled={libSaving || !libFormTitle.trim()}
-              className="w-full bg-teal-700 text-white py-2.5 rounded-xl text-sm font-semibold hover:bg-teal-800 disabled:opacity-50 flex items-center justify-center gap-2">
+              className="w-full bg-brand-700 text-white py-2.5 rounded-xl text-sm font-semibold hover:bg-brand-800 disabled:opacity-50 flex items-center justify-center gap-2">
               {libSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
               {libEditingId ? "Enregistrer" : "Créer"}
             </button>
           </div>
         ) : (
           <div className="flex items-center justify-between">
-            <p className="text-sm text-gray-500">{teacherContent.length} contenu{teacherContent.length !== 1 ? "s" : ""}</p>
+            <p className="text-sm text-slate-500">{teacherContent.length} contenu{teacherContent.length !== 1 ? "s" : ""}</p>
             <button type="button" onClick={() => setShowLibForm(true)}
-              className="flex items-center gap-2 bg-teal-700 text-white text-sm font-medium px-4 py-2 rounded-xl hover:bg-teal-800 transition">
+              className="flex items-center gap-2 bg-brand-700 text-white text-sm font-medium px-4 py-2 rounded-xl hover:bg-brand-800 transition">
               <Plus className="w-4 h-4" /> Créer un contenu
             </button>
           </div>
         )}
         {teacherContent.length === 0 && !showLibForm ? (
-          <div className="bg-white rounded-2xl border border-gray-100 p-10 text-center">
-            <Library className="w-10 h-10 text-gray-300 mx-auto mb-3" />
-            <p className="text-gray-700 font-semibold mb-1">Bibliothèque vide</p>
-            <p className="text-gray-400 text-sm">Préparez vos cours, devoirs et exercices ici.</p>
+          <div className="bg-white rounded-2xl border border-slate-100 p-10 text-center">
+            <Library className="w-10 h-10 text-slate-300 mx-auto mb-3" />
+            <p className="text-slate-700 font-semibold mb-1">Bibliothèque vide</p>
+            <p className="text-slate-400 text-sm">Préparez vos cours, devoirs et exercices ici.</p>
           </div>
         ) : (
           <div className="space-y-3">
             {teacherContent.map((c) => {
               const hasFile = !!(c as any).fileUrl;
               return (
-                <div key={c.id} className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+                <div key={c.id} className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
                   <div className="flex items-center justify-between px-5 py-4">
                     <div className="flex items-center gap-3 flex-1 min-w-0">
-                      <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 bg-teal-50 text-teal-700">
+                      <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 bg-brand-50 text-brand-700">
                         {LIB_ICONS[c.type as ContentType]}
                       </div>
                       <div className="min-w-0">
-                        <p className="font-semibold text-gray-800 text-sm truncate">{c.title}</p>
+                        <p className="font-semibold text-slate-800 text-sm truncate">{c.title}</p>
                         <div className="flex items-center gap-2 mt-0.5 flex-wrap text-xs">
-                          <span className="font-medium text-teal-700">{LIB_LABELS[c.type as ContentType]}</span>
+                          <span className="font-medium text-brand-700">{LIB_LABELS[c.type as ContentType]}</span>
                           {hasFile && (
                             <a href={(c as any).fileUrl} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}
-                              className="bg-blue-50 text-blue-600 hover:text-blue-800 px-1.5 py-0.5 rounded-full flex items-center gap-1 transition">
+                              className="bg-brand-50 text-brand-600 hover:text-brand-800 px-1.5 py-0.5 rounded-full flex items-center gap-1 transition">
                               <Eye className="w-2.5 h-2.5" /> {(c as any).fileName || "PDF"}
                             </a>
                           )}
@@ -1241,19 +1241,19 @@ export default function TeacherPage() {
                       </div>
                     </div>
                     <div className="flex items-center gap-1 flex-shrink-0">
-                      <button type="button" title="Modifier" onClick={() => handleLibEdit(c)} className="text-gray-400 hover:text-teal-600 p-1.5 rounded-lg hover:bg-teal-50 transition"><Pencil className="w-4 h-4" /></button>
-                      <button type="button" title="Supprimer" onClick={() => handleLibDelete(c.id)} className="text-gray-400 hover:text-red-500 p-1.5 rounded-lg hover:bg-red-50 transition"><Trash2 className="w-4 h-4" /></button>
-                      <button type="button" title={libExpandedId === c.id ? "Réduire" : "Aperçu"} onClick={() => setLibExpandedId(libExpandedId === c.id ? null : c.id)} className="text-gray-400 hover:text-gray-600 p-1.5 transition">
+                      <button type="button" title="Modifier" onClick={() => handleLibEdit(c)} className="text-slate-400 hover:text-brand-600 p-1.5 rounded-lg hover:bg-brand-50 transition"><Pencil className="w-4 h-4" /></button>
+                      <button type="button" title="Supprimer" onClick={() => handleLibDelete(c.id)} className="text-slate-400 hover:text-red-500 p-1.5 rounded-lg hover:bg-red-50 transition"><Trash2 className="w-4 h-4" /></button>
+                      <button type="button" title={libExpandedId === c.id ? "Réduire" : "Aperçu"} onClick={() => setLibExpandedId(libExpandedId === c.id ? null : c.id)} className="text-slate-400 hover:text-slate-600 p-1.5 transition">
                         {libExpandedId === c.id ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                       </button>
                     </div>
                   </div>
                   {libExpandedId === c.id && (
-                    <div className="border-t border-gray-100 px-5 py-4 bg-gray-50/50 space-y-3">
-                      {c.description && <p className="text-sm text-gray-700 whitespace-pre-wrap">{c.description}</p>}
+                    <div className="border-t border-slate-100 px-5 py-4 bg-slate-50/50 space-y-3">
+                      {c.description && <p className="text-sm text-slate-700 whitespace-pre-wrap">{c.description}</p>}
                       {hasFile && (
                         <a href={(c as any).fileUrl} target="_blank" rel="noopener noreferrer"
-                          className="flex items-center gap-2 text-sm text-blue-600 hover:text-blue-800 bg-blue-50 rounded-lg px-3 py-2 transition w-fit">
+                          className="flex items-center gap-2 text-sm text-brand-600 hover:text-brand-800 bg-brand-50 rounded-lg px-3 py-2 transition w-fit">
                           <Eye className="w-4 h-4" /> Ouvrir {(c as any).fileName || "le fichier"}
                         </a>
                       )}
@@ -1271,7 +1271,7 @@ export default function TeacherPage() {
   // ── Tab: Group ──────────────────────────────────────────────────────────────
   function renderGroupTab(groupId: string) {
     const g = groups.find((x) => x.id === groupId);
-    if (!g) return <p className="text-sm text-gray-400 text-center py-8">Groupe introuvable.</p>;
+    if (!g) return <p className="text-sm text-slate-400 text-center py-8">Groupe introuvable.</p>;
     const tab = groupSubtab[groupId] || "travaux";
     const gAssign = groupAssignments(groupId);
     const gSubs = groupSubmissions(groupId);
@@ -1280,17 +1280,17 @@ export default function TeacherPage() {
 
     return (
       <div className="space-y-4">
-        <div className="flex gap-0 border-b border-gray-200">
+        <div className="flex gap-0 border-b border-slate-200">
           {([
             { id: "travaux" as const, label: "Travaux", badge: gAssign.length },
             { id: "eleves" as const, label: "Élèves", badge: students.length },
             { id: "corrections" as const, label: "Corrections", badge: pendingCount },
           ]).map(({ id, label, badge }) => (
             <button key={id} type="button" onClick={() => setGroupSubtab((p) => ({ ...p, [groupId]: id }))}
-              className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition -mb-px ${tab === id ? "border-teal-700 text-teal-700" : "border-transparent text-gray-500 hover:text-gray-700"}`}>
+              className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition -mb-px ${tab === id ? "border-brand-700 text-brand-700" : "border-transparent text-slate-500 hover:text-slate-700"}`}>
               {label}
               {badge > 0 && (
-                <span className={`text-xs px-1.5 py-0.5 rounded-full font-bold ${id === "corrections" && badge > 0 ? "bg-amber-100 text-amber-700" : "bg-gray-100 text-gray-500"}`}>
+                <span className={`text-xs px-1.5 py-0.5 rounded-full font-bold ${id === "corrections" && badge > 0 ? "bg-amber-100 text-amber-700" : "bg-slate-100 text-slate-500"}`}>
                   {badge}
                 </span>
               )}
@@ -1301,9 +1301,9 @@ export default function TeacherPage() {
         {tab === "travaux" && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-gray-600">Travaux pour {g.name}</h3>
+              <h3 className="text-sm font-semibold text-slate-600">Travaux pour {g.name}</h3>
               <button type="button" onClick={() => openAssignForm(groupId, groupId)}
-                className="flex items-center gap-2 bg-teal-700 text-white text-sm font-medium px-3 py-1.5 rounded-xl hover:bg-teal-800 transition">
+                className="flex items-center gap-2 bg-brand-700 text-white text-sm font-medium px-3 py-1.5 rounded-xl hover:bg-brand-800 transition">
                 <Plus className="w-4 h-4" /> Assigner
               </button>
             </div>
@@ -1314,39 +1314,39 @@ export default function TeacherPage() {
 
         {tab === "eleves" && (
           <div className="space-y-4">
-            <div className="bg-white rounded-2xl border border-gray-100 p-4">
-              <p className="text-sm font-medium text-gray-700 mb-3">Ajouter un élève par email</p>
+            <div className="bg-white rounded-2xl border border-slate-100 p-4">
+              <p className="text-sm font-medium text-slate-700 mb-3">Ajouter un élève par email</p>
               <div className="flex gap-2">
                 <input type="email" value={addEmail[groupId] || ""} onChange={(e) => setAddEmail((p) => ({ ...p, [groupId]: e.target.value }))}
                   onKeyDown={(e) => e.key === "Enter" && handleAddStudent(groupId)}
                   placeholder="email@exemple.com"
-                  className="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-teal-500" />
+                  className="flex-1 border border-slate-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-brand-500" />
                 <button type="button" onClick={() => handleAddStudent(groupId)} disabled={addStatus[groupId] === "loading" || !addEmail[groupId]?.trim()}
-                  className="bg-teal-700 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-teal-800 disabled:opacity-50 flex items-center gap-1">
+                  className="bg-brand-700 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-brand-800 disabled:opacity-50 flex items-center gap-1">
                   {addStatus[groupId] === "loading" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />} Ajouter
                 </button>
               </div>
               {addStatus[groupId] === "notfound" && <p className="text-xs text-red-500 mt-2">Aucun compte trouvé avec cet email.</p>}
               {addStatus[groupId] === "already" && <p className="text-xs text-amber-600 mt-2">Cet élève est déjà dans le groupe.</p>}
-              {addStatus[groupId] === "ok" && <p className="text-xs text-green-600 mt-2">Élève ajouté avec succès.</p>}
+              {addStatus[groupId] === "ok" && <p className="text-xs text-leaf-700 mt-2">Élève ajouté avec succès.</p>}
             </div>
             {students.length === 0 ? (
-              <p className="text-sm text-gray-400 text-center py-4">Aucun élève dans ce groupe.</p>
+              <p className="text-sm text-slate-400 text-center py-4">Aucun élève dans ce groupe.</p>
             ) : (
               <div className="space-y-2">
                 {students.map((s) => (
-                  <div key={s.uid} className="bg-white rounded-xl border border-gray-100 px-4 py-3 flex items-center justify-between">
+                  <div key={s.uid} className="bg-white rounded-xl border border-slate-100 px-4 py-3 flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-teal-700 flex items-center justify-center text-white text-xs font-bold">
+                      <div className="w-8 h-8 rounded-full bg-brand-700 flex items-center justify-center text-white text-xs font-bold">
                         {s.prenom?.[0]?.toUpperCase() || "?"}{s.nom?.[0]?.toUpperCase() || ""}
                       </div>
                       <div>
-                        <p className="text-sm font-medium text-gray-800">{s.prenom} {s.nom}</p>
-                        <p className="text-xs text-gray-500">{s.email}</p>
+                        <p className="text-sm font-medium text-slate-800">{s.prenom} {s.nom}</p>
+                        <p className="text-xs text-slate-500">{s.email}</p>
                       </div>
                     </div>
                     <button type="button" title="Retirer l'élève" onClick={() => handleRemoveStudent(groupId, s.uid)}
-                      className="text-gray-400 hover:text-red-500 p-1.5 rounded-lg hover:bg-red-50 transition">
+                      className="text-slate-400 hover:text-red-500 p-1.5 rounded-lg hover:bg-red-50 transition">
                       <X className="w-4 h-4" />
                     </button>
                   </div>
@@ -1359,9 +1359,9 @@ export default function TeacherPage() {
         {tab === "corrections" && (
           <div className="space-y-4">
             {gAssign.filter((a) => assignmentSubmissions(a.id).some((s) => s.status === "submitted" || s.status === "corrected")).length === 0 ? (
-              <div className="bg-white rounded-2xl border border-gray-100 p-10 text-center">
-                <Check className="w-10 h-10 text-green-400 mx-auto mb-3" />
-                <p className="text-gray-700 font-semibold mb-1">Aucune copie en attente</p>
+              <div className="bg-white rounded-2xl border border-slate-100 p-10 text-center">
+                <Check className="w-10 h-10 text-leaf-400 mx-auto mb-3" />
+                <p className="text-slate-700 font-semibold mb-1">Aucune copie en attente</p>
               </div>
             ) : (
               gAssign.map((a) => {
@@ -1370,21 +1370,21 @@ export default function TeacherPage() {
                 const isOpen = groupOpenAssignId[groupId] === a.id;
                 const pending = subs.filter((s) => s.status === "submitted").length;
                 return (
-                  <div key={a.id} className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+                  <div key={a.id} className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
                     <div className="px-5 py-3 flex items-center gap-3">
-                      <div className="w-7 h-7 rounded-lg bg-teal-50 flex items-center justify-center text-teal-700 flex-shrink-0">{TYPE_ICONS[a.type]}</div>
+                      <div className="w-7 h-7 rounded-lg bg-brand-50 flex items-center justify-center text-brand-700 flex-shrink-0">{TYPE_ICONS[a.type]}</div>
                       <div className="flex-1 min-w-0">
-                        <p className="font-semibold text-gray-800 text-sm truncate">{a.title}</p>
+                        <p className="font-semibold text-slate-800 text-sm truncate">{a.title}</p>
                       </div>
                       {pending > 0 && <span className="text-xs bg-amber-100 text-amber-700 font-semibold px-2.5 py-1 rounded-full flex-shrink-0">{pending} à corriger</span>}
                       <button type="button" onClick={() => setGroupOpenAssignId((p) => ({ ...p, [groupId]: isOpen ? null : a.id }))}
-                        className="text-xs font-medium text-teal-700 flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-teal-50 transition">
+                        className="text-xs font-medium text-brand-700 flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-brand-50 transition">
                         {isOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                         {subs.length} copie{subs.length > 1 ? "s" : ""}
                       </button>
                     </div>
                     {isOpen && (
-                      <div className="px-5 pb-4 bg-gray-50/50">
+                      <div className="px-5 pb-4 bg-slate-50/50">
                         {renderCopyPanel(a.id, groupId)}
                       </div>
                     )}
@@ -1421,27 +1421,27 @@ export default function TeacherPage() {
 
   return (
     <ProtectTeacherRoute>
-      <div className="flex h-[calc(100dvh-4rem)] bg-gray-50 overflow-hidden">
+      <div className="flex h-[calc(100dvh-4rem)] bg-slate-50 overflow-hidden">
         {/* Mobile overlay */}
         {sidebarOpen && (
           <div className="fixed inset-0 bg-black/40 z-30 lg:hidden" onClick={() => setSidebarOpen(false)} />
         )}
 
         {/* Sidebar */}
-        <aside className={`fixed lg:static inset-y-0 left-0 z-40 w-60 bg-teal-800 flex flex-col transition-transform duration-200 ${sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}>
-          <div className="px-4 py-5 border-b border-teal-700">
+        <aside className={`fixed lg:static inset-y-0 left-0 z-40 w-60 bg-brand-800 flex flex-col transition-transform duration-200 ${sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}>
+          <div className="px-4 py-5 border-b border-brand-700">
             <div className="flex items-center gap-2 text-white">
               <BookOpen className="w-5 h-5 opacity-80" />
               <span className="font-bold text-sm">Espace enseignant</span>
             </div>
-            {teacherName && <p className="text-teal-200 text-xs mt-1 truncate">{teacherName}</p>}
+            {teacherName && <p className="text-brand-200 text-xs mt-1 truncate">{teacherName}</p>}
           </div>
           <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
             {SIDEBAR_ITEMS.map((item) => {
               const isActive = activeTabId === item.id;
               return (
                 <button key={item.id} type="button" onClick={() => activateTab(item.id)}
-                  className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition ${isActive ? "bg-white/15 text-white" : "text-teal-100 hover:bg-white/10 hover:text-white"}`}>
+                  className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition ${isActive ? "bg-white/15 text-white" : "text-brand-100 hover:bg-white/10 hover:text-white"}`}>
                   {item.icon}
                   <span className="flex-1 text-left">{item.label}</span>
                   {(item as any).badge !== undefined && (item as any).badge > 0 && (
@@ -1453,17 +1453,17 @@ export default function TeacherPage() {
               );
             })}
             {openGroupTabs.length > 0 && (
-              <div className="pt-2 mt-2 border-t border-teal-700">
-                <p className="text-xs text-teal-400 px-3 mb-1 uppercase tracking-widest">Groupes ouverts</p>
+              <div className="pt-2 mt-2 border-t border-brand-700">
+                <p className="text-xs text-brand-400 px-3 mb-1 uppercase tracking-widest">Groupes ouverts</p>
                 {openGroupTabs.map((t) => {
                   const isActive = activeTabId === t.id;
                   return (
                     <div key={t.id} className={`flex items-center rounded-xl transition ${isActive ? "bg-white/15" : "hover:bg-white/10"}`}>
                       <button type="button" onClick={() => activateTab(t.id)} className="flex-1 flex items-center gap-2 px-3 py-2 text-sm text-left">
-                        <Users className={`w-3.5 h-3.5 flex-shrink-0 ${isActive ? "text-white" : "text-teal-300"}`} />
-                        <span className={`truncate text-sm font-medium ${isActive ? "text-white" : "text-teal-100"}`}>{t.label}</span>
+                        <Users className={`w-3.5 h-3.5 flex-shrink-0 ${isActive ? "text-white" : "text-brand-300"}`} />
+                        <span className={`truncate text-sm font-medium ${isActive ? "text-white" : "text-brand-100"}`}>{t.label}</span>
                       </button>
-                      <button type="button" title="Fermer" onClick={() => closeGroupTab(t.id)} className="text-teal-400 hover:text-white p-1.5 flex-shrink-0 transition">
+                      <button type="button" title="Fermer" onClick={() => closeGroupTab(t.id)} className="text-brand-400 hover:text-white p-1.5 flex-shrink-0 transition">
                         <X className="w-3.5 h-3.5" />
                       </button>
                     </div>
@@ -1477,15 +1477,15 @@ export default function TeacherPage() {
         {/* Main content */}
         <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
           {/* Header */}
-          <div className="bg-teal-700 text-white flex-shrink-0">
+          <div className="bg-brand-700 text-white flex-shrink-0">
             <div className="px-4 sm:px-6 py-3 flex items-center gap-3">
               <button type="button" title="Menu" onClick={() => setSidebarOpen(true)} className="lg:hidden text-white/70 hover:text-white transition">
                 <Menu className="w-5 h-5" />
               </button>
               <div className="text-sm font-semibold text-white flex items-center gap-1">
                 {activeGroupTab ? (
-                  <><button type="button" className="text-teal-200 hover:text-white transition" onClick={() => activateTab("groupes")}>Groupes</button>
-                    <ChevronRight className="w-4 h-4 text-teal-300 flex-shrink-0" />
+                  <><button type="button" className="text-brand-200 hover:text-white transition" onClick={() => activateTab("groupes")}>Groupes</button>
+                    <ChevronRight className="w-4 h-4 text-brand-300 flex-shrink-0" />
                     <span className="truncate">{activeGroupTab.label}</span></>
                 ) : (
                   SIDEBAR_ITEMS.find((i) => i.id === activeTabId)?.label || ""
@@ -1496,7 +1496,7 @@ export default function TeacherPage() {
             <div className="flex items-center gap-0 px-4 sm:px-6 overflow-x-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none]">
               {SIDEBAR_ITEMS.map((item) => (
                 <button key={item.id} type="button" onClick={() => activateTab(item.id)}
-                  className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-2 text-xs font-medium border-b-2 transition ${activeTabId === item.id ? "border-white text-white" : "border-transparent text-teal-200 hover:text-white"}`}>
+                  className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-2 text-xs font-medium border-b-2 transition ${activeTabId === item.id ? "border-white text-white" : "border-transparent text-brand-200 hover:text-white"}`}>
                   {item.label}
                   {(item as any).badgeAlert && ((item as any).badge || 0) > 0 && (
                     <span className="bg-amber-400 text-amber-900 text-xs font-bold px-1.5 py-0.5 rounded-full">{(item as any).badge}</span>
@@ -1506,10 +1506,10 @@ export default function TeacherPage() {
               {openGroupTabs.map((t) => (
                 <div key={t.id} className={`flex-shrink-0 flex items-center gap-0 border-b-2 transition ${activeTabId === t.id ? "border-white" : "border-transparent"}`}>
                   <button type="button" onClick={() => activateTab(t.id)}
-                    className={`flex items-center gap-1.5 px-3 py-2 text-xs font-medium transition ${activeTabId === t.id ? "text-white" : "text-teal-200 hover:text-white"}`}>
+                    className={`flex items-center gap-1.5 px-3 py-2 text-xs font-medium transition ${activeTabId === t.id ? "text-white" : "text-brand-200 hover:text-white"}`}>
                     <Users className="w-3 h-3" /> {t.label}
                   </button>
-                  <button type="button" title="Fermer" onClick={() => closeGroupTab(t.id)} className="text-teal-300 hover:text-white pr-2 py-2 transition">
+                  <button type="button" title="Fermer" onClick={() => closeGroupTab(t.id)} className="text-brand-300 hover:text-white pr-2 py-2 transition">
                     <X className="w-3 h-3" />
                   </button>
                 </div>
@@ -1522,7 +1522,7 @@ export default function TeacherPage() {
             <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6">
               {loading ? (
                 <div className="flex justify-center py-16">
-                  <Loader2 className="w-7 h-7 animate-spin text-teal-700" />
+                  <Loader2 className="w-7 h-7 animate-spin text-brand-700" />
                 </div>
               ) : (
                 renderTabContent()

@@ -17,12 +17,6 @@ interface CourseWithStatus extends Course {
   progressStatus: "not_started" | "in_progress" | "done";
 }
 
-const STATUS_LABELS: Record<string, { label: string; color: string }> = {
-  not_started: { label: "Non commencé", color: "bg-gray-200 text-gray-600" },
-  in_progress: { label: "En cours", color: "bg-amber-100 text-amber-700 border border-amber-300" },
-  done: { label: "Terminé", color: "bg-teal-100 text-teal-700 border border-teal-300" },
-};
-
 export default function MyCoursesPage() {
   const router = useRouter();
   const [courses, setCourses] = useState<CourseWithStatus[]>([]);
@@ -136,16 +130,16 @@ export default function MyCoursesPage() {
   const inProgress = courses.filter(c => c.progressStatus === "in_progress").length;
 
   return (
-    <div className="bg-gray-50 min-h-[calc(100dvh-4rem)]">
+    <div className="bg-slate-50 min-h-[calc(100dvh-4rem)]">
 
       {/* ══ HEADER ══ */}
-      <div className="bg-teal-700 text-white">
+      <div className="bg-brand-700 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <FaGraduationCap size={16} className="text-teal-200" />
-                <p className="text-teal-200 text-xs font-medium uppercase tracking-widest">Mon espace</p>
+                <FaGraduationCap size={16} className="text-brand-200" />
+                <p className="text-brand-200 text-xs font-medium uppercase tracking-widest">Mon espace</p>
               </div>
               <h1 className="text-2xl sm:text-3xl font-bold">Mes cours</h1>
             </div>
@@ -154,24 +148,24 @@ export default function MyCoursesPage() {
             <div className="flex items-center gap-3 sm:gap-4">
               <div className="text-center">
                 <p className="text-xl sm:text-2xl font-bold">{courses.length}</p>
-                <p className="text-teal-200 text-[11px]">inscrits</p>
+                <p className="text-brand-200 text-[11px]">inscrits</p>
               </div>
-              <div className="w-px h-8 sm:h-10 bg-teal-600" />
+              <div className="w-px h-8 sm:h-10 bg-brand-600" />
               <div className="text-center">
                 <p className="text-xl sm:text-2xl font-bold text-amber-300">{inProgress}</p>
-                <p className="text-teal-200 text-[11px]">en cours</p>
+                <p className="text-brand-200 text-[11px]">en cours</p>
               </div>
-              <div className="w-px h-8 sm:h-10 bg-teal-600" />
+              <div className="w-px h-8 sm:h-10 bg-brand-600" />
               <div className="text-center">
-                <p className="text-xl sm:text-2xl font-bold text-emerald-300">{done}</p>
-                <p className="text-teal-200 text-[11px]">terminés</p>
+                <p className="text-xl sm:text-2xl font-bold text-leaf-300">{done}</p>
+                <p className="text-brand-200 text-[11px]">terminés</p>
               </div>
             </div>
           </div>
         </div>
 
         {/* ── Tabs niveaux ── */}
-        <div className="max-w-7xl mx-auto px-2 sm:px-6 flex items-end gap-0 border-b border-teal-600 overflow-x-auto scrollbar-none">
+        <div className="max-w-7xl mx-auto px-2 sm:px-6 flex items-end gap-0 border-b border-brand-600 overflow-x-auto scrollbar-none">
           {niveaux.map(niveau => {
             const count = courses.filter(c => c.niveau === niveau).length;
             const isActive = activeNiveau === niveau;
@@ -180,12 +174,12 @@ export default function MyCoursesPage() {
                 key={niveau}
                 onClick={() => setActiveNiveau(niveau)}
                 className={`flex items-center gap-2 px-5 py-3 text-sm font-semibold transition-all whitespace-nowrap flex-shrink-0 border-b-2 -mb-px ${isActive
-                  ? "border-white text-white bg-teal-800/40"
-                  : "border-transparent text-teal-300 hover:text-white hover:bg-teal-800/20"
+                  ? "border-white text-white bg-brand-800/40"
+                  : "border-transparent text-brand-300 hover:text-white hover:bg-brand-800/20"
                   }`}
               >
                 {niveau}
-                <span className={`text-xs px-1.5 py-0.5 rounded-full font-bold ${isActive ? "bg-white text-teal-700" : "bg-teal-600 text-teal-100"}`}>
+                <span className={`text-xs px-1.5 py-0.5 rounded-full font-bold ${isActive ? "bg-white text-brand-700" : "bg-brand-600 text-brand-100"}`}>
                   {count}
                 </span>
               </button>
@@ -200,25 +194,24 @@ export default function MyCoursesPage() {
         {/* Barre de recherche — pleine largeur mobile */}
         <div className="mb-6 sm:mb-8 flex items-center gap-3 w-full sm:max-w-sm">
           <div className="relative flex-1">
-            <FaSearch size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+            <FaSearch size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               placeholder="Rechercher un cours..."
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="w-full pl-9 pr-4 py-2.5 sm:py-2 text-sm border border-gray-200 bg-white focus:outline-none focus:border-teal-500 transition"
-              style={{ borderRadius: 0 }}
+              className="w-full pl-9 pr-4 py-2.5 sm:py-2 text-sm border border-slate-200 bg-white focus:outline-none focus:border-brand-500 transition rounded-lg"
             />
           </div>
           {search && (
-            <button onClick={() => setSearch("")} className="text-xs text-gray-400 hover:text-gray-600 transition flex-shrink-0">
+            <button onClick={() => setSearch("")} className="text-xs text-slate-400 hover:text-slate-600 transition flex-shrink-0">
               Effacer
             </button>
           )}
         </div>
 
         {Object.keys(grouped).length === 0 ? (
-          <div className="text-center py-16 text-gray-400">
+          <div className="text-center py-16 text-slate-400">
             <FaSearch size={32} className="mx-auto mb-3 opacity-30" />
             <p className="text-sm">Aucun cours trouvé pour "{search}"</p>
           </div>
@@ -229,50 +222,24 @@ export default function MyCoursesPage() {
 
                 {/* Label matière */}
                 <div className="flex items-center gap-3 mb-4 sm:mb-5">
-                  <div className="w-1 h-6 bg-teal-700 flex-shrink-0" />
-                  <h2 className="text-sm sm:text-base font-bold text-gray-800">{matiere}</h2>
-                  <span className="text-xs text-gray-400">{coursList.length} cours</span>
+                  <div className="h-6 w-1 flex-shrink-0 rounded-full bg-brand-700" />
+                  <h2 className="text-sm sm:text-base font-bold text-slate-800">{matiere}</h2>
+                  <span className="text-xs text-slate-400">{coursList.length} cours</span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
                   {coursList.map((course, idx) => {
-                    const status = STATUS_LABELS[course.progressStatus];
                     return (
-                      <div key={`${course.id}-${idx}`} className="flex flex-col bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-200">
-
-                        {/* Badge statut */}
-                        <div className="px-3 pt-2.5 pb-0 flex justify-end">
-                          <span className={`text-[10px] font-semibold px-2 py-0.5 ${status.color}`}>
-                            {status.label}
-                          </span>
+                      <div key={`${course.id}-${idx}`} className="flex flex-col">
+                        <div className="flex-1">
+                          <CourseCard course={course} onEnroll={() => router.push(`/tuto/${course.id}`)} />
                         </div>
-
-                        {/* CourseCard existant */}
-                        <div className="flex-1 cursor-pointer" onClick={() => router.push(`/tuto/${course.id}`)}>
-                          <CourseCard
-                            course={course}
-                            onEnroll={() => router.push(`/tuto/${course.id}`)}
-                          />
-                        </div>
-
-                        {/* Actions */}
-                        <div className="border-t border-gray-100 flex">
-                          <button
-                            onClick={() => router.push(`/tuto/${course.id}`)}
-                            className="flex-1 py-2.5 sm:py-2 text-xs font-semibold text-teal-700 hover:bg-teal-50 active:bg-teal-100 transition flex items-center justify-center gap-1.5"
-                          >
-                            <FaBookOpen size={11} />
-                            Continuer
-                          </button>
-                          <div className="w-px bg-gray-100" />
-                          <button
-                            onClick={() => setAlertCourseId(course.id)}
-                            className="px-4 py-2.5 sm:py-2 text-xs text-gray-400 hover:text-red-500 hover:bg-red-50 active:bg-red-100 transition"
-                            title="Se désinscrire"
-                          >
-                            ✕
-                          </button>
-                        </div>
+                        <button
+                          onClick={() => setAlertCourseId(course.id)}
+                          className="mt-2 self-center text-xs text-slate-400 transition hover:text-red-600"
+                        >
+                          Se désinscrire
+                        </button>
                       </div>
                     );
                   })}
@@ -296,8 +263,8 @@ export default function MyCoursesPage() {
 
 function LoadingScreen() {
   return (
-    <div className="bg-teal-700 min-h-[calc(100dvh-4rem)] flex flex-col justify-center items-center text-white gap-4">
-      <FaSpinner className="animate-spin text-4xl text-teal-200" />
+    <div className="bg-brand-700 min-h-[calc(100dvh-4rem)] flex flex-col justify-center items-center text-white gap-4">
+      <FaSpinner className="animate-spin text-4xl text-brand-200" />
       <p className="text-lg font-medium">Chargement de vos cours...</p>
     </div>
   );
@@ -305,16 +272,15 @@ function LoadingScreen() {
 
 function NotLoggedScreen({ router }: { router: any }) {
   return (
-    <div className="min-h-[calc(100dvh-4rem)] bg-gray-50 flex flex-col items-center justify-center px-6 text-center">
-      <div className="w-16 h-16 bg-teal-700 flex items-center justify-center mb-5" style={{ borderRadius: 0 }}>
+    <div className="min-h-[calc(100dvh-4rem)] bg-slate-50 flex flex-col items-center justify-center px-6 text-center">
+      <div className="w-16 h-16 bg-brand-700 flex items-center justify-center mb-5 rounded-lg">
         <FaGraduationCap size={28} className="text-white" />
       </div>
-      <h1 className="text-2xl font-bold text-gray-800 mb-2">Mes cours</h1>
-      <p className="text-gray-500 text-sm mb-6">Connectez-vous pour accéder à vos cours.</p>
+      <h1 className="text-2xl font-bold text-slate-800 mb-2">Mes cours</h1>
+      <p className="text-slate-500 text-sm mb-6">Connectez-vous pour accéder à vos cours.</p>
       <button
         onClick={() => router.push("/login")}
-        className="flex items-center gap-2 bg-teal-700 hover:bg-teal-800 text-white px-6 py-2.5 text-sm font-semibold transition"
-        style={{ borderRadius: 0 }}
+        className="flex items-center gap-2 bg-brand-700 hover:bg-brand-800 text-white px-6 py-2.5 text-sm font-semibold transition rounded-lg"
       >
         <FaSignInAlt size={14} />
         Se connecter
@@ -325,18 +291,17 @@ function NotLoggedScreen({ router }: { router: any }) {
 
 function EmptyScreen({ router }: { router: any }) {
   return (
-    <div className="min-h-[calc(100dvh-4rem)] bg-gray-50 flex flex-col items-center justify-center px-6 text-center">
-      <div className="w-16 h-16 bg-teal-50 border-2 border-teal-700 flex items-center justify-center mb-5" style={{ borderRadius: 0 }}>
-        <FaBookOpen size={24} className="text-teal-700" />
+    <div className="min-h-[calc(100dvh-4rem)] bg-slate-50 flex flex-col items-center justify-center px-6 text-center">
+      <div className="w-16 h-16 bg-brand-50 border-2 border-brand-700 flex items-center justify-center mb-5 rounded-lg">
+        <FaBookOpen size={24} className="text-brand-700" />
       </div>
-      <h1 className="text-2xl font-bold text-gray-800 mb-2">Aucun cours inscrit</h1>
-      <p className="text-gray-500 text-sm mb-6 max-w-xs">
+      <h1 className="text-2xl font-bold text-slate-800 mb-2">Aucun cours inscrit</h1>
+      <p className="text-slate-500 text-sm mb-6 max-w-xs">
         Vous n'êtes inscrit à aucun cours pour l'instant. Explorez le catalogue pour commencer.
       </p>
       <button
         onClick={() => router.push("/courses")}
-        className="bg-teal-700 hover:bg-teal-800 text-white px-6 py-2.5 text-sm font-semibold transition"
-        style={{ borderRadius: 0 }}
+        className="bg-brand-700 hover:bg-brand-800 text-white px-6 py-2.5 text-sm font-semibold transition rounded-lg"
       >
         Explorer les cours
       </button>

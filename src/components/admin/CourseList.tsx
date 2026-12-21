@@ -124,22 +124,22 @@ export default function CourseList() {
                       Ordre: {c.order}
                       <button
                         onClick={() => swapOrder(c.id, "up")}
-                        className="p-1 rounded hover:bg-gray-200"
+                        className="p-1 rounded hover:bg-slate-200"
                         title="Monter"
                       >
                         <ArrowUpIcon className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => swapOrder(c.id, "down")}
-                        className="p-1 rounded hover:bg-gray-200"
+                        className="p-1 rounded hover:bg-slate-200"
                         title="Descendre"
                       >
                         <ArrowDownIcon className="w-4 h-4" />
                       </button>
                     </span>
                   </div>
-                  <div className="text-sm text-gray-500">{c.description}</div>
-                  <div className="text-xs text-gray-600">
+                  <div className="text-sm text-slate-500">{c.description}</div>
+                  <div className="text-xs text-slate-600">
                     Level: {getLevelName(c.level_id)} | Subject: {getSubjectName(c.subject_id)}
                   </div>
 
@@ -151,7 +151,7 @@ export default function CourseList() {
 
                   <div className="mt-2 flex gap-2">
                     <button
-                      className="text-blue-700 underline"
+                      className="text-brand-700 underline"
                       onClick={() => {
                         setEditing(c.id);
                         setEditInitial(c);

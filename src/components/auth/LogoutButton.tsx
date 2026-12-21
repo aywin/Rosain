@@ -13,7 +13,7 @@ export default function LogoutButton() {
 
   return (
     <button
-      className="bg-gray-200 text-gray-700 px-4 py-2 rounded hover:bg-gray-300 transition"
+      className="bg-slate-200 text-slate-700 px-4 py-2 rounded hover:bg-slate-300 transition"
       onClick={handleLogout}
       title="Se déconnecter"
     >

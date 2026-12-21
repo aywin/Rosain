@@ -69,7 +69,7 @@ const getPreviewParagraphs = (text?: string, maxParagraphs = 2): string | null =
 };
 
 const diffColors: Record<string, string> = {
-  facile: "bg-emerald-400 text-white",
+  facile: "bg-leaf-400 text-white",
   moyen: "bg-amber-400 text-white",
   difficile: "bg-red-500 text-white",
 };
@@ -105,12 +105,12 @@ export default function ExoCard({
     <div
       ref={containerRef}
       className={`rounded-xl overflow-hidden transition-all duration-200 border-l-4 border-r-4 border-t border-b ${isSelectedForAssistant
-        ? "border-teal-800 shadow-lg ring-2 ring-teal-200"
-        : "border-teal-700 shadow-sm hover:shadow-md"
+        ? "border-brand-800 shadow-lg ring-2 ring-brand-200"
+        : "border-brand-700 shadow-sm hover:shadow-md"
         }`}
     >
       {/* ── ZONE 1 : HEADER — teal-700 ── */}
-      <div className="bg-teal-700">
+      <div className="bg-brand-700">
 
         {/* Ligne titre + numéro + difficulté */}
         <div className="px-4 pt-4 pb-3 flex items-start justify-between gap-3">
@@ -134,15 +134,15 @@ export default function ExoCard({
 
         {/* Bandeau unique niveau · matière · cours */}
         {metaItems.length > 0 && (
-          <div className="bg-teal-800/40 px-4 py-2 flex items-center gap-2 flex-wrap">
+          <div className="bg-brand-800/40 px-4 py-2 flex items-center gap-2 flex-wrap">
             {metaItems.map((item, i) => (
               <React.Fragment key={i}>
-                {i > 0 && <span className="text-teal-400 text-xs">·</span>}
-                <span className="text-xs text-teal-100">{item}</span>
+                {i > 0 && <span className="text-brand-400 text-xs">·</span>}
+                <span className="text-xs text-brand-100">{item}</span>
               </React.Fragment>
             ))}
             {exo.course_ids && exo.course_ids.length > 1 && (
-              <span className="text-xs text-teal-300 ml-1">+{exo.course_ids.length - 1} cours</span>
+              <span className="text-xs text-brand-300 ml-1">+{exo.course_ids.length - 1} cours</span>
             )}
           </div>
         )}
@@ -151,7 +151,7 @@ export default function ExoCard({
         {exo.tags && exo.tags.length > 0 && (
           <div className="flex flex-wrap gap-1.5 px-4 pb-3 pt-2">
             {exo.tags.map((tag, i) => (
-              <span key={i} className="flex items-center gap-1 text-xs text-teal-100 bg-white/20 px-2 py-0.5 rounded-full">
+              <span key={i} className="flex items-center gap-1 text-xs text-brand-100 bg-white/20 px-2 py-0.5 rounded-full">
                 <FaTag size={9} />{tag}
               </span>
             ))}
@@ -161,7 +161,7 @@ export default function ExoCard({
 
       {/* ── ZONE 2 : APERÇU — fond blanc ── */}
       {previewText && !statementOpen && (
-        <div className="px-5 py-4 bg-white text-gray-700 text-sm leading-relaxed">
+        <div className="px-5 py-4 bg-white text-slate-700 text-sm leading-relaxed">
           <MathJax dynamic hideUntilTypeset="first">
             {previewText}
           </MathJax>
@@ -169,7 +169,7 @@ export default function ExoCard({
       )}
 
       {/* ── ZONE 3 : ACTIONS — teal-700 ── */}
-      <div className="px-4 py-3 bg-teal-700 space-y-3">
+      <div className="px-4 py-3 bg-brand-700 space-y-3">
         <div className="flex items-center gap-2">
 
           {/* Énoncé — teal clair */}
@@ -177,8 +177,8 @@ export default function ExoCard({
             <button
               onClick={() => toggleStatement(exo.id)}
               className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition flex-1 ${statementOpen
-                ? "bg-white text-teal-800 font-semibold shadow"
-                : "bg-teal-600 hover:bg-teal-500 text-white border border-white/30"
+                ? "bg-white text-brand-800 font-semibold shadow"
+                : "bg-brand-600 hover:bg-brand-500 text-white border border-white/30"
                 }`}
             >
               <FaBookOpen size={11} />
@@ -191,8 +191,8 @@ export default function ExoCard({
             <button
               onClick={() => toggleSolution(exo.id)}
               className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition flex-1 ${solutionOpen
-                ? "bg-emerald-400 text-white font-semibold shadow"
-                : "bg-emerald-600 hover:bg-emerald-500 text-white border border-white/30"
+                ? "bg-leaf-400 text-white font-semibold shadow"
+                : "bg-leaf-600 hover:bg-leaf-500 text-white border border-white/30"
                 }`}
             >
               <FaCheckCircle size={11} />
@@ -209,8 +209,8 @@ export default function ExoCard({
                 onChange={() => onToggleSelection(exo.id)}
                 className="w-3.5 h-3.5 accent-white cursor-pointer"
               />
-              <span className="text-xs text-teal-100 group-hover:text-white transition flex items-center gap-1">
-                <FaBrain size={10} className="text-teal-200 group-hover:text-white transition" />
+              <span className="text-xs text-brand-100 group-hover:text-white transition flex items-center gap-1">
+                <FaBrain size={10} className="text-brand-200 group-hover:text-white transition" />
                 <span className="hidden sm:inline">
                   {isSelectedForAssistant ? "Dans l'IA" : "Ajouter à l'IA"}
                 </span>
@@ -222,13 +222,13 @@ export default function ExoCard({
         {/* Énoncé déplié */}
         {statementOpen && (
           <div className="p-4 bg-white rounded-lg">
-            <h4 className="font-semibold mb-3 text-center text-sm flex items-center justify-center gap-2 text-gray-700">
-              <FaFileAlt className="text-teal-600" size={12} /> Énoncé
+            <h4 className="font-semibold mb-3 text-center text-sm flex items-center justify-center gap-2 text-slate-700">
+              <FaFileAlt className="text-brand-600" size={12} /> Énoncé
             </h4>
             <div>{renderParagraphs(exo.statement_text)}</div>
             {exo.statement_files?.map((file, i) => (
               <a key={i} href={file} target="_blank" rel="noopener noreferrer"
-                className="text-teal-600 hover:text-teal-800 underline text-xs flex items-center gap-1 mt-2">
+                className="text-brand-600 hover:text-brand-800 underline text-xs flex items-center gap-1 mt-2">
                 <FaFileAlt size={11} /> Télécharger l'énoncé
               </a>
             ))}
@@ -238,13 +238,13 @@ export default function ExoCard({
         {/* Solution dépliée */}
         {solutionOpen && (
           <div className="p-4 bg-white rounded-lg">
-            <h4 className="font-semibold mb-3 text-center text-sm flex items-center justify-center gap-2 text-gray-700">
-              <FaLightbulb className="text-emerald-500" size={12} /> Solution
+            <h4 className="font-semibold mb-3 text-center text-sm flex items-center justify-center gap-2 text-slate-700">
+              <FaLightbulb className="text-leaf-700" size={12} /> Solution
             </h4>
             <div>{renderParagraphs(exo.solution_text)}</div>
             {exo.solution_files?.map((file, i) => (
               <a key={i} href={file} target="_blank" rel="noopener noreferrer"
-                className="text-teal-600 hover:text-teal-800 underline text-xs flex items-center gap-1 mt-2">
+                className="text-brand-600 hover:text-brand-800 underline text-xs flex items-center gap-1 mt-2">
                 <FaFileAlt size={11} /> Télécharger la solution
               </a>
             ))}

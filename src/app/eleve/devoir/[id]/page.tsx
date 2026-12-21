@@ -88,8 +88,8 @@ export default function DevoirPage() {
 
   if (loading) {
     return (
-      <div className="min-h-[calc(100dvh-4rem)] flex items-center justify-center bg-gray-50">
-        <Loader2 className="w-7 h-7 animate-spin text-teal-700" />
+      <div className="min-h-[calc(100dvh-4rem)] flex items-center justify-center bg-slate-50">
+        <Loader2 className="w-7 h-7 animate-spin text-brand-700" />
       </div>
     );
   }
@@ -100,14 +100,14 @@ export default function DevoirPage() {
   const hasQuiz = (assignment?.questions?.length || 0) > 0;
 
   return (
-    <div className="min-h-[calc(100dvh-4rem)] bg-gray-50">
+    <div className="min-h-[calc(100dvh-4rem)] bg-slate-50">
       {/* Header */}
-      <div className="bg-teal-700 text-white">
+      <div className="bg-brand-700 text-white">
         <div className="max-w-2xl mx-auto px-4 sm:px-6 py-6">
           <button
             type="button"
             onClick={() => router.push("/eleve")}
-            className="flex items-center gap-2 text-teal-100 hover:text-white text-sm mb-3 transition"
+            className="flex items-center gap-2 text-brand-100 hover:text-white text-sm mb-3 transition"
           >
             <ArrowLeft className="w-4 h-4" /> Retour à mes travaux
           </button>
@@ -117,7 +117,7 @@ export default function DevoirPage() {
             </div>
             <div>
               <h1 className="text-lg font-bold">{assignment?.title}</h1>
-              <span className="text-teal-100 text-xs">Devoir</span>
+              <span className="text-brand-100 text-xs">Devoir</span>
             </div>
           </div>
         </div>
@@ -127,10 +127,10 @@ export default function DevoirPage() {
 
         {/* Deadline */}
         {assignment?.deadline && (
-          <div className="flex items-center gap-2 text-sm text-gray-500 bg-white rounded-xl px-4 py-3 border border-gray-100">
+          <div className="flex items-center gap-2 text-sm text-slate-500 bg-white rounded-xl px-4 py-3 border border-slate-100">
             <Clock className="w-4 h-4 text-amber-500" />
             Date limite :{" "}
-            <span className="font-medium text-gray-700">
+            <span className="font-medium text-slate-700">
               {new Date((assignment.deadline as any)?.toDate?.() || assignment.deadline).toLocaleString("fr-FR")}
             </span>
           </div>
@@ -151,19 +151,19 @@ export default function DevoirPage() {
 
         {/* Teacher attached file */}
         {teacherFileUrl && (
-          <div className="bg-blue-50 border border-blue-100 rounded-2xl p-4 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-blue-100 flex items-center justify-center flex-shrink-0">
-              <Eye className="w-4 h-4 text-blue-700" />
+          <div className="bg-brand-50 border border-brand-100 rounded-2xl p-4 flex items-center gap-3">
+            <div className="w-9 h-9 rounded-lg bg-brand-100 flex items-center justify-center flex-shrink-0">
+              <Eye className="w-4 h-4 text-brand-700" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-xs text-blue-600 font-medium">Document fourni par le professeur</p>
-              <p className="text-sm text-blue-800 font-semibold truncate">{teacherFileName}</p>
+              <p className="text-xs text-brand-600 font-medium">Document fourni par le professeur</p>
+              <p className="text-sm text-brand-800 font-semibold truncate">{teacherFileName}</p>
             </div>
             <a
               href={teacherFileUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-sm text-blue-600 hover:text-blue-800 font-medium bg-white px-3 py-1.5 rounded-lg border border-blue-200 hover:border-blue-300 transition flex-shrink-0"
+              className="text-sm text-brand-600 hover:text-brand-800 font-medium bg-white px-3 py-1.5 rounded-lg border border-brand-200 hover:border-brand-300 transition flex-shrink-0"
             >
               Ouvrir
             </a>
@@ -172,20 +172,20 @@ export default function DevoirPage() {
 
         {/* Correction result */}
         {isCorrected && submission && (
-          <div className="bg-green-50 border border-green-100 rounded-2xl p-5">
+          <div className="bg-leaf-50 border border-leaf-100 rounded-2xl p-5">
             <div className="flex items-center gap-2 mb-3">
-              <Check className="w-5 h-5 text-green-600" />
-              <p className="font-semibold text-green-800">Devoir corrigé par votre professeur</p>
+              <Check className="w-5 h-5 text-leaf-700" />
+              <p className="font-semibold text-leaf-800">Devoir corrigé par votre professeur</p>
             </div>
             {submission.grade !== undefined && (
-              <div className="text-4xl font-bold text-green-700 mb-2">
-                {submission.grade}<span className="text-xl text-green-500">/20</span>
+              <div className="text-4xl font-bold text-leaf-700 mb-2">
+                {submission.grade}<span className="text-xl text-leaf-700">/20</span>
               </div>
             )}
             {submission.feedback && (
               <div className="mt-2">
-                <p className="text-xs text-green-700 font-medium mb-1">Commentaire du professeur</p>
-                <p className="text-sm text-green-800 italic bg-white rounded-lg px-3 py-2 border border-green-100">
+                <p className="text-xs text-leaf-700 font-medium mb-1">Commentaire du professeur</p>
+                <p className="text-sm text-leaf-800 italic bg-white rounded-lg px-3 py-2 border border-leaf-100">
                   "{submission.feedback}"
                 </p>
               </div>
@@ -206,7 +206,7 @@ export default function DevoirPage() {
 
         {/* Quiz */}
         {hasQuiz && assignment?.questions && (
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
             <QuizPlayerEleve
               questions={assignment.questions}
               existingAnswers={submission?.quizAnswers}
@@ -217,8 +217,8 @@ export default function DevoirPage() {
         )}
 
         {/* Text answer */}
-        <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm">
-          <label className="text-sm font-semibold text-gray-700 mb-3 block">
+        <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm">
+          <label className="text-sm font-semibold text-slate-700 mb-3 block">
             {canEditText ? "Rédigez votre réponse écrite" : "Votre réponse écrite"}
           </label>
           <textarea
@@ -227,15 +227,15 @@ export default function DevoirPage() {
             disabled={!canEditText}
             rows={8}
             placeholder="Rédigez votre devoir ici…"
-            className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-teal-500 resize-none disabled:bg-gray-50 disabled:text-gray-600 disabled:cursor-not-allowed"
+            className="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-brand-500 resize-none disabled:bg-slate-50 disabled:text-slate-600 disabled:cursor-not-allowed"
           />
-          <p className="text-xs text-gray-400 mt-1.5">{text.length} caractère(s)</p>
+          <p className="text-xs text-slate-400 mt-1.5">{text.length} caractère(s)</p>
         </div>
 
         {/* File upload / read-only file view */}
         {canEditText ? (
           userId && (
-            <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm">
+            <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm">
               <FileUploadZone
                 storagePath={storagePaths.submission(userId, assignmentId, "")}
                 accept="pdfAndImages"
@@ -248,13 +248,13 @@ export default function DevoirPage() {
             </div>
           )
         ) : fileUrl ? (
-          <div className="bg-white rounded-2xl border border-gray-100 p-4 flex items-center gap-3">
-            <p className="text-sm text-gray-600 flex-1">Fichier joint :</p>
+          <div className="bg-white rounded-2xl border border-slate-100 p-4 flex items-center gap-3">
+            <p className="text-sm text-slate-600 flex-1">Fichier joint :</p>
             <a
               href={fileUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1.5 text-sm text-blue-600 hover:text-blue-800 font-medium transition"
+              className="flex items-center gap-1.5 text-sm text-brand-600 hover:text-brand-800 font-medium transition"
             >
               <Eye className="w-4 h-4" /> {fileName || "Voir le fichier"}
             </a>
@@ -267,7 +267,7 @@ export default function DevoirPage() {
             type="button"
             onClick={handleSubmitText}
             disabled={submittingText || (!text.trim() && !fileUrl)}
-            className="w-full bg-teal-700 text-white py-3 rounded-xl font-semibold text-sm hover:bg-teal-800 disabled:opacity-50 flex items-center justify-center gap-2 transition"
+            className="w-full bg-brand-700 text-white py-3 rounded-xl font-semibold text-sm hover:bg-brand-800 disabled:opacity-50 flex items-center justify-center gap-2 transition"
           >
             {submittingText ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
             Soumettre le devoir

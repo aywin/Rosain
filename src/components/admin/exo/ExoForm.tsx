@@ -217,14 +217,14 @@ export default function ExoForm({
       {/* Boutons */}
       <div className="flex gap-2">
         <button
-          className="bg-blue-600 text-white px-3 py-1 rounded"
+          className="bg-brand-600 text-white px-3 py-1 rounded"
           type="submit"
         >
           {editMode ? "Sauvegarder" : "Ajouter"}
         </button>
         {editMode && onCancel && (
           <button
-            className="bg-gray-200 px-2 py-1 rounded"
+            className="bg-slate-200 px-2 py-1 rounded"
             type="button"
             onClick={onCancel}
           >

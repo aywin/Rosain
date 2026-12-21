@@ -26,10 +26,10 @@ export default function FileInputList({ label, files, onChange }: Props) {
 
   return (
     <div className="flex flex-col gap-3 mt-4">
-      <label className="font-semibold text-gray-700">{label}</label>
+      <label className="font-semibold text-slate-700">{label}</label>
 
       {files.length === 0 && (
-        <p className="text-gray-500 italic text-sm">
+        <p className="text-slate-500 italic text-sm">
           Aucun fichier ajouté pour l’instant...
         </p>
       )}
@@ -37,7 +37,7 @@ export default function FileInputList({ label, files, onChange }: Props) {
       {files.map((file, i) => (
         <div
           key={i}
-          className="flex flex-col gap-1 p-2 border rounded bg-gray-50"
+          className="flex flex-col gap-1 p-2 border rounded bg-slate-50"
         >
           <div className="flex gap-2">
             <input
@@ -70,7 +70,7 @@ export default function FileInputList({ label, files, onChange }: Props) {
                   href={file}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-blue-600 hover:underline"
+                  className="text-brand-600 hover:underline"
                 >
                   Ouvrir le fichier
                 </a>
@@ -83,7 +83,7 @@ export default function FileInputList({ label, files, onChange }: Props) {
       <button
         type="button"
         onClick={addFile}
-        className="bg-green-500 text-white px-3 py-1 rounded hover:bg-green-600 self-start"
+        className="bg-leaf-500 text-white px-3 py-1 rounded hover:bg-leaf-600 self-start"
       >
         + Ajouter un fichier
       </button>

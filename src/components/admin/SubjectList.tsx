@@ -56,7 +56,7 @@ export default function SubjectList() {
                 <span className="font-medium">{s.name}</span>
                 <div>
                   <button
-                    className="text-blue-700 underline mr-2"
+                    className="text-brand-700 underline mr-2"
                     onClick={() => setEditing(s.id)}
                   >
                     Modifier

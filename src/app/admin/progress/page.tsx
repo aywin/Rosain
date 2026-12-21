@@ -83,9 +83,9 @@ export default function ProgressPage() {
   return (
     <div className="max-w-4xl mx-auto mt-10 p-6 bg-white rounded shadow">
       <h1 className="text-2xl font-bold mb-6">Progression des utilisateurs</h1>
-      <table className="w-full table-auto border border-gray-300">
+      <table className="w-full table-auto border border-slate-300">
         <thead>
-          <tr className="bg-gray-100">
+          <tr className="bg-slate-100">
             <th className="border px-4 py-2">Nom</th>
             <th className="border px-4 py-2">Prénom</th>
             <th className="border px-4 py-2">Cours</th>

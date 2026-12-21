@@ -112,9 +112,9 @@ export default function CourseSelector({
       </div>
 
       {/* Zone de sélection des cours */}
-      <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 bg-gray-50">
-        <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-3">
-          <FaBook className="text-blue-600" />
+      <div className="border-2 border-dashed border-slate-300 rounded-lg p-4 bg-slate-50">
+        <label className="flex items-center gap-2 text-sm font-semibold text-slate-700 mb-3">
+          <FaBook className="text-brand-600" />
           Cours associés {courseIds.length > 0 && `(${courseIds.length})`}
         </label>
 
@@ -124,14 +124,14 @@ export default function CourseSelector({
             {selectedCourses.map((course) => (
               <div
                 key={course.id}
-                className="flex items-center gap-2 bg-blue-100 text-blue-800 px-3 py-1.5 rounded-full border border-blue-300"
+                className="flex items-center gap-2 bg-brand-100 text-brand-800 px-3 py-1.5 rounded-full border border-brand-300"
               >
                 <span className="text-sm font-medium">{course.title}</span>
                 <button
                   type="button"
                   title="Retirer ce cours"
                   onClick={() => removeCourse(course.id)}
-                  className="hover:bg-blue-200 rounded-full p-0.5 transition"
+                  className="hover:bg-brand-200 rounded-full p-0.5 transition"
                 >
                   <FaTimes size={12} />
                 </button>
@@ -144,7 +144,7 @@ export default function CourseSelector({
         <div className="flex gap-2">
           <select
             title="Ajouter un cours"
-            className="border border-gray-300 px-3 py-2 rounded flex-1"
+            className="border border-slate-300 px-3 py-2 rounded flex-1"
             value=""
             onChange={(e) => { if (e.target.value) addCourse(e.target.value); }}
             disabled={filteredCourses.length === 0}
@@ -163,7 +163,7 @@ export default function CourseSelector({
         </div>
 
         {courseIds.length === 0 && (
-          <p className="text-sm text-gray-500 italic mt-3">
+          <p className="text-sm text-slate-500 italic mt-3">
             ℹ️ Sélectionnez au moins un cours pour cet exercice
           </p>
         )}

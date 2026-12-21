@@ -108,7 +108,7 @@ export default function AppExoManagerPage() {
                   onClick={() =>
                     setExpandedExoId(isExpanded ? null : exo.id)
                   }
-                  className="bg-gray-200 text-black px-3 py-1 rounded hover:bg-gray-300"
+                  className="bg-slate-200 text-black px-3 py-1 rounded hover:bg-slate-300"
                 >
                   {isExpanded ? "Réduire" : "Voir plus"}
                 </button>
@@ -140,7 +140,7 @@ export default function AppExoManagerPage() {
                         <li
                           key={oidx}
                           className={
-                            opt.isCorrect ? "font-bold text-green-600" : ""
+                            opt.isCorrect ? "font-bold text-leaf-700" : ""
                           }
                         >
                           {opt.text}

@@ -59,12 +59,11 @@ export default function QuizOverlay({
   };
 
   return (
-    <div className="absolute inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 p-4">
+    <div className="absolute inset-0 z-50 flex items-center justify-center bg-navy-950/80 p-4" role="dialog" aria-modal="true" aria-label="Quiz">
       <div className="w-full max-w-3xl max-h-[80vh] overflow-auto flex flex-col items-center
-                      bg-gradient-to-tr from-[#1B2A41]/80 via-[#0F766E]/50 to-[#FF9F43]/30 
-                      rounded-3xl shadow-2xl p-6 text-white animate-fade-in">
+                      rounded-2xl bg-navy-900 p-6 text-white shadow-2xl ring-1 ring-white/10">
         
-        <h3 className="text-3xl font-bold mb-6 text-center animate-pulse">🎯 Quiz !</h3>
+        <h3 className="mb-6 text-center text-2xl font-bold">Quiz</h3>
 
         {quiz.questions.map((q, qIndex) => (
           <div key={qIndex} className="mb-6 w-full">
@@ -76,11 +75,11 @@ export default function QuizOverlay({
                 let optionClass = "flex items-center gap-3 p-4 rounded-xl cursor-pointer transition-all border-2";
 
                 if (quizState === "answering") {
-                  optionClass += isSelected ? " bg-blue-600 border-blue-400" : " hover:bg-blue-500 border-gray-300";
+                  optionClass += isSelected ? " bg-brand-600 border-brand-400" : " border-white/20 hover:bg-white/10";
                 } else if (quizState === "correction") {
-                  if (isCorrect) optionClass += " bg-green-700 border-green-400";
+                  if (isCorrect) optionClass += " bg-leaf-700 border-leaf-400";
                   else if (isSelected && !isCorrect) optionClass += " bg-red-700 border-red-400";
-                  else optionClass += " bg-gray-800 border-gray-700";
+                  else optionClass += " bg-white/5 border-white/10";
                 }
 
                 return (
@@ -91,13 +90,13 @@ export default function QuizOverlay({
                         name={`q-${qIndex}`}
                         checked={isSelected}
                         onChange={() => onAnswerChange(qIndex, aIndex)}
-                        className="mr-3 w-5 h-5 accent-blue-400"
+                        className="mr-3 w-5 h-5 accent-brand-400"
                         disabled={quizState !== "answering"}
                       />
                     )}
                     {quizState !== "answering" && (
                       <span className="mr-2 text-lg">
-                        {isCorrect ? <FaCheckCircle className="text-green-300"/> :
+                        {isCorrect ? <FaCheckCircle className="text-leaf-300"/> :
                          isSelected ? <FaTimesCircle className="text-red-300"/> : null}
                       </span>
                     )}
@@ -113,20 +112,20 @@ export default function QuizOverlay({
         {quizState === "answering" && (
           <button
             className={`mt-4 px-6 py-3 rounded-xl font-bold text-white transition
-                        ${allAnswered ? "bg-gradient-to-r from-[#0F766E] to-[#FF9F43] hover:opacity-90" 
-                                     : "bg-gray-500 cursor-not-allowed"}`}
+                        ${allAnswered ? "bg-brand-600 hover:bg-brand-500 transition" 
+                                     : "bg-white/20 cursor-not-allowed"}`}
             onClick={handleValidation}
             disabled={!allAnswered}
           >
-            Valider ✅
+            Valider
           </button>
         )}
 
         {quizState === "success" && (
           <div className="text-center mt-4">
-            <p className="text-green-400 font-bold mb-3 text-xl animate-pulse">🎉 Bravo ! Toutes vos réponses sont correctes !</p>
+            <p className="text-leaf-300 font-bold mb-3 text-xl">Bravo, toutes vos réponses sont correctes !</p>
             <button
-              className="bg-gradient-to-r from-[#0F766E] to-[#FF9F43] px-6 py-3 rounded-xl font-semibold hover:opacity-90"
+              className="bg-brand-600 hover:bg-brand-500 px-6 py-3 rounded-xl font-semibold transition"
               onClick={handleContinue}
             >
               Continuer la vidéo →
@@ -136,19 +135,19 @@ export default function QuizOverlay({
 
         {quizState === "failed" && (
           <div className="text-center mt-4 flex flex-col items-center gap-3">
-            <p className="text-red-400 font-semibold text-lg">⚠️ Certaines réponses sont incorrectes.</p>
+            <p className="text-amber-300 font-semibold text-lg">Certaines réponses sont incorrectes.</p>
             <div className="flex gap-4 flex-wrap justify-center">
               <button
-                className="bg-yellow-500 px-5 py-2 rounded-xl font-semibold hover:bg-yellow-600"
+                className="border border-white/30 px-5 py-2 rounded-xl font-semibold hover:bg-white/10"
                 onClick={handleRetry}
               >
-                Recommencer 🔄
+                Recommencer
               </button>
               <button
-                className="bg-gradient-to-r from-[#0F766E] to-[#FF9F43] px-5 py-2 rounded-xl font-semibold hover:opacity-90"
+                className="bg-brand-600 hover:bg-brand-500 px-5 py-2 rounded-xl font-semibold transition"
                 onClick={handleShowCorrection}
               >
-                Voir le corrigé 📖
+                Voir le corrigé
               </button>
             </div>
           </div>
@@ -158,7 +157,7 @@ export default function QuizOverlay({
           <div className="text-center mt-4">
             <p className="mb-4 font-medium">Voici le corrigé :</p>
             <button
-              className="bg-gradient-to-r from-[#0F766E] to-[#FF9F43] px-6 py-2 rounded-xl font-semibold hover:opacity-90"
+              className="bg-brand-600 hover:bg-brand-500 px-6 py-2 rounded-xl font-semibold transition"
               onClick={handleContinue}
             >
               Continuer la vidéo →

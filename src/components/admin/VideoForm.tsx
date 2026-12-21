@@ -203,12 +203,12 @@ export default function VideoForm({ courses, onVideoAdded }: VideoFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6 mb-8 p-6 bg-white rounded-xl shadow-lg">
-      <h3 className="text-2xl font-bold text-gray-800">Ajouter une nouvelle vidéo</h3>
+      <h3 className="text-2xl font-bold text-slate-800">Ajouter une nouvelle vidéo</h3>
 
       <input
         type="text"
         placeholder="Titre de la vidéo"
-        className="border w-full p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="border w-full p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500"
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         required
@@ -217,7 +217,7 @@ export default function VideoForm({ courses, onVideoAdded }: VideoFormProps) {
       <input
         type="url"
         placeholder="Lien YouTube (ex: https://youtu.be/kWEFtcWl_xU)"
-        className="border w-full p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="border w-full p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500"
         value={url}
         onChange={(e) => setUrl(e.target.value)}
         required
@@ -226,7 +226,7 @@ export default function VideoForm({ courses, onVideoAdded }: VideoFormProps) {
       <select
         value={courseId}
         onChange={(e) => setCourseId(e.target.value)}
-        className="border w-full p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="border w-full p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500"
         required
       >
         <option value="">-- Choisir un cours --</option>
@@ -240,7 +240,7 @@ export default function VideoForm({ courses, onVideoAdded }: VideoFormProps) {
       <input
         type="number"
         placeholder="Ordre dans le cours"
-        className="border w-full p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="border w-full p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500"
         value={order}
         readOnly
       />
@@ -249,8 +249,8 @@ export default function VideoForm({ courses, onVideoAdded }: VideoFormProps) {
         type="submit"
         disabled={loading}
         className={`w-full py-3 rounded-lg font-semibold text-white transition ${loading
-          ? 'bg-gray-500 cursor-not-allowed'
-          : 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700'
+          ? 'bg-slate-500 cursor-not-allowed'
+          : 'bg-gradient-to-r from-brand-600 to-brand-600 hover:from-brand-700 hover:to-brand-700'
           }`}
       >
         {loading ? transcriptStatus || 'Traitement en cours...' : 'Ajouter la vidéo + Transcription MathJax'}
@@ -259,12 +259,12 @@ export default function VideoForm({ courses, onVideoAdded }: VideoFormProps) {
       {transcriptStatus && !loading && (
         <div
           className={`p-4 rounded-lg text-sm font-medium ${transcriptStatus.includes('✅')
-            ? 'bg-green-100 text-green-800 border border-green-300'
+            ? 'bg-leaf-100 text-leaf-800 border border-leaf-300'
             : transcriptStatus.includes('⚠️')
               ? 'bg-yellow-100 text-yellow-800 border border-yellow-300'
               : transcriptStatus.includes('❌')
                 ? 'bg-red-100 text-red-800 border border-red-300'
-                : 'bg-blue-100 text-blue-800'
+                : 'bg-brand-100 text-brand-800'
             }`}
         >
           {transcriptStatus}

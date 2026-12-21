@@ -164,7 +164,7 @@ export default function EditProfilePage() {
 
   if (loading)
     return (
-      <div className="flex items-center justify-center min-h-[calc(100dvh-4rem)] text-gray-600 animate-pulse">
+      <div className="flex items-center justify-center min-h-[calc(100dvh-4rem)] text-slate-600 animate-pulse">
         Chargement...
       </div>
     );
@@ -177,22 +177,22 @@ export default function EditProfilePage() {
     );
 
   return (
-    <div className="min-h-[calc(100dvh-4rem)] p-6 bg-gray-100 flex items-center justify-center">
+    <div className="min-h-[calc(100dvh-4rem)] p-6 bg-slate-100 flex items-center justify-center">
       <div className="bg-white w-full max-w-3xl rounded-lg shadow-lg p-8 space-y-6">
-        <h1 className="text-2xl font-bold text-gray-800 mb-4">
+        <h1 className="text-2xl font-bold text-slate-800 mb-4">
           Configuration du profil
         </h1>
 
         {error && <p className="text-red-500">{error}</p>}
         {success && (
-          <p className="text-green-600">Profil mis à jour avec succès !</p>
+          <p className="text-leaf-700">Profil mis à jour avec succès !</p>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Nom et prénom */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-gray-700 font-medium mb-1">
+              <label className="block text-slate-700 font-medium mb-1">
                 Prénom
               </label>
               <input
@@ -200,18 +200,18 @@ export default function EditProfilePage() {
                 name="prenom"
                 value={form.prenom}
                 onChange={handleChange}
-                className="w-full border px-3 py-2 rounded focus:ring focus:ring-blue-300"
+                className="w-full border px-3 py-2 rounded focus:ring focus:ring-brand-300"
                 required
               />
             </div>
             <div>
-              <label className="block text-gray-700 font-medium mb-1">Nom</label>
+              <label className="block text-slate-700 font-medium mb-1">Nom</label>
               <input
                 type="text"
                 name="nom"
                 value={form.nom}
                 onChange={handleChange}
-                className="w-full border px-3 py-2 rounded focus:ring focus:ring-blue-300"
+                className="w-full border px-3 py-2 rounded focus:ring focus:ring-brand-300"
                 required
               />
             </div>
@@ -219,13 +219,13 @@ export default function EditProfilePage() {
 
           {/* Email */}
           <div>
-            <label className="block text-gray-700 font-medium mb-1">Email</label>
+            <label className="block text-slate-700 font-medium mb-1">Email</label>
             <input
               type="email"
               name="email"
               value={form.email}
               onChange={handleChange}
-              className="w-full border px-3 py-2 rounded focus:ring focus:ring-blue-300"
+              className="w-full border px-3 py-2 rounded focus:ring focus:ring-brand-300"
               required
             />
           </div>
@@ -233,14 +233,14 @@ export default function EditProfilePage() {
           {/* Select niveau pour élève */}
           {userData.role === "eleve" && (
             <div>
-              <label className="block text-gray-700 font-medium mb-1">
+              <label className="block text-slate-700 font-medium mb-1">
                 Niveau
               </label>
               <select
                 name="level"
                 value={form.level}
                 onChange={handleChange}
-                className="w-full border px-3 py-2 rounded focus:ring focus:ring-blue-300"
+                className="w-full border px-3 py-2 rounded focus:ring focus:ring-brand-300"
                 required
               >
                 <option value="">-- Choisir un niveau --</option>
@@ -256,7 +256,7 @@ export default function EditProfilePage() {
           {/* École pour non-élèves */}
           {userData.role !== "eleve" && (
             <div>
-              <label className="block text-gray-700 font-medium mb-1">
+              <label className="block text-slate-700 font-medium mb-1">
                 École / Structure
               </label>
               <input
@@ -264,7 +264,7 @@ export default function EditProfilePage() {
                 name="id_ecole"
                 value={form.id_ecole}
                 onChange={handleChange}
-                className="w-full border px-3 py-2 rounded focus:ring focus:ring-blue-300"
+                className="w-full border px-3 py-2 rounded focus:ring focus:ring-brand-300"
               />
             </div>
           )}
@@ -274,7 +274,7 @@ export default function EditProfilePage() {
             <button
               type="submit"
               disabled={saving}
-              className="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 transition disabled:opacity-50"
+              className="btn btn-primary disabled:opacity-50"
             >
               {saving ? "Sauvegarde..." : "Enregistrer"}
             </button>
@@ -284,7 +284,7 @@ export default function EditProfilePage() {
         {/* Section pupils pour parents */}
         {userData.role === "parent" && (
           <div className="mt-8">
-            <h2 className="text-lg font-semibold text-gray-800 mb-3">
+            <h2 className="text-lg font-semibold text-slate-800 mb-3">
               Mes pupils
             </h2>
 
@@ -292,7 +292,7 @@ export default function EditProfilePage() {
               {(userData.pupils || []).map((pupil, idx) => (
                 <div
                   key={idx}
-                  className="flex items-center justify-between bg-gray-50 border p-2 rounded"
+                  className="flex items-center justify-between bg-slate-50 border p-2 rounded"
                 >
                   <span>{pupil}</span>
                   <button
@@ -311,11 +311,11 @@ export default function EditProfilePage() {
                 placeholder="Nom du pupil"
                 value={newPupil}
                 onChange={(e) => setNewPupil(e.target.value)}
-                className="flex-1 border px-3 py-2 rounded focus:ring focus:ring-blue-300"
+                className="flex-1 border px-3 py-2 rounded focus:ring focus:ring-brand-300"
               />
               <button
                 onClick={handleAddPupil}
-                className="bg-green-600 text-white px-4 rounded hover:bg-green-700"
+                className="bg-leaf-600 text-white px-4 rounded hover:bg-leaf-700"
               >
                 Ajouter
               </button>

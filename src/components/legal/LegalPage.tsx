@@ -16,8 +16,8 @@ export default function LegalPage({
       <h1 className="section-title mb-2">
         {title}
       </h1>
-      <p className="text-sm text-gray-500 mb-8">Dernière mise à jour : {updated}</p>
-      <div className="space-y-6 text-gray-700 leading-relaxed [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-navy-800 [&_h2]:mb-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-1 [&_a]:text-brand-700 [&_a]:underline">
+      <p className="text-sm text-slate-500 mb-8">Dernière mise à jour : {updated}</p>
+      <div className="space-y-6 text-slate-700 leading-relaxed [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-navy-800 [&_h2]:mb-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-1 [&_a]:text-brand-700 [&_a]:underline">
         {children}
       </div>
     </div>

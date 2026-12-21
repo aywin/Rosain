@@ -60,16 +60,16 @@ export default function MigratePage() {
             <button
                 onClick={migrate}
                 disabled={loading}
-                className="bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white px-6 py-3 rounded font-semibold"
+                className="bg-brand-600 hover:bg-brand-700 disabled:bg-slate-400 text-white px-6 py-3 rounded font-semibold"
             >
                 {loading ? "Migration..." : "Migrer"}
             </button>
 
             {status && (
-                <pre className="mt-4 p-4 bg-gray-100 rounded text-sm">{status}</pre>
+                <pre className="mt-4 p-4 bg-slate-100 rounded text-sm">{status}</pre>
             )}
 
-            <p className="mt-4 text-sm text-gray-600">
+            <p className="mt-4 text-sm text-slate-600">
                 💡 Supprimez cette page après migration
             </p>
         </div>

@@ -27,9 +27,9 @@ export default function CourseStats({
   const getStatusLabel = () => {
     switch (courseStatus?.status) {
       case "done":
-        return <span className="text-green-600 font-medium">Terminé</span>;
+        return <span className="text-leaf-700 font-medium">Terminé</span>;
       case "in_progress":
-        return <span className="text-blue-600 font-medium">En cours</span>;
+        return <span className="text-brand-600 font-medium">En cours</span>;
       default:
         return <span className="text-orange-600 font-medium">Non commencé</span>;
     }
@@ -43,10 +43,10 @@ export default function CourseStats({
       >
         {/* Infos cours */}
         <div className="flex items-center space-x-4">
-          <BookOpen className="h-6 w-6 text-blue-600" />
+          <BookOpen className="h-6 w-6 text-brand-600" />
           <div>
-            <h2 className="text-2xl font-semibold text-gray-800">{courseTitle}</h2>
-            <div className="flex flex-col sm:flex-row sm:space-x-6 text-sm text-gray-600">
+            <h2 className="text-2xl font-semibold text-slate-800">{courseTitle}</h2>
+            <div className="flex flex-col sm:flex-row sm:space-x-6 text-sm text-slate-600">
               <p>
                 Inscrit le :{" "}
                 {enrollment.date_inscription?.toDate().toLocaleDateString() || "N/A"}
@@ -60,13 +60,13 @@ export default function CourseStats({
         <div className="flex items-center space-x-6">
           {/* Progression vidéos */}
           <div className="text-right">
-            <p className="text-sm font-medium text-gray-600">Progression vidéos</p>
-            <p className="text-lg font-bold text-gray-800">
+            <p className="text-sm font-medium text-slate-600">Progression vidéos</p>
+            <p className="text-lg font-bold text-slate-800">
               {Number(videoPercent || 0).toFixed(0)}%
             </p>
-            <div className="mt-1 h-2 w-28 rounded-full bg-gray-200">
+            <div className="mt-1 h-2 w-28 rounded-full bg-slate-200">
               <div
-                className="h-2 rounded-full bg-green-500 transition-all"
+                className="h-2 rounded-full bg-leaf-500 transition-all"
                 style={{ width: `${videoPercent}%` }}
               />
             </div>
@@ -74,11 +74,11 @@ export default function CourseStats({
 
           {/* Moyenne quizzes */}
           <div className="text-right">
-            <p className="text-sm font-medium text-gray-600">Score quizzes</p>
-            <p className="text-lg font-bold text-gray-800">{quizAvg.toFixed(0)}%</p>
-            <div className="mt-1 h-2 w-28 rounded-full bg-gray-200">
+            <p className="text-sm font-medium text-slate-600">Score quizzes</p>
+            <p className="text-lg font-bold text-slate-800">{quizAvg.toFixed(0)}%</p>
+            <div className="mt-1 h-2 w-28 rounded-full bg-slate-200">
               <div
-                className="h-2 rounded-full bg-blue-500 transition-all"
+                className="h-2 rounded-full bg-brand-500 transition-all"
                 style={{ width: `${quizAvg}%` }}
               />
             </div>
@@ -86,9 +86,9 @@ export default function CourseStats({
 
           {/* Toggle */}
           {isOpen ? (
-            <ChevronUp className="h-6 w-6 text-gray-600" />
+            <ChevronUp className="h-6 w-6 text-slate-600" />
           ) : (
-            <ChevronDown className="h-6 w-6 text-gray-600" />
+            <ChevronDown className="h-6 w-6 text-slate-600" />
           )}
         </div>
       </div>

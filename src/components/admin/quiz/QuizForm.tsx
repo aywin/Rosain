@@ -126,7 +126,7 @@ export default function QuizForm({
           <button
             type="button"
             onClick={onCancel}
-            className="px-3 py-1 text-sm bg-gray-200 text-gray-700 rounded hover:bg-gray-300"
+            className="px-3 py-1 text-sm bg-slate-200 text-slate-700 rounded hover:bg-slate-300"
           >
             Annuler
           </button>
