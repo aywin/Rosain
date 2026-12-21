@@ -10,6 +10,7 @@ import StatsStrip from "@/components/home/StatsStrip";
 import Features from "@/components/home/Features";
 import HowItWorks from "@/components/home/HowItWorks";
 import CourseSection from "@/components/CourseSection";
+import SubjectChips from "@/components/home/SubjectChips";
 import Audiences from "@/components/home/Audiences";
 import FinalCta from "@/components/home/FinalCta";
 import OnboardingTour from "@/components/OnboardingTour";
@@ -36,10 +37,11 @@ export default function HomePage() {
       <OnboardingTour />
       <Hero loggedIn={loggedIn} dashHref={dashHref} />
       <StatsStrip />
+      <Audiences />
+      <SubjectChips />
       <Features />
       <HowItWorks />
       <CourseSection />
-      <Audiences />
       <FinalCta loggedIn={loggedIn} dashHref={dashHref} />
     </>
   );

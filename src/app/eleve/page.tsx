@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { auth, db } from "@/firebase";
@@ -346,28 +347,38 @@ export default function EleveDashboard() {
 
   // ── Render: Dashboard ───────────────────────────────────────────────────────
   const renderDashboard = () => (
-    <div className="max-w-2xl mx-auto px-4 py-8 space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-800">Bonjour{studentName ? `, ${studentName}` : ""}</h1>
-        <p className="text-slate-500 text-sm mt-1">Vos cours, devoirs et résultats</p>
+    <div className="max-w-4xl mx-auto px-4 py-8 md:px-8 space-y-8">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-navy-800 to-brand-800 px-6 py-7 text-white shadow-sm md:px-8">
+        <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
+        <div className="pointer-events-none absolute -bottom-12 right-24 h-28 w-28 rounded-full bg-white/10" />
+        <p className="relative text-xs font-bold uppercase tracking-widest text-brand-200">Mon espace élève</p>
+        <h1 className="relative mt-1 font-display text-2xl font-extrabold md:text-3xl">Bonjour{studentName ? `, ${studentName}` : ""}</h1>
+        <p className="relative mt-1 text-sm text-white/75">
+          {todoItems.length > 0
+            ? `Vous avez ${todoItems.length} travail${todoItems.length > 1 ? "x" : ""} à faire.`
+            : "Vos cours, devoirs et résultats au même endroit."}
+        </p>
+        <Link href="/mycourses" className="relative mt-4 inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-navy-800 transition hover:bg-brand-50">
+          Reprendre mes cours
+        </Link>
       </div>
 
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-brand-50 rounded-2xl p-4">
-          <p className="text-2xl font-bold text-brand-700">{assignments.length}</p>
+        <div className="bg-white border border-brand-100 shadow-sm rounded-2xl p-5">
+          <p className="text-3xl font-extrabold text-brand-700">{assignments.length}</p>
           <p className="text-xs text-slate-600">Travaux</p>
         </div>
-        <div className={`rounded-2xl p-4 ${todoItems.length > 0 ? "bg-brand-50" : "bg-slate-50"}`}>
-          <p className={`text-2xl font-bold ${todoItems.length > 0 ? "text-brand-600" : "text-slate-400"}`}>{todoItems.length}</p>
+        <div className={`rounded-2xl p-5 border shadow-sm ${todoItems.length > 0 ? "bg-white border-brand-200" : "bg-white border-slate-200"}`}>
+          <p className={`text-3xl font-extrabold ${todoItems.length > 0 ? "text-brand-600" : "text-slate-400"}`}>{todoItems.length}</p>
           <p className="text-xs text-slate-600">À faire</p>
         </div>
-        <div className="bg-amber-50 rounded-2xl p-4">
-          <p className="text-2xl font-bold text-amber-600">{assignments.filter(a => getStatus(a) === "submitted").length}</p>
+        <div className="bg-white border border-amber-100 shadow-sm rounded-2xl p-5">
+          <p className="text-3xl font-extrabold text-amber-600">{assignments.filter(a => getStatus(a) === "submitted").length}</p>
           <p className="text-xs text-slate-600">En attente</p>
         </div>
-        <div className="bg-leaf-50 rounded-2xl p-4">
-          <p className="text-2xl font-bold text-leaf-700">{correctedItems.length}</p>
+        <div className="bg-white border border-leaf-100 shadow-sm rounded-2xl p-5">
+          <p className="text-3xl font-extrabold text-leaf-700">{correctedItems.length}</p>
           <p className="text-xs text-slate-600">Corrigés</p>
         </div>
       </div>
@@ -471,7 +482,7 @@ export default function EleveDashboard() {
     if (drill.level === "types") {
       const types: AssignType[] = ["exercise", "devoir", "course"];
       return (
-        <div className="max-w-2xl mx-auto px-4 py-8 space-y-3">
+        <div className="max-w-4xl mx-auto px-4 py-8 md:px-8 space-y-3">
           <h2 className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-5">
             {tabType === "travaux" ? "Mes travaux" : tabType === "soumissions" ? "Mes soumissions" : "Mes résultats"}
           </h2>
@@ -504,7 +515,7 @@ export default function EleveDashboard() {
       const typeAssignments = filtered.filter(a => a.type === drill.selectedType);
       const teacherIds = [...new Set(typeAssignments.map(a => a.teacherId))];
       return (
-        <div className="max-w-2xl mx-auto px-4 py-8 space-y-3">
+        <div className="max-w-4xl mx-auto px-4 py-8 md:px-8 space-y-3">
           {/* Breadcrumb */}
           <button type="button" onClick={() => setDrill(tabType, { level: "types" })}
             className="flex items-center gap-1.5 text-sm text-brand-700 hover:text-brand-900 mb-5 transition">
@@ -543,7 +554,7 @@ export default function EleveDashboard() {
       const tasks = filtered.filter(a => a.type === drill.selectedType && a.teacherId === drill.selectedTeacherId);
       const teacherName = teacherMap[drill.selectedTeacherId] || "Professeur";
       return (
-        <div className="max-w-2xl mx-auto px-4 py-8 space-y-3">
+        <div className="max-w-4xl mx-auto px-4 py-8 md:px-8 space-y-3">
           {/* Breadcrumb */}
           <div className="flex items-center gap-1.5 text-sm mb-5 flex-wrap">
             <button type="button" onClick={() => setDrill(tabType, { level: "types" })}

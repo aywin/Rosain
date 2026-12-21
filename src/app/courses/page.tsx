@@ -55,6 +55,14 @@ export default function CoursesPage() {
     navyLight: "#E3EAF3",
   };
 
+  // Filtres pré-remplis depuis l'URL (?matiere=…&niveau=…&gratuits=1)
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    setSubjectFilter(q.get("matiere") || "");
+    setLevelFilter(q.get("niveau") || "");
+    setFreeOnly(q.get("gratuits") === "1");
+  }, []);
+
   useEffect(() => {
     const unsubscribe = auth.onAuthStateChanged((user) => {
       if (user) setUserId(user.uid);

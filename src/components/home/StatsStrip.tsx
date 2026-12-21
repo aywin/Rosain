@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { BookOpen, Layers, Library, Sparkles } from "lucide-react";
 import { collection, getCountFromServer } from "firebase/firestore";
 import { db } from "@/firebase";
 
@@ -17,17 +18,18 @@ export default function StatsStrip() {
   }, []);
 
   const items = [
-    { value: counts?.courses, label: "cours disponibles" },
-    { value: counts?.levels, label: "niveaux" },
-    { value: counts?.subjects, label: "matières" },
-    { value: "24h/24", label: "assistant IA" },
+    { icon: Library, value: counts?.courses, label: "cours disponibles" },
+    { icon: Layers, value: counts?.levels, label: "niveaux" },
+    { icon: BookOpen, value: counts?.subjects, label: "matières" },
+    { icon: Sparkles, value: "24h/24", label: "assistant IA" },
   ];
 
   return (
     <section className="border-b border-slate-200 bg-white">
       <div className="container-page grid grid-cols-2 gap-y-6 py-8 md:grid-cols-4">
         {items.map((it) => (
-          <div key={it.label} className="text-center md:border-r md:border-slate-200 md:last:border-r-0">
+          <div key={it.label} className="flex flex-col items-center text-center md:border-r md:border-slate-200 md:last:border-r-0">
+            <it.icon size={22} className="mb-2 text-brand-600" />
             <p className="font-display text-3xl font-extrabold text-navy-800">
               {it.value === undefined ? <span className="inline-block h-8 w-12 animate-pulse rounded bg-slate-100" /> : it.value}
             </p>

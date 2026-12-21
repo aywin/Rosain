@@ -29,7 +29,7 @@ import { onAuthStateChanged, signOut } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { isTeacher, isSuperAdmin, isStudent, isParent } from "@/utils/roles";
 
-type NavLeaf = { label: string; href: string; icon: React.ReactNode };
+type NavLeaf = { label: string; href: string; icon: React.ReactNode; desc?: string };
 type NavGroup = { id: string; label: string; icon: React.ReactNode; items: NavLeaf[] };
 type NavEntry = ({ kind: "link" } & NavLeaf) | ({ kind: "group" } & NavGroup);
 
@@ -122,10 +122,10 @@ export default function Header() {
         label: "Explorer",
         icon: <Library size={18} />,
         items: [
-          { label: "Tous les cours", href: "/courses", icon: <BookOpen size={16} /> },
-          { label: "Exercices corrigés", href: "/exercices", icon: <FileEdit size={16} /> },
-          { label: "Exercices interactifs", href: "/app-exo", icon: <ListChecks size={16} /> },
-          { label: "Lecteur PDF", href: "/pdf", icon: <FileText size={16} /> },
+          { label: "Tous les cours", href: "/courses", icon: <BookOpen size={16} />, desc: "Le catalogue par niveau et matière" },
+          { label: "Exercices corrigés", href: "/exercices", icon: <FileEdit size={16} />, desc: "S'entraîner avec les corrections" },
+          { label: "Exercices interactifs", href: "/app-exo", icon: <ListChecks size={16} />, desc: "Quiz notés instantanément" },
+          { label: "Lecteur PDF", href: "/pdf", icon: <FileText size={16} />, desc: "Lire et annoter vos documents" },
         ],
       },
       ...(user
@@ -213,7 +213,7 @@ export default function Header() {
                   </button>
 
                   {openDropdown === entry.id && (
-                    <div role="menu" className="absolute left-0 top-full w-60 pt-1">
+                    <div role="menu" className="absolute left-0 top-full w-72 pt-1">
                       <div className="rounded-xl border border-slate-200 bg-white py-2 shadow-lg">
                         {entry.items.map((item) => (
                           <Link
@@ -221,14 +221,17 @@ export default function Header() {
                             href={item.href}
                             role="menuitem"
                             aria-current={isActive(pathname, item.href) ? "page" : undefined}
-                            className={`flex items-center gap-3 px-4 py-2 text-sm transition-colors ${
+                            className={`mx-1.5 flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
                               isActive(pathname, item.href)
                                 ? "bg-brand-50 font-semibold text-brand-800"
                                 : "text-slate-700 hover:bg-slate-50"
                             }`}
                           >
-                            {item.icon}
-                            {item.label}
+                            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-700">{item.icon}</span>
+                            <span className="min-w-0">
+                              <span className="block font-semibold">{item.label}</span>
+                              {item.desc && <span className="block truncate text-xs font-normal text-slate-500">{item.desc}</span>}
+                            </span>
                           </Link>
                         ))}
                       </div>
