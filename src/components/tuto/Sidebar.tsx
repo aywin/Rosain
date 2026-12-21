@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import { FaTimes, FaVideo, FaFileAlt, FaCheckCircle, FaClock, FaPlayCircle } from "react-icons/fa";
+import { FaTimes, FaCheck, FaPlay, FaPen } from "react-icons/fa";
 
 interface ContentItem {
   id: string;
@@ -28,140 +28,110 @@ export default function Sidebar({
   onClose,
 }: SidebarProps) {
   const activeRef = useRef<HTMLLIElement | null>(null);
-  // Garde l'élément en cours visible dans la liste (long cours, changement via « Suivant »).
+  // Garde l'étape en cours visible dans la liste (long cours, passage via « Suivant »).
   useEffect(() => {
     activeRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [current]);
 
   const completedCount = content.filter((item) => completedIds.has(item.id)).length;
-  const progressPct =
-    content.length > 0 ? Math.round((completedCount / content.length) * 100) : 0;
+  const progressPct = content.length > 0 ? Math.round((completedCount / content.length) * 100) : 0;
+  const videos = content.filter((c) => c.type === "video").length;
+  const exos = content.length - videos;
 
   return (
-    <div
+    <aside
+      aria-label="Contenu du cours"
       className={`
-        fixed lg:static top-16 lg:top-auto left-0 h-[calc(100dvh-4rem)] lg:h-full z-30
-        transform transition-transform duration-300 ease-in-out
-        ${isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
-        bg-white border-r border-slate-200 w-72 flex flex-col shadow-xl lg:shadow-none
+        fixed left-0 top-16 z-30 flex h-[calc(100dvh-4rem)] w-[19.5rem] flex-col
+        border-r border-slate-200 bg-white shadow-xl transition-transform duration-300 ease-in-out
+        lg:static lg:top-auto lg:z-auto lg:h-full lg:translate-x-0 lg:shadow-none
+        ${isOpen ? "translate-x-0" : "-translate-x-full"}
       `}
     >
-      {/* Header */}
-      <div className="flex justify-between items-center px-4 py-3.5 border-b bg-slate-50 flex-shrink-0">
-        <div>
-          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">
-            Cours
-          </p>
-          <h2 className="text-sm font-bold text-slate-800">Contenu du cours</h2>
+      {/* En-tête : où j'en suis */}
+      <div className="flex-shrink-0 border-b border-slate-200 bg-gradient-to-b from-brand-50 to-white px-5 pb-3 pt-4">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="eyebrow">Contenu du cours</p>
+            <p className="mt-1 text-sm text-slate-600">
+              {videos} vidéo{videos > 1 ? "s" : ""}
+              {exos > 0 && <> · {exos} exercice{exos > 1 ? "s" : ""}</>}
+            </p>
+          </div>
+          <button
+            onClick={onClose}
+            className="-mr-1 -mt-1 rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 lg:hidden"
+            aria-label="Fermer le sommaire"
+          >
+            <FaTimes className="h-4 w-4" />
+          </button>
         </div>
-        <button
-          onClick={onClose}
-          className="lg:hidden p-1.5 hover:bg-slate-200 rounded-lg transition text-slate-500"
-          aria-label="Fermer"
-        >
-          <FaTimes className="w-4 h-4" />
-        </button>
+
+        <div className="mt-3 flex items-baseline justify-between">
+          <span className="text-xs font-semibold text-slate-500">Votre progression</span>
+          <span className="text-sm font-extrabold text-brand-700">{progressPct}%</span>
+        </div>
+        <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-valuenow={progressPct} aria-valuemin={0} aria-valuemax={100}>
+          <div className="h-full rounded-full bg-gradient-to-r from-brand-500 to-brand-700 transition-all duration-500" style={{ width: `${progressPct}%` }} />
+        </div>
+        <p className="mt-1.5 text-xs text-slate-500">
+          {completedCount} sur {content.length} étape{content.length > 1 ? "s" : ""} terminée{completedCount > 1 ? "s" : ""}
+        </p>
       </div>
 
-      {/* Liste */}
-      <ul className="flex-1 overflow-y-auto py-1 px-0">
+      {/* Étapes : une ligne verticale relie les pastilles */}
+      <ul className="flex-1 overflow-y-auto py-3">
         {content.map((item, index) => {
           const isActive = current === index;
           const isCompleted = completedIds.has(item.id);
+          const isLast = index === content.length - 1;
 
           return (
-            <li key={item.id} ref={isActive ? activeRef : undefined} className="border-b border-slate-100 last:border-0">
+            <li key={item.id} ref={isActive ? activeRef : undefined} className="relative">
+              {!isLast && <span className="absolute left-[2.0625rem] top-[2.6rem] bottom-[-0.5rem] w-px bg-slate-200" aria-hidden="true" />}
               <button
                 onClick={() => setCurrent(index)}
-                aria-current={isActive ? "true" : undefined}
-                className={`
-                  w-full text-left px-4 py-3 transition-all duration-150
-                  flex items-start gap-3 group
-                  ${isActive
-                    ? "bg-brand-50 border-l-[3px] border-brand-700"
-                    : "border-l-[3px] border-transparent hover:bg-slate-50"
-                  }
-                `}
+                aria-current={isActive ? "step" : undefined}
+                className={`group relative flex w-full items-start gap-3 px-5 py-3 text-left transition-colors ${
+                  isActive ? "bg-brand-50" : "hover:bg-slate-50"
+                }`}
               >
-                {/* 
-                  Icône — alignée sur la première ligne du titre grâce à items-start
-                  + mt-0.5 pour coller au cap-height du texte
-                */}
-                <div className="flex-shrink-0 mt-0.5">
-                  {isCompleted ? (
-                    // ⚡ Coche toujours visible si complété, même si l'item est actif
-                    <FaCheckCircle
-                      className={`w-4 h-4 ${isActive ? "text-brand-700" : "text-brand-500"}`}
-                    />
-                  ) : item.type === "video" ? (
-                    <FaPlayCircle
-                      className={`w-4 h-4 ${isActive ? "text-brand-700" : "text-slate-400 group-hover:text-brand-600"} transition-colors`}
-                    />
-                  ) : (
-                    <FaFileAlt
-                      className={`w-4 h-4 ${isActive ? "text-brand-700" : "text-slate-400 group-hover:text-leaf-700"} transition-colors`}
-                    />
-                  )}
-                </div>
+                {isActive && <span className="absolute inset-y-0 left-0 w-1 rounded-r bg-brand-700" aria-hidden="true" />}
 
-                {/* Texte : titre en haut, type en bas */}
-                <div className="flex-1 min-w-0">
-                  {/* Titre */}
-                  <p
-                    className={`
-                      text-xs leading-snug line-clamp-2
-                      ${isActive
-                        ? "font-semibold text-brand-900"
-                        : isCompleted
-                          ? "text-slate-400"
-                          : "text-slate-800 group-hover:text-slate-900"
-                      }
-                    `}
+                <span
+                  className={`relative z-10 mt-0.5 grid h-7 w-7 flex-shrink-0 place-items-center rounded-full text-xs font-bold transition ${
+                    isCompleted
+                      ? "bg-brand-700 text-white"
+                      : isActive
+                        ? "bg-white text-brand-700 ring-2 ring-brand-700"
+                        : "bg-white text-slate-500 ring-1 ring-slate-300 group-hover:ring-brand-400"
+                  }`}
+                >
+                  {isCompleted ? <FaCheck className="h-3 w-3" /> : isActive ? (item.type === "video" ? <FaPlay className="ml-0.5 h-2.5 w-2.5" /> : <FaPen className="h-2.5 w-2.5" />) : index + 1}
+                </span>
+
+                <span className="min-w-0 flex-1">
+                  <span
+                    className={`line-clamp-2 text-sm leading-snug ${
+                      isActive ? "font-bold text-navy-800" : isCompleted ? "text-slate-500" : "font-medium text-slate-700 group-hover:text-navy-800"
+                    }`}
                   >
                     {item.title}
-                  </p>
-                  {/* Type — sous le titre */}
-                  <div className="flex items-center gap-1.5 mt-1">
-                    <span
-                      className={`
-                        text-[10px] font-medium uppercase tracking-wide
-                        ${item.type === "video"
-                          ? isCompleted ? "text-brand-400" : "text-brand-600"
-                          : isCompleted ? "text-amber-400" : "text-amber-600"
-                        }
-                      `}
-                    >
-                      {item.type === "video" ? "Vidéo" : "Exercice"}
-                    </span>
-                    {isActive && (
-                      <FaClock className="w-2.5 h-2.5 text-brand-500 animate-pulse" />
+                  </span>
+                  <span className="mt-1 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide">
+                    {item.type === "video" ? (
+                      <span className="inline-flex items-center gap-1 text-brand-700"><FaPlay className="h-2 w-2" /> Vidéo</span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 text-amber-700"><FaPen className="h-2 w-2" /> Exercice</span>
                     )}
-                  </div>
-                </div>
+                    {isCompleted && <span className="font-medium normal-case tracking-normal text-slate-400">· terminé</span>}
+                  </span>
+                </span>
               </button>
             </li>
           );
         })}
       </ul>
-
-      {/* Footer progression */}
-      <div className="px-4 py-3 border-t bg-slate-50 flex-shrink-0">
-        <div className="flex items-center justify-between mb-1.5">
-          <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">
-            Progression
-          </span>
-          <span className="text-[11px] font-bold text-brand-700">{progressPct}%</span>
-        </div>
-        <div className="w-full bg-slate-200 h-1.5 overflow-hidden rounded-full">
-          <div
-            className="bg-brand-600 h-full transition-all duration-500"
-            style={{ width: `${progressPct}%` }}
-          />
-        </div>
-        <p className="text-[10px] text-slate-400 mt-1.5">
-          {completedCount}/{content.length} étape{completedCount > 1 ? "s" : ""} complétée{completedCount > 1 ? "s" : ""}
-        </p>
-      </div>
-    </div>
+    </aside>
   );
 }

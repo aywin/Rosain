@@ -430,12 +430,6 @@ export default function VideoPlayer({
 
   return (
     <div className="relative mx-auto flex w-full max-w-5xl flex-col">
-      {/* Titre */}
-      <div className="mb-4 md:mb-5">
-        <span className="badge bg-brand-100 text-brand-800">Vidéo</span>
-        <h2 className="mt-2 text-xl font-extrabold leading-tight text-navy-800 md:text-3xl">{title}</h2>
-      </div>
-
       {error ? (
         <p className="text-red-600 bg-red-50 px-4 py-3 rounded-lg border border-red-200">
           {error}
@@ -501,11 +495,17 @@ export default function VideoPlayer({
             </div>
           )}
 
-          {/* ── Assistant ── */}
-          <button onClick={onAssistantClick} className="btn btn-primary mt-4 self-end md:mt-5">
-            <FaRobot className="text-base" />
-            Ouvrir l'assistant IA
-          </button>
+          {/* ── Titre et actions, sous la vidéo ── */}
+          <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div className="min-w-0">
+              <span className="badge bg-brand-100 text-brand-800">Vidéo</span>
+              <h2 className="mt-2 text-xl font-extrabold leading-tight text-navy-800 md:text-2xl">{title}</h2>
+            </div>
+            <button onClick={onAssistantClick} className="btn btn-primary flex-shrink-0">
+              <FaRobot className="text-base" />
+              Poser une question à l'IA
+            </button>
+          </div>
 
           <VideoTranscript
             transcript={transcript}

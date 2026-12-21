@@ -57,30 +57,28 @@ const TranscriptSegmentItem = memo(({
 
   return (
     <div
+      role="button"
+      tabIndex={0}
       onClick={() => onSeek?.(segment.start)}
-      className={`
-        flex gap-3 p-3 rounded-lg transition-all cursor-pointer
-        ${isActive
-          ? 'bg-brand-100 border-l-4 border-brand-600 shadow-md'
-          : 'hover:bg-slate-100'
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onSeek?.(segment.start);
         }
-      `}
+      }}
+      className={`flex cursor-pointer items-start gap-3 rounded-lg px-3 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
+        isActive ? "bg-brand-50 ring-1 ring-brand-200" : "hover:bg-slate-50"
+      }`}
     >
       <span
-        className={`
-          text-sm font-mono shrink-0 mt-0.5
-          ${isActive ? 'text-brand-700 font-semibold' : 'text-slate-500'}
-        `}
+        className={`mt-0.5 shrink-0 rounded-md px-1.5 py-0.5 font-mono text-xs tabular-nums ${
+          isActive ? "bg-brand-700 text-white" : "bg-slate-100 text-slate-500"
+        }`}
       >
         {formatTime(segment.start)}
       </span>
 
-      <div
-        className={`
-          text-sm leading-relaxed flex-1
-          ${isActive ? 'text-slate-900 font-medium' : 'text-slate-700'}
-        `}
-      >
+      <div className={`flex-1 text-sm leading-relaxed ${isActive ? "font-medium text-navy-800" : "text-slate-700"}`}>
         {renderSegmentText(segment.text)}
       </div>
     </div>
@@ -155,44 +153,17 @@ export default function VideoTranscript({
   }
 
   return (
-    <div className="card mb-8 mt-6 w-full overflow-hidden">
-      <div className="bg-slate-50 border-b px-6 py-3">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="font-semibold text-lg text-slate-800">
-              Transcription de la vidéo
-            </h2>
-            <p className="text-sm text-slate-600 mt-1">
-              Cliquez sur un segment pour avancer dans la vidéo
-            </p>
-          </div>
-
-          <div className="flex gap-2 items-center">
-            {language && (
-              <span className="text-sm px-2 py-1 bg-brand-100 text-brand-800 rounded">
-                {getLanguageFlag(language)} {language.toUpperCase()}
-              </span>
-            )}
-            {isGenerated !== undefined && (
-              <span
-                className={`text-xs px-2 py-1 rounded ${isGenerated
-                  ? 'bg-yellow-100 text-yellow-800'
-                  : 'bg-leaf-100 text-leaf-800'
-                  }`}
-              >
-                {isGenerated ? '🤖 Auto' : '✍️ Manuelle'}
-              </span>
-            )}
-            {isMathJaxFormatted && (
-              <span className="text-xs px-2 py-1 bg-brand-100 text-brand-800 rounded">
-                📐 MathJax
-              </span>
-            )}
-          </div>
+    <div className="card mb-4 mt-5 w-full overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5">
+        <div role="tablist" className="flex gap-6">
+          <span role="tab" aria-selected="true" className="-mb-px border-b-2 border-brand-700 py-3 text-sm font-bold text-brand-800">
+            Transcription
+          </span>
         </div>
+        <p className="py-3 text-xs text-slate-500">Cliquez sur un passage pour y aller dans la vidéo</p>
       </div>
 
-      <div className="max-h-64 overflow-y-auto p-6 space-y-3">
+      <div className="max-h-72 space-y-1 overflow-y-auto p-3 md:p-4">
         {transcript.map((segment, index) => (
           <TranscriptSegmentItem
             key={index}

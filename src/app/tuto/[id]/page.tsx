@@ -18,6 +18,7 @@ import {
 } from "firebase/firestore";
 import { mapCourseWithNamesAuto } from "@/utils/mapCourse";
 import { freeCourseIds } from "@/utils/freeCourses";
+import { buildCourseContent, type ContentItem, type CourseVideo, type CourseExo } from "@/lib/courseContent";
 
 import Sidebar from "@/components/tuto/Sidebar";
 import CourseHeader from "@/components/tuto/CourseHeader";
@@ -32,23 +33,8 @@ interface TranscriptSegment {
   text: string;
 }
 
-interface Video {
-  id: string;
-  title: string;
-  url: string;
-  order?: number;
-  quizzes?: any[];
-}
-
-interface AppExo {
-  id: string;
-  title: string;
-  videoAfter: string;
-}
-
-type ContentItem =
-  | ({ type: "video" } & Video)
-  | ({ type: "exo" } & AppExo);
+type Video = CourseVideo;
+type AppExo = CourseExo;
 
 // ⚡ Seuil de complétion : 90% de la vidéo regardée
 const COMPLETION_THRESHOLD = 0.9;
@@ -179,27 +165,20 @@ export default function TutoPage() {
           if (Object.keys(newTranscripts).length > 0) setTranscripts(newTranscripts);
         }
 
-        const vids: Video[] = videoSnap.docs
-          .map((d) => ({
-            id: d.id,
-            title: d.data().title,
-            url: d.data().url,
-            order: d.data().order ?? 0,
-            quizzes: quizzesMap.get(d.id) || [],
-          }))
-          .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-
-        setVideos(vids);
-        setVideoIds(vids.map((v) => v.id));
-        setExoIds(loadedExoIds);
-
+        const vids: Video[] = videoSnap.docs.map((d) => ({
+          id: d.id,
+          title: d.data().title,
+          url: d.data().url,
+          order: d.data().order ?? 0,
+          quizzes: quizzesMap.get(d.id) || [],
+        }));
         const exos: AppExo[] = exoSnap.docs.map((d) => ({ id: d.id, ...(d.data() as any) }));
-        const merged: ContentItem[] = [];
-        vids.forEach((video) => {
-          merged.push({ type: "video", ...video });
-          exos.filter((e) => e.videoAfter === video.id)
-            .forEach((exo) => merged.push({ type: "exo", ...exo }));
-        });
+        const merged: ContentItem[] = buildCourseContent(vids, exos);
+        const sortedVids = merged.filter((c) => c.type === "video") as Video[];
+
+        setVideos(sortedVids);
+        setVideoIds(sortedVids.map((v) => v.id));
+        setExoIds(loadedExoIds);
 
         setContent(merged);
         // Reprend à l'élément indiqué dans l'URL (?v=...) pour survivre à un rafraîchissement.
@@ -349,6 +328,7 @@ export default function TutoPage() {
     );
 
   const currentItem = current !== null ? content[current] : null;
+  const progressPct = content.length > 0 ? Math.round((content.filter((c) => completedIds.has(c.id)).length / content.length) * 100) : 0;
 
   return (
     <div className="relative flex h-[calc(100dvh-4rem)] w-full overflow-hidden">
@@ -369,15 +349,23 @@ export default function TutoPage() {
         <div className="fixed inset-0 bg-black/30 z-20 lg:hidden" onClick={() => setSidebarOpen(false)} />
       )}
 
-      <div className="relative flex flex-1 flex-col overflow-y-auto bg-gradient-to-b from-brand-50/60 via-slate-50 to-slate-50">
+      <div className="flex min-w-0 flex-1 flex-col">
         <CourseHeader
           courseId={courseId}
           titre={course.titre}
           niveau={course.niveau}
+          matiere={course.matiere}
+          progressPct={progressPct}
+          step={(current ?? 0) + 1}
+          total={content.length}
           onToggleSidebar={() => setSidebarOpen((v) => !v)}
+          onPrev={current !== null && current > 0 ? () => setCurrent(current - 1) : undefined}
+          onNext={current !== null && current + 1 < content.length ? () => setCurrent(current + 1) : undefined}
         />
 
-        <div className="flex flex-1 flex-col px-4 py-5 md:px-8 md:py-6">
+        <div className="flex-1 overflow-y-auto bg-slate-50">
+
+        <div className="mx-auto w-full max-w-5xl px-4 py-6 md:px-8 md:py-8">
           {currentItem ? (
             currentItem.type === "video" ? (
               <VideoPlayer
@@ -407,8 +395,9 @@ export default function TutoPage() {
               />
             )
           ) : (
-            <div className="text-slate-800 mt-12 text-lg">Veuillez sélectionner un élément.</div>
+            <div className="mt-12 text-lg text-slate-800">Veuillez sélectionner un élément.</div>
           )}
+        </div>
         </div>
       </div>
 

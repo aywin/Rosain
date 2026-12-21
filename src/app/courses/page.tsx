@@ -14,12 +14,15 @@ import { notify } from "@/lib/notify";
 import { db, auth } from "@/firebase";
 import { loadLevelsAndSubjects, mapCourseWithNamesSync } from "@/utils/mapCourse";
 import CourseCard from "@/components/course/CourseCard";
+import { freeCourseIds } from "@/utils/freeCourses";
 import {
   FaChevronDown,
   FaChevronUp,
   FaGraduationCap,
   FaBook,
-  FaSpinner
+  FaSpinner,
+  FaSearch,
+  FaUnlock,
 } from "react-icons/fa";
 
 interface CourseWithStatus {
@@ -40,6 +43,10 @@ export default function CoursesPage() {
   const [loading, setLoading] = useState(true);
   const [userId, setUserId] = useState<string | null>(null);
   const [showMore, setShowMore] = useState<Record<string, boolean>>({});
+  const [search, setSearch] = useState("");
+  const [levelFilter, setLevelFilter] = useState("");
+  const [subjectFilter, setSubjectFilter] = useState("");
+  const [freeOnly, setFreeOnly] = useState(false);
 
   const colors = {
     green: "#0F766E",
@@ -161,106 +168,134 @@ export default function CoursesPage() {
     );
   }
 
+  const levels = Array.from(new Set(courses.map((c) => c.niveau)));
+  const subjects = Array.from(new Set(courses.filter((c) => !levelFilter || c.niveau === levelFilter).map((c) => c.matiere)));
+  const q = search.trim().toLowerCase();
+
+  const filtered = courses.filter(
+    (c) =>
+      (!levelFilter || c.niveau === levelFilter) &&
+      (!subjectFilter || c.matiere === subjectFilter) &&
+      (!freeOnly || freeCourseIds.includes(c.id)) &&
+      (!q || c.titre.toLowerCase().includes(q) || c.matiere.toLowerCase().includes(q))
+  );
+
   const grouped: Record<string, Record<string, CourseWithStatus[]>> = {};
-  courses.forEach((c) => {
+  filtered.forEach((c) => {
     if (!grouped[c.niveau]) grouped[c.niveau] = {};
     if (!grouped[c.niveau][c.matiere]) grouped[c.niveau][c.matiere] = [];
     grouped[c.niveau][c.matiere].push(c);
   });
 
+  const freeCount = courses.filter((c) => freeCourseIds.includes(c.id)).length;
+  const filtersActive = !!(levelFilter || subjectFilter || freeOnly || q);
+  const resetFilters = () => { setSearch(""); setLevelFilter(""); setSubjectFilter(""); setFreeOnly(false); };
+
+  const pill = (active: boolean) =>
+    `inline-flex flex-shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition ${
+      active ? "border-brand-700 bg-brand-700 text-white shadow-sm" : "border-slate-200 bg-white text-slate-700 hover:border-brand-300 hover:bg-brand-50"
+    }`;
+
   return (
     <div className="min-h-[calc(100dvh-4rem)] bg-slate-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
-        {/* Header */}
-        <div className="text-center mb-12">
-          <h1 className="text-4xl md:text-5xl font-extrabold text-slate-900 mb-4">
-            Catalogue de cours
-          </h1>
-          <p className="text-lg text-slate-600 max-w-2xl mx-auto">
-            Découvrez tous nos cours organisés par niveau et matière
+      {/* ── Bandeau ── */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-navy-900 via-navy-800 to-brand-800 text-white">
+        <div className="pointer-events-none absolute inset-0 opacity-40" style={{ backgroundImage: "radial-gradient(circle at 85% 20%, rgba(45,212,191,.25), transparent 45%), radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px)", backgroundSize: "auto, 22px 22px" }} />
+        <div className="container-page relative py-12 md:py-16">
+          <p className="eyebrow !text-brand-300">Catalogue</p>
+          <h1 className="mt-2 text-3xl font-extrabold md:text-5xl">Trouvez le cours qu'il vous faut</h1>
+          <p className="mt-3 max-w-2xl text-lg text-white/80">
+            {courses.length} cours organisés par niveau et par matière, dont {freeCount} gratuits.
           </p>
+          <div className="relative mt-7 max-w-xl">
+            <FaSearch className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Rechercher un cours ou une matière…"
+              aria-label="Rechercher un cours"
+              className="w-full rounded-xl border-0 bg-white py-3.5 pl-11 pr-4 text-slate-900 shadow-lg outline-none ring-2 ring-transparent placeholder:text-slate-400 focus:ring-brand-400"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* ── Filtres : restent visibles pendant le défilement ── */}
+      <div className="sticky top-16 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
+        <div className="container-page space-y-3 py-3">
+          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="Filtrer par niveau">
+            <button onClick={() => { setLevelFilter(""); setSubjectFilter(""); }} className={pill(!levelFilter)}>Tous les niveaux</button>
+            {levels.map((l) => (
+              <button key={l} onClick={() => { setLevelFilter(l); setSubjectFilter(""); }} className={pill(levelFilter === l)}>
+                <FaGraduationCap /> {l}
+              </button>
+            ))}
+          </div>
+          <div className="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="Filtrer par matière">
+            <button onClick={() => setFreeOnly((v) => !v)} aria-pressed={freeOnly} className={pill(freeOnly)}>
+              <FaUnlock size={11} /> Gratuits
+            </button>
+            <span className="mx-1 h-5 w-px flex-shrink-0 bg-slate-200" aria-hidden="true" />
+            <button onClick={() => setSubjectFilter("")} className={pill(!subjectFilter)}>Toutes les matières</button>
+            {subjects.map((m) => (
+              <button key={m} onClick={() => setSubjectFilter(m)} className={pill(subjectFilter === m)}>
+                <FaBook size={11} /> {m}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="container-page py-8 md:py-10">
+        <div className="mb-6 flex items-center justify-between gap-3">
+          <p className="text-sm font-medium text-slate-600" aria-live="polite">
+            {filtered.length} cours{filtersActive ? " correspondent à votre recherche" : ""}
+          </p>
+          {filtersActive && (
+            <button onClick={resetFilters} className="text-sm font-semibold text-brand-700 hover:underline">Réinitialiser les filtres</button>
+          )}
         </div>
 
-        {/* Cours par niveau */}
+        {filtered.length === 0 && (
+          <div className="card mx-auto max-w-md p-10 text-center">
+            <FaSearch className="mx-auto mb-4 text-3xl text-slate-300" />
+            <h2 className="text-lg font-bold text-navy-800">Aucun cours trouvé</h2>
+            <p className="mt-2 text-slate-600">Essayez d'autres mots-clés ou retirez un filtre.</p>
+            <button onClick={resetFilters} className="btn btn-primary mt-5">Réinitialiser les filtres</button>
+          </div>
+        )}
+
         {Object.entries(grouped).map(([niveau, matieres]) => (
-          <section key={niveau} className="mb-16">
-            {/* En-tête niveau */}
-            <div className="flex items-center gap-4 mb-8">
-              <div
-                className="flex items-center gap-3 text-white px-6 py-3 rounded-lg shadow-md"
-                style={{ backgroundColor: colors.navy }}
-              >
-                <FaGraduationCap className="text-2xl" />
-                <h2 className="text-2xl md:text-3xl font-bold">{niveau}</h2>
-              </div>
-              <div className="flex-1 h-0.5 bg-slate-300 rounded-full" />
-            </div>
+          <section key={niveau} className="mb-12">
+            <h2 className="mb-6 flex items-center gap-3 text-2xl font-extrabold text-navy-800">
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-navy-800 text-white"><FaGraduationCap /></span>
+              {niveau}
+            </h2>
 
-            {/* Matières */}
             {Object.entries(matieres).map(([matiere, coursList]) => (
-              <div
-                key={matiere}
-                className="mb-10 bg-white rounded-xl shadow-md overflow-hidden border border-slate-200"
-              >
-                {/* En-tête matière */}
-                <div
-                  className="px-6 py-4 border-b border-slate-200"
-                  style={{ backgroundColor: colors.navyLight }}
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <FaBook className="text-xl" style={{ color: colors.navy }} />
-                      <h3 className="text-xl md:text-2xl font-bold text-slate-900">
-                        {matiere}
-                      </h3>
-                    </div>
-                    <span
-                      className="px-3 py-1 rounded-full text-sm font-semibold shadow-sm"
-                      style={{ backgroundColor: "white", color: colors.navy }}
-                    >
-                      {coursList.length} cours
-                    </span>
-                  </div>
+              <div key={matiere} className="mb-10">
+                <div className="mb-4 flex items-center gap-3">
+                  <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand-50 text-brand-700"><FaBook size={14} /></span>
+                  <h3 className="text-lg font-bold text-navy-800">{matiere}</h3>
+                  <span className="badge bg-slate-100 text-slate-600">{coursList.length} cours</span>
+                  <span className="h-px flex-1 bg-slate-200" aria-hidden="true" />
                 </div>
 
-                {/* Grille de cours */}
-                <div className="p-6">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                    {(showMore[matiere] ? coursList : coursList.slice(0, 8)).map(
-                      (course) => (
-                        <CourseCard
-                          key={course.id}
-                          course={course}
-                          onEnroll={() => handleEnroll(course.id)}
-                        />
-                      )
-                    )}
-                  </div>
-
-                  {/* Bouton voir plus/moins */}
-                  {coursList.length > 8 && (
-                    <div className="mt-8 flex justify-center">
-                      <button
-                        onClick={() => toggleShowMore(matiere)}
-                        className="group flex items-center gap-3 px-6 py-3 text-white font-semibold rounded-lg shadow-md hover:shadow-lg transition-all duration-300 active:scale-95"
-                        style={{ backgroundColor: colors.green }}
-                        onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "#115E59"}
-                        onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.green}
-                      >
-                        <span>
-                          {showMore[matiere]
-                            ? "Voir moins"
-                            : `Voir ${coursList.length - 8} cours de plus`}
-                        </span>
-                        {showMore[matiere] ? (
-                          <FaChevronUp className="text-lg" />
-                        ) : (
-                          <FaChevronDown className="text-lg" />
-                        )}
-                      </button>
-                    </div>
-                  )}
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                  {(showMore[matiere] ? coursList : coursList.slice(0, 8)).map((course) => (
+                    <CourseCard key={course.id} course={course} onEnroll={() => handleEnroll(course.id)} />
+                  ))}
                 </div>
+
+                {coursList.length > 8 && (
+                  <div className="mt-6 flex justify-center">
+                    <button onClick={() => toggleShowMore(matiere)} className="btn btn-secondary">
+                      {showMore[matiere] ? "Voir moins" : `Voir ${coursList.length - 8} cours de plus`}
+                      {showMore[matiere] ? <FaChevronUp size={12} /> : <FaChevronDown size={12} />}
+                    </button>
+                  </div>
+                )}
               </div>
             ))}
           </section>

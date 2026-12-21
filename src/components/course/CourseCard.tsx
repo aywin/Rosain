@@ -18,9 +18,22 @@ interface Course {
   id: string;
   titre: string;
   img?: string;
+  niveau?: string;
+  matiere?: string;
   enrolled?: boolean;
   progressStatus?: "not_started" | "in_progress" | "done";
 }
+
+// Une teinte par matière, stable d'un affichage à l'autre : le catalogue reste lisible d'un coup d'œil.
+const TONES = [
+  "from-navy-800 to-brand-700",
+  "from-brand-700 to-leaf-600",
+  "from-navy-700 to-navy-500",
+  "from-brand-800 to-brand-500",
+  "from-leaf-700 to-brand-600",
+  "from-navy-900 to-brand-600",
+];
+const toneFor = (key = "") => TONES[[...key].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % TONES.length];
 
 interface Props {
   course: Course;
@@ -82,7 +95,7 @@ export default function CourseCard({ course, onEnroll }: Props) {
   return (
     <div className="card card-hover group flex h-full flex-col overflow-hidden">
       {/* Visuel : image du cours ou aplat de marque (jamais la même photo pour tous) */}
-      <div className="relative aspect-[16/9] overflow-hidden bg-gradient-to-br from-navy-800 to-brand-700">
+      <div className={`relative aspect-[16/9] overflow-hidden bg-gradient-to-br ${toneFor(course.matiere || course.titre)}`}>
         {hasImg ? (
           <img
             src={course.img}
@@ -91,8 +104,19 @@ export default function CourseCard({ course, onEnroll }: Props) {
             loading="lazy"
           />
         ) : (
-          <div className="grid h-full w-full place-items-center">
-            <FaPlay className="text-white/25" size={44} />
+          <div className="relative h-full w-full">
+            <div className="absolute inset-0 opacity-30" style={{ backgroundImage: "radial-gradient(rgba(255,255,255,.35) 1px, transparent 1px)", backgroundSize: "18px 18px" }} />
+            <div className="absolute -right-6 -top-6 h-32 w-32 rounded-full bg-white/10" aria-hidden="true" />
+            <div className="absolute -bottom-10 right-10 h-28 w-28 rounded-full bg-white/10" aria-hidden="true" />
+            <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-4 text-white">
+              <div className="min-w-0">
+                {course.matiere && <p className="truncate text-sm font-extrabold leading-tight">{course.matiere}</p>}
+                {course.niveau && <p className="truncate text-xs font-medium text-white/75">{course.niveau}</p>}
+              </div>
+              <span className="grid h-10 w-10 flex-shrink-0 place-items-center rounded-full bg-white/20 backdrop-blur transition group-hover:scale-110 group-hover:bg-white/30">
+                <FaPlay className="ml-0.5" size={13} />
+              </span>
+            </div>
           </div>
         )}
         <span className={`badge absolute right-3 top-3 shadow-sm ${badge.cls}`}>
