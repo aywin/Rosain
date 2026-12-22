@@ -32,12 +32,13 @@ def env():
         return {"uid": authorization.split("test:", 1)[1]}
 
     orgrouter.verify_token = fake_verify
-    created_users, org_ids = [], []
+    created_users, org_ids, extra_docs = [], [], []
 
     class Env:
         client = TestClient(app)
         firestore = db
         orgs = org_ids
+        docs = extra_docs  # (collection, id) à supprimer en fin de session
 
         @staticmethod
         def user(role: str, name: str = "T") -> str:
@@ -56,6 +57,13 @@ def env():
     yield Env
 
     # Nettoyage
+    for coll, did in extra_docs:
+        db.collection(coll).document(did).delete()
+    for uid in set(created_users):
+        for coll in ("enrollments", "quizResponses", "exerciseProgress", "videoProgress"):
+            for field in ("id_user", "userId"):
+                for d in db.collection(coll).where(field, "==", uid).stream():
+                    d.reference.delete()
     for u in fb_auth.list_users().iterate_all():
         if u.email and u.email.startswith("zz-e2e-"):
             fb_auth.delete_user(u.uid)

@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { getAuth, onAuthStateChanged } from "firebase/auth";
 import { useEffect, useState } from "react";
-import { freeCourseIds } from "@/utils/freeCourses";
 import {
   FaPlay,
   FaCheckCircle,
@@ -20,6 +19,7 @@ interface Course {
   img?: string;
   niveau?: string;
   matiere?: string;
+  free?: boolean;
   enrolled?: boolean;
   progressStatus?: "not_started" | "in_progress" | "done";
 }
@@ -55,18 +55,18 @@ export default function CourseCard({ course, onEnroll }: Props) {
   const handleMainButton = () => {
     // Visiteur : on passe par la connexion, puis on revient directement sur ce cours.
     if (!isAuthenticated) {
-      const target = freeCourseIds.includes(course.id) ? `/tuto/${course.id}` : `/courses/${course.id}`;
+      const target = course.free ? `/tuto/${course.id}` : `/courses/${course.id}`;
       router.push(`/login?next=${encodeURIComponent(target)}`);
       return;
     }
-    if (freeCourseIds.includes(course.id) || course.enrolled) {
+    if (course.free || course.enrolled) {
       router.push(`/tuto/${course.id}`);
       return;
     }
     onEnroll?.();
   };
 
-  const isFree = freeCourseIds.includes(course.id);
+  const isFree = course.free;
   const hasImg = !!(course.img && course.img.trim() !== "");
 
   // Un seul jeu de styles : le statut change le badge et le libellé, pas la mise en page.

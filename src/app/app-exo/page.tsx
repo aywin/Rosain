@@ -2,16 +2,17 @@
 
 import { useState, useEffect } from "react";
 import { db } from "@/firebase";
-import { collection, getDocs, query, where } from "firebase/firestore";
+import { collection, getDocs } from "firebase/firestore";
+import { listExos } from "@/helpers/contentApi";
 import Link from "next/link";
 import { FaCheckCircle, FaSpinner } from "react-icons/fa";
 
 interface Level { id: string; name: string; }
 interface Subject { id: string; name: string; }
 interface Course { id: string; title: string; level_id: string; subject_id: string; }
-interface Exo { id: string; title: string; questions: Question[]; courseId: string; }
+interface Exo { id: string; title: string; courseId: string; }
 interface Question { question: string; options: Option[]; }
-interface Option { text: string; isCorrect: boolean; }
+interface Option { text: string; }
 
 export default function AppExoPlayerPage() {
   const [levels, setLevels] = useState<Level[]>([]);
@@ -66,8 +67,7 @@ export default function AppExoPlayerPage() {
       if (!selectedCourse) return setExos([]);
       setIsLoading(true);
       try {
-        const snap = await getDocs(query(collection(db, "app_exercises"), where("courseId", "==", selectedCourse)));
-        setExos(snap.docs.map(d => ({ id: d.id, ...d.data() } as Exo)));
+        setExos(await listExos(selectedCourse));
       } catch (error) {
         console.error("Erreur lors du chargement des exercices :", error);
       } finally {

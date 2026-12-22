@@ -14,7 +14,6 @@ import { notify } from "@/lib/notify";
 import { db, auth } from "@/firebase";
 import { loadLevelsAndSubjects, mapCourseWithNamesSync } from "@/utils/mapCourse";
 import CourseCard from "@/components/course/CourseCard";
-import { freeCourseIds } from "@/utils/freeCourses";
 import {
   FaChevronDown,
   FaChevronUp,
@@ -32,6 +31,7 @@ interface CourseWithStatus {
   niveau: string;
   matiere: string;
   img?: string;
+  free: boolean;
   enrolled: boolean;
   progressStatus: "not_started" | "in_progress" | "done";
   order: number;
@@ -184,7 +184,7 @@ export default function CoursesPage() {
     (c) =>
       (!levelFilter || c.niveau === levelFilter) &&
       (!subjectFilter || c.matiere === subjectFilter) &&
-      (!freeOnly || freeCourseIds.includes(c.id)) &&
+      (!freeOnly || c.free) &&
       (!q || c.titre.toLowerCase().includes(q) || c.matiere.toLowerCase().includes(q))
   );
 
@@ -195,7 +195,7 @@ export default function CoursesPage() {
     grouped[c.niveau][c.matiere].push(c);
   });
 
-  const freeCount = courses.filter((c) => freeCourseIds.includes(c.id)).length;
+  const freeCount = courses.filter((c) => c.free).length;
   const filtersActive = !!(levelFilter || subjectFilter || freeOnly || q);
   const resetFilters = () => { setSearch(""); setLevelFilter(""); setSubjectFilter(""); setFreeOnly(false); };
 

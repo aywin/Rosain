@@ -3,9 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { doc, getDoc } from "firebase/firestore";
 import { FaArrowLeft } from "react-icons/fa";
-import { db } from "@/firebase";
+import { ApiError, getExo } from "@/helpers/contentApi";
 import ExoPlayer from "@/components/tuto/ExoPlayer";
 
 // Même lecteur d'exercice que dans un cours : corrections, formules et progression identiques.
@@ -14,20 +13,18 @@ export default function ExoDetail() {
   const id = params?.id;
   const router = useRouter();
   const [courseId, setCourseId] = useState<string | null>(null);
-  const [status, setStatus] = useState<"loading" | "ok" | "missing">("loading");
+  const [status, setStatus] = useState<"loading" | "ok" | "missing" | "locked">("loading");
 
   useEffect(() => {
     if (!id) return;
     let cancelled = false;
-    getDoc(doc(db, "app_exercises", id))
-      .then((snap) => {
+    getExo(id)
+      .then((exo) => {
         if (cancelled) return;
-        if (snap.exists()) {
-          setCourseId((snap.data().courseId as string) ?? "");
-          setStatus("ok");
-        } else setStatus("missing");
+        setCourseId((exo.courseId as string) ?? "");
+        setStatus("ok");
       })
-      .catch(() => !cancelled && setStatus("missing"));
+      .catch((e) => !cancelled && setStatus(e instanceof ApiError && e.status === 403 ? "locked" : "missing"));
     return () => {
       cancelled = true;
     };
@@ -53,6 +50,14 @@ export default function ExoDetail() {
         {status === "loading" && (
           <div className="grid min-h-[40vh] place-items-center" role="status">
             <span className="h-9 w-9 animate-spin rounded-full border-[3px] border-brand-100 border-t-brand-700" />
+          </div>
+        )}
+
+        {status === "locked" && (
+          <div className="card p-8 text-center">
+            <h1 className="text-xl font-bold text-navy-800">Exercice réservé aux inscrits</h1>
+            <p className="mt-2 text-slate-600">Inscrivez-vous au cours correspondant pour accéder à cet exercice.</p>
+            <Link href="/courses" className="btn btn-primary mt-5">Voir les cours</Link>
           </div>
         )}
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { isFreeCourse } from "@/utils/freeCourses";
 import { db } from "@/firebase";
 import { collection, getDocs } from "firebase/firestore";
 
@@ -22,6 +23,7 @@ interface CourseFormProps {
     subject_id: string;
     img?: string;
     order: number;
+    access: "free" | "premium";
   }) => Promise<void> | void;
   initial?: {
     title?: string;
@@ -30,6 +32,7 @@ interface CourseFormProps {
     subject_id?: string;
     img?: string;
     order?: number;
+    access?: string;
   };
   editMode?: boolean;
   onCancel?: () => void;
@@ -42,6 +45,7 @@ interface CourseFormState {
   subject_id: string;
   img?: string;
   order: number;
+  access: "free" | "premium";
 }
 
 export default function CourseForm({
@@ -57,6 +61,7 @@ export default function CourseForm({
     subject_id: initial.subject_id || "",
     img: initial.img || "",
     order: initial.order || 0,
+    access: isFreeCourse((initial as { id?: string }).id ?? "", initial.access) ? "free" : "premium",
   });
 
   const [levels, setLevels] = useState<Level[]>([]);
@@ -84,6 +89,7 @@ export default function CourseForm({
         subject_id: initial.subject_id || "",
         img: initial.img || "",
         order: initial.order || 0,
+        access: isFreeCourse((initial as { id?: string }).id ?? "", initial.access) ? "free" : "premium",
       });
     }
   }, [initial, editMode]);
@@ -123,6 +129,7 @@ export default function CourseForm({
       subject_id: formState.subject_id,
       img: formState.img,
       order: formState.order,
+      access: formState.access,
     });
 
     if (!editMode) {
@@ -133,6 +140,7 @@ export default function CourseForm({
         subject_id: "",
         img: "",
         order: 0,
+        access: "premium",
       });
     }
   };
@@ -147,6 +155,17 @@ export default function CourseForm({
         onChange={(e) => setFormState((prev) => ({ ...prev, title: e.target.value }))}
         required
       />
+      <label className="flex items-center gap-2 text-sm">
+        <span className="font-medium">Accès</span>
+        <select
+          className="border px-3 py-2 rounded"
+          value={formState.access}
+          onChange={(e) => setFormState((prev) => ({ ...prev, access: e.target.value as "free" | "premium" }))}
+        >
+          <option value="premium">Premium (inscription requise)</option>
+          <option value="free">Gratuit (compte requis)</option>
+        </select>
+      </label>
       <textarea
         className="border px-3 py-2 rounded"
         placeholder="Description du cours"

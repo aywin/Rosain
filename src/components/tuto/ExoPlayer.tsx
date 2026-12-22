@@ -1,15 +1,13 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { db, auth } from "@/firebase";
-import { doc, getDoc } from "firebase/firestore";
 import { FaSpinner, FaCheckCircle, FaTimesCircle } from "react-icons/fa";
 import { MathJax } from "better-react-mathjax";
-import { logExoProgress } from "@/helpers/activityTracker";
+import { ApiError, getExo, submitExo } from "@/helpers/contentApi";
 
+// Les bonnes réponses ne sont renvoyées par le serveur qu'après une tentative (`correct`).
 interface Option {
   text: string;
-  isCorrect: boolean;
 }
 interface Question {
   question: string;
@@ -43,18 +41,20 @@ export default function ExoPlayer({ exoId, courseId, onNext, onSubmitted }: ExoP
   const [isLoading, setIsLoading] = useState(true);
   const [saved, setSaved] = useState(false);
   const [currentQ, setCurrentQ] = useState(0);
+  const [correct, setCorrect] = useState<number[][]>([]);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchExo = async () => {
       if (!exoId) return;
       setIsLoading(true);
+      setLoadError(null);
       try {
-        const exoDoc = await getDoc(doc(db, "app_exercises", exoId));
-        if (exoDoc.exists()) setExo({ id: exoDoc.id, ...exoDoc.data() } as Exo);
-        else setExo(null);
+        setExo(await getExo(exoId));
       } catch (err) {
         console.error("Erreur ExoPlayer:", err);
         setExo(null);
+        setLoadError(err instanceof ApiError && err.status === 403 ? err.message : null);
       } finally {
         setIsLoading(false);
       }
@@ -69,6 +69,8 @@ export default function ExoPlayer({ exoId, courseId, onNext, onSubmitted }: ExoP
     if (savedAnswers) setAnswers(JSON.parse(savedAnswers));
     const savedResults = localStorage.getItem(`exoResults-${exoId}`);
     if (savedResults) setResults(JSON.parse(savedResults));
+    const savedCorrect = localStorage.getItem(`exoCorrect-${exoId}`);
+    if (savedCorrect) setCorrect(JSON.parse(savedCorrect));
   }, [exoId]);
 
   // ⚡ Synchroniser localStorage à chaque changement
@@ -76,7 +78,8 @@ export default function ExoPlayer({ exoId, courseId, onNext, onSubmitted }: ExoP
     if (!exoId) return;
     localStorage.setItem(`exoAnswers-${exoId}`, JSON.stringify(answers));
     localStorage.setItem(`exoResults-${exoId}`, JSON.stringify(results));
-  }, [answers, results, exoId]);
+    localStorage.setItem(`exoCorrect-${exoId}`, JSON.stringify(correct));
+  }, [answers, results, correct, exoId]);
 
   const handleAnswer = useCallback(
     (qIdx: number, optIdx: number) => {
@@ -93,52 +96,31 @@ export default function ExoPlayer({ exoId, courseId, onNext, onSubmitted }: ExoP
 
   const handleSubmit = useCallback(async () => {
     if (!exo) return;
-    let scoreCount = 0;
-    const totalQ = exo.questions.length;
-    const result: boolean[] = [];
-
-    exo.questions.forEach((q, qIdx) => {
-      const chosen = answers[`${exoId}-${qIdx}`] || [];
-      const allCorrect = q.options.every(
-        (opt, optIdx) => chosen.includes(optIdx) === opt.isCorrect
-      );
-      if (allCorrect) scoreCount++;
-      result.push(allCorrect);
-    });
-
-    setResults(result);
-
-    // ⚡ Sauvegarder en Firestore si user connecté
-    const user = auth.currentUser;
-    if (user) {
-      try {
-        await logExoProgress({
-          userId: user.uid,
-          exoId,
-          courseId,
-          score: scoreCount,
-          total: totalQ,
-          scorePercent: Math.round((scoreCount / totalQ) * 100),
-          answers,
-          completedAt: new Date(),
-        });
-        // ⚡ Notifier page.tsx que l'exo est complété
-        setSaved(true);
-        onSubmitted?.();
-      } catch (err) {
-        console.error("Erreur sauvegarde exercice:", err);
-        // Ne pas bloquer l'UI si Firestore échoue
-      }
+    // Les réponses sont corrigées et enregistrées par le serveur (pas de score écrit par le navigateur).
+    const byQuestion: Record<string, number[]> = {};
+    exo.questions.forEach((_, qIdx) => { byQuestion[String(qIdx)] = answers[`${exoId}-${qIdx}`] || []; });
+    try {
+      const r = await submitExo(exoId, byQuestion);
+      setResults(r.results);
+      setCorrect(r.correct);
+      setSaved(true);
+      onSubmitted?.();
+    } catch (err) {
+      console.error("Erreur correction exercice:", err);
+      setLoadError("La correction n'a pas pu être obtenue. Vérifiez votre connexion et réessayez.");
     }
-  }, [exo, answers, exoId, courseId]);
+  }, [exo, answers, exoId, onSubmitted]);
 
   const handleReset = () => {
     setAnswers({});
     setResults([]);
+    setCorrect([]);
     setSaved(false);
+    setLoadError(null);
     setCurrentQ(0);
     localStorage.removeItem(`exoAnswers-${exoId}`);
     localStorage.removeItem(`exoResults-${exoId}`);
+    localStorage.removeItem(`exoCorrect-${exoId}`);
   };
 
   if (isLoading)
@@ -148,7 +130,7 @@ export default function ExoPlayer({ exoId, courseId, onNext, onSubmitted }: ExoP
       </div>
     );
   if (!exo)
-    return <div className="p-6 text-red-500">Exercice introuvable.</div>;
+    return <div className="p-6 text-red-500">{loadError || "Exercice introuvable."}</div>;
 
   const currentQuestion = exo.questions[currentQ];
   const answered = answers[`${exoId}-${currentQ}`] || [];
@@ -188,7 +170,7 @@ export default function ExoPlayer({ exoId, courseId, onNext, onSubmitted }: ExoP
           <div className="grid grid-cols-1 gap-4">
             {currentQuestion.options.map((opt, optIdx) => {
               const isChecked = answered.includes(optIdx);
-              const isCorrect = opt.isCorrect;
+              const isCorrect = !!correct[currentQ]?.includes(optIdx);
               const showResult = submitted;
               return (
                 <label
@@ -253,6 +235,8 @@ export default function ExoPlayer({ exoId, courseId, onNext, onSubmitted }: ExoP
             </button>
           )}
         </div>
+
+        {loadError && <p role="alert" className="mt-3 text-sm font-medium text-red-600">{loadError}</p>}
 
         {/* Résultats */}
         {score !== null && total !== null && (

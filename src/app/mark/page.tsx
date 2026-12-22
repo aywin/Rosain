@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { auth, db } from "@/firebase";
 import { collection, query, where, getDocs } from "firebase/firestore";
 import { onAuthStateChanged } from "firebase/auth";
+import { listVideoTitles } from "@/helpers/contentApi";
 import Link from "next/link";
 import {
   QuizResponse,
@@ -86,16 +87,14 @@ export default function MarkPage() {
         setError(null);
 
         // Métadonnées
-        const [courseSnap, videoSnap] = await Promise.all([
+        const [courseSnap, videoList] = await Promise.all([
           getDocs(collection(db, "courses")),
-          getDocs(collection(db, "videos")),
+          listVideoTitles(),
         ]);
         const courseTitles = Object.fromEntries(
           courseSnap.docs.map((doc) => [doc.id, (doc.data() as CourseData).title])
         );
-        const videoTitles = Object.fromEntries(
-          videoSnap.docs.map((doc) => [doc.id, (doc.data() as VideoData).title])
-        );
+        const videoTitles = Object.fromEntries(videoList.map((v) => [v.id, v.title]));
         setCourses(courseTitles);
         setVideos(videoTitles);
 

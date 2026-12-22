@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from "react";
 import { collection, doc, getDoc, getDocs, query, where, limit, getCountFromServer } from "firebase/firestore";
-import { freeCourseIds } from "@/utils/freeCourses";
+import { isFreeCourse } from "@/utils/freeCourses";
 import { db, auth } from "@/firebase";
 import CourseCard from "@/components/course/CourseCard";
 import { loadLevelsAndSubjects, mapCourseWithNamesSync } from "@/utils/mapCourse";
@@ -11,6 +11,7 @@ import Link from "next/link";
 import { FaArrowRight } from "react-icons/fa";
 
 interface CourseWithStatus {
+  free: boolean;
   id: string;
   titre: string;
   description: string;
@@ -48,18 +49,11 @@ export default function CourseSection() {
         const countSnapshot = await getCountFromServer(collection(db, "courses"));
         setTotalCount(countSnapshot.data().count);
 
-        const freeDocs = await Promise.all(freeCourseIds.slice(0, FEATURED).map((id) => getDoc(doc(db, "courses", id))));
-        const baseCourses: { id: string; [key: string]: any }[] = freeDocs
-          .filter((d) => d.exists())
-          .map((d) => ({ id: d.id, ...d.data() }));
-
-        if (baseCourses.length < FEATURED) {
-          const extra = await getDocs(query(collection(db, "courses"), limit(FEATURED + 3)));
-          for (const d of extra.docs) {
-            if (baseCourses.length >= FEATURED) break;
-            if (!baseCourses.some((c) => c.id === d.id)) baseCourses.push({ id: d.id, ...d.data() });
-          }
-        }
+        const all = await getDocs(collection(db, "courses"));
+        const sorted = all.docs
+          .map((d) => ({ id: d.id, ...(d.data() as Record<string, any>) } as { id: string; access?: string; [key: string]: any }))
+          .sort((a, b) => Number(isFreeCourse(b.id, b.access)) - Number(isFreeCourse(a.id, a.access)));
+        const baseCourses: { id: string; [key: string]: any }[] = sorted.slice(0, FEATURED);
 
         // ⚡ OPTIMISATION 3 : Batch loading enrollments et progress (2 requêtes si connecté)
         let enrollmentsMap = new Map<string, boolean>();

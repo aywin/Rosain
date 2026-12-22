@@ -17,7 +17,7 @@ import {
   setDoc,
 } from "firebase/firestore";
 import { mapCourseWithNamesAuto } from "@/utils/mapCourse";
-import { freeCourseIds } from "@/utils/freeCourses";
+import { ApiError, getOutline, getPlayData } from "@/helpers/contentApi";
 import { buildCourseContent, type ContentItem, type CourseVideo, type CourseExo } from "@/lib/courseContent";
 
 import Sidebar from "@/components/tuto/Sidebar";
@@ -85,22 +85,15 @@ export default function TutoPage() {
     });
   }, []);
 
-  // ── Accès ──
+  // ── Accès ── décidé par le serveur (cours gratuit, inscription ou personnel autorisé)
   useEffect(() => {
     if (!courseId) return;
-    const isFree = freeCourseIds.includes(courseId);
     const unsub = auth.onAuthStateChanged(async (user) => {
       setSignedIn(!!user);
-      // Même un cours gratuit exige un compte (les contenus ne sont lisibles que connecté).
+      // Même un cours gratuit exige un compte.
       if (!user) { setAllowed(false); setLoading(false); return; }
-      if (isFree) { setAllowed(true); setLoading(false); return; }
       try {
-        const snap = await getDocs(query(
-          collection(db, "enrollments"),
-          where("id_user", "==", user.uid),
-          where("id_course", "==", courseId)
-        ));
-        setAllowed(!snap.empty);
+        setAllowed((await getOutline(courseId)).entitled);
       } catch { setAllowed(false); }
       finally { setLoading(false); }
     });
@@ -127,52 +120,12 @@ export default function TutoPage() {
     const loadContent = async () => {
       setContentLoaded(false);
       try {
-        const [videoSnap, exoSnap] = await Promise.all([
-          getDocs(query(collection(db, "videos"), where("courseId", "==", courseId))),
-          getDocs(query(collection(db, "app_exercises"), where("courseId", "==", courseId))),
-        ]);
-
-        const localVideoIds = videoSnap.docs.map((d) => d.id);
-        const loadedExoIds = exoSnap.docs.map((d) => d.id);
-        const quizzesMap = new Map<string, any[]>();
-        const newTranscripts: Record<string, TranscriptSegment[]> = {};
-        const batchSize = 30;
-
-        if (localVideoIds.length > 0) {
-          const [quizResults, transcriptResults] = await Promise.all([
-            Promise.all(
-              Array.from({ length: Math.ceil(localVideoIds.length / batchSize) }, (_, i) =>
-                getDocs(query(collection(db, "quizzes"), where("videoId", "in", localVideoIds.slice(i * batchSize, (i + 1) * batchSize))))
-              )
-            ),
-            Promise.all(
-              Array.from({ length: Math.ceil(localVideoIds.length / batchSize) }, (_, i) =>
-                getDocs(query(collection(db, "transcripts"), where("__name__", "in", localVideoIds.slice(i * batchSize, (i + 1) * batchSize))))
-              )
-            ),
-          ]);
-
-          quizResults.forEach((snap) =>
-            snap.docs.forEach((d: any) => {
-              const vid = d.data().videoId;
-              if (!quizzesMap.has(vid)) quizzesMap.set(vid, []);
-              quizzesMap.get(vid)!.push({ id: d.id, ...d.data() });
-            })
-          );
-          transcriptResults.forEach((snap) =>
-            snap.docs.forEach((d: any) => { newTranscripts[d.id] = d.data().segments || []; })
-          );
-          if (Object.keys(newTranscripts).length > 0) setTranscripts(newTranscripts);
-        }
-
-        const vids: Video[] = videoSnap.docs.map((d) => ({
-          id: d.id,
-          title: d.data().title,
-          url: d.data().url,
-          order: d.data().order ?? 0,
-          quizzes: quizzesMap.get(d.id) || [],
-        }));
-        const exos: AppExo[] = exoSnap.docs.map((d) => ({ id: d.id, ...(d.data() as any) }));
+        // Le serveur ne livre vidéos, quiz (sans bonnes réponses), exercices et transcriptions qu'aux personnes autorisées.
+        const play = await getPlayData(courseId);
+        const vids: Video[] = play.videos;
+        const exos: AppExo[] = play.exos;
+        const loadedExoIds = exos.map((e) => e.id);
+        if (Object.keys(play.transcripts).length > 0) setTranscripts(play.transcripts);
         const merged: ContentItem[] = buildCourseContent(vids, exos);
         const sortedVids = merged.filter((c) => c.type === "video") as Video[];
 
@@ -187,6 +140,8 @@ export default function TutoPage() {
         setCurrent(idx >= 0 ? idx : 0);
       } catch (error) {
         console.error("Erreur chargement contenu:", error);
+        // Accès refusé par le serveur (non inscrit) : on retombe sur l'écran « inscription requise ».
+        if (error instanceof ApiError && error.status === 403) setAllowed(false);
         setContent([]);
       } finally {
         setContentLoaded(true);

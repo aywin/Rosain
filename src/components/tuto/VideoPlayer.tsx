@@ -6,7 +6,8 @@ import { FaRobot, FaClock } from "react-icons/fa";
 import VideoControls from "./VideoControls";
 import ProgressBar from "./ProgressBar";
 import QuizOverlay, { Quiz } from "./QuizOverlay";
-import { logQuizResponse, logVideoProgress } from "@/helpers/activityTracker";
+import { logVideoProgress } from "@/helpers/activityTracker";
+import { checkQuiz as checkQuizOnServer, getQuizCorrection } from "@/helpers/contentApi";
 import { auth } from "@/firebase";
 import VideoTranscript from "./VideoTranscript";
 
@@ -236,16 +237,7 @@ export default function VideoPlayer({
                 onNinetyPercent?.();
               }
               lastLoggedRef.current = t;
-              logVideoProgress({
-                userId: user.uid,
-                videoId: videoIdFirestore,
-                courseId,
-                minutesWatched: t / 60,
-                minutesRemaining: duration / 60 - t / 60,
-                lastPosition: t,
-                completed: t >= duration - 1,
-                updatedAt: new Date(),
-              });
+              void logVideoProgress({ videoId: videoIdFirestore, position: t, duration });
             } else {
               lastLoggedRef.current = t;
             }
@@ -299,34 +291,9 @@ export default function VideoPlayer({
     });
   };
 
+  // La correction et l'enregistrement de la tentative se font sur le serveur (QuizOverlay → checkQuiz).
   const handleQuizSubmit = (timestamp: number) => {
     if (!currentQuiz) return;
-    const user = auth.currentUser;
-
-    const correctAnswers: Record<number, number> = {};
-    currentQuiz.questions.forEach((q, i) => {
-      correctAnswers[i] = q.answers.findIndex((a) => a.correct);
-    });
-
-    const userAnswers = { ...selectedAnswers };
-    const total = currentQuiz.questions.length;
-    const correctCount = currentQuiz.questions.filter(
-      (q, i) => userAnswers[i] === correctAnswers[i]
-    ).length;
-    const score = Math.round((correctCount / total) * 100);
-
-    if (user && videoIdFirestore) {
-      logQuizResponse({
-        quizId: currentQuiz.id,
-        userId: user.uid,
-        videoId: videoIdFirestore,
-        courseId,
-        userAnswers,
-        correctAnswers,
-        isCorrect: score,
-        submittedAt: new Date(),
-      });
-    }
 
     setSavedQuizAnswers((prev) => ({ ...prev, [currentQuiz.id]: selectedAnswers }));
     setAnsweredQuizzes((prev) => [...prev, currentQuiz.id]);
@@ -522,6 +489,8 @@ export default function VideoPlayer({
               selectedAnswers={selectedAnswers}
               onAnswerChange={handleAnswerChange}
               onSubmit={handleQuizSubmit}
+              onCheck={(answers) => checkQuizOnServer(currentQuiz.id, answers)}
+              onReveal={() => getQuizCorrection(currentQuiz.id)}
             />
           )}
         </>

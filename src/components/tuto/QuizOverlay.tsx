@@ -4,9 +4,9 @@ import { useState } from "react";
 import { MathJax } from "better-react-mathjax";
 import { FaCheckCircle, FaTimesCircle } from "react-icons/fa";
 
+// Les bonnes réponses ne sont jamais envoyées au navigateur : la correction se fait sur le serveur.
 interface Answer {
   text: string;
-  correct: boolean;
 }
 
 interface Question {
@@ -26,6 +26,10 @@ interface QuizOverlayProps {
   selectedAnswers: Record<number, number>;
   onAnswerChange: (qIndex: number, aIndex: number) => void;
   onSubmit: (timestamp: number) => void;
+  /** Corrige les réponses sur le serveur (et enregistre la tentative). */
+  onCheck: (answers: Record<number, number>) => Promise<{ allCorrect: boolean }>;
+  /** Récupère les bonnes réponses (disponibles seulement après une tentative). */
+  onReveal: () => Promise<number[]>;
 }
 
 export default function QuizOverlay({
@@ -33,18 +37,28 @@ export default function QuizOverlay({
   selectedAnswers,
   onAnswerChange,
   onSubmit,
+  onCheck,
+  onReveal,
 }: QuizOverlayProps) {
   const [quizState, setQuizState] = useState<"answering" | "success" | "failed" | "correction">("answering");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [correctIdx, setCorrectIdx] = useState<number[]>([]);
 
   const allAnswered = quiz.questions.every((_, i) => selectedAnswers[i] !== undefined);
 
-  const allCorrect = quiz.questions.every(
-    (q, i) => q.answers[selectedAnswers[i]]?.correct
-  );
-
-  const handleValidation = () => {
-    if (!allAnswered) return;
-    setQuizState(allCorrect ? "success" : "failed");
+  const handleValidation = async () => {
+    if (!allAnswered || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const r = await onCheck(selectedAnswers);
+      setQuizState(r.allCorrect ? "success" : "failed");
+    } catch {
+      setError("La correction n'a pas pu être obtenue. Vérifiez votre connexion et réessayez.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   const handleRetry = () => {
@@ -52,7 +66,19 @@ export default function QuizOverlay({
     quiz.questions.forEach((_, i) => onAnswerChange(i, -1));
   };
 
-  const handleShowCorrection = () => setQuizState("correction");
+  const handleShowCorrection = async () => {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      setCorrectIdx(await onReveal());
+      setQuizState("correction");
+    } catch {
+      setError("Le corrigé n'a pas pu être chargé. Réessayez.");
+    } finally {
+      setBusy(false);
+    }
+  };
   const handleContinue = () => {
     setQuizState("answering");
     onSubmit(quiz.timestamp + 1);
@@ -71,7 +97,7 @@ export default function QuizOverlay({
             <div className="flex flex-col gap-3">
               {q.answers.map((a, aIndex) => {
                 const isSelected = selectedAnswers[qIndex] === aIndex;
-                const isCorrect = a.correct;
+                const isCorrect = correctIdx[qIndex] === aIndex;
                 let optionClass = "flex items-center gap-3 p-4 rounded-xl cursor-pointer transition-all border-2";
 
                 if (quizState === "answering") {
@@ -108,6 +134,8 @@ export default function QuizOverlay({
           </div>
         ))}
 
+        {error && <p role="alert" className="mt-3 text-center text-sm font-medium text-red-300">{error}</p>}
+
         {/* Boutons */}
         {quizState === "answering" && (
           <button
@@ -115,9 +143,9 @@ export default function QuizOverlay({
                         ${allAnswered ? "bg-brand-600 hover:bg-brand-500 transition" 
                                      : "bg-white/20 cursor-not-allowed"}`}
             onClick={handleValidation}
-            disabled={!allAnswered}
+            disabled={!allAnswered || busy}
           >
-            Valider
+            {busy ? "Correction…" : "Valider"}
           </button>
         )}
 

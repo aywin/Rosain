@@ -24,6 +24,7 @@ from chat.quota_info import get_user_quotas  # ✅ Nouveau import
 from transcript import router as transcript_router
 from directory import router as directory_router
 from org import router as org_router
+from content import router as content_router
 from manager.auth_guard import require_user
 
 # Origines autorisées : valeurs par défaut + variable ALLOWED_ORIGINS (séparées par des virgules)
@@ -65,6 +66,9 @@ app.include_router(transcript_router)
 
 # === ANNUAIRE (profils liés, contrôlé côté serveur) ===
 app.include_router(directory_router)
+
+# === CONTENU (accès, correction, progression) ===
+app.include_router(content_router)
 
 # === ORGANISATIONS (écoles) ===
 app.include_router(org_router)

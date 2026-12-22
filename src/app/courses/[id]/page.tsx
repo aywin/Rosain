@@ -8,7 +8,8 @@ import { doc, getDoc, collection, getDocs, query, where } from "firebase/firesto
 import { FaChevronRight, FaPlay, FaPen, FaLock, FaUnlock, FaCheck, FaGraduationCap, FaBook, FaRobot, FaChartLine, FaVideo, FaListUl } from "react-icons/fa";
 import { notify } from "@/lib/notify";
 import { enrollInCourse } from "@/lib/enroll";
-import { freeCourseIds } from "@/utils/freeCourses";
+import { isFreeCourse } from "@/utils/freeCourses";
+import { getOutline } from "@/helpers/contentApi";
 import { buildCourseContent, type ContentItem, type CourseExo, type CourseVideo } from "@/lib/courseContent";
 
 interface Course {
@@ -50,7 +51,8 @@ export default function CoursePage() {
   const [enrolled, setEnrolled] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  const isFree = !!courseId && freeCourseIds.includes(courseId);
+  const [access, setAccess] = useState<string | undefined>(undefined);
+  const isFree = !!courseId && isFreeCourse(courseId, access);
   const videosCount = useMemo(() => items.filter((i) => i.type === "video").length, [items]);
   const exosCount = items.length - videosCount;
 
@@ -82,16 +84,14 @@ export default function CoursePage() {
     (async () => {
       setProgramLoading(true);
       try {
-        const [vSnap, xSnap, eSnap] = await Promise.all([
-          getDocs(query(collection(db, "videos"), where("courseId", "==", courseId))),
-          getDocs(query(collection(db, "app_exercises"), where("courseId", "==", courseId))),
-          getDocs(query(collection(db, "enrollments"), where("id_user", "==", userId), where("id_course", "==", courseId))),
-        ]);
+        // Le programme (titres uniquement) vient du serveur : les liens vidéo ne sont livrés qu'aux inscrits.
+        const outline = await getOutline(courseId);
         if (cancelled) return;
-        const videos: CourseVideo[] = vSnap.docs.map((d) => ({ id: d.id, title: d.data().title, url: d.data().url, order: d.data().order ?? 0 }));
-        const exos: CourseExo[] = xSnap.docs.map((d) => ({ id: d.id, title: d.data().title, videoAfter: d.data().videoAfter }));
+        const videos: CourseVideo[] = outline.videos.map((v) => ({ id: v.id, title: v.title, url: "", order: v.order ?? 0 }));
+        const exos: CourseExo[] = outline.exos.map((x) => ({ id: x.id, title: x.title, videoAfter: x.videoAfter }));
         setItems(buildCourseContent(videos, exos));
-        setEnrolled(!eSnap.empty);
+        setAccess(outline.access);
+        setEnrolled(outline.enrolled);
       } catch (e) {
         console.error(e);
       } finally {

@@ -1,5 +1,6 @@
 // front/src/utils/mapCourse.ts
 import { db } from "@/firebase";
+import { isFreeCourse } from "@/utils/freeCourses";
 import { doc, getDoc, collection, getDocs } from "firebase/firestore";
 
 export interface Course {
@@ -9,6 +10,9 @@ export interface Course {
   niveau: string;
   matiere: string;
   img?: string;
+  /** Gratuit (accessible avec un simple compte) ou premium. */
+  free: boolean;
+  access?: string;
 }
 
 // ⚡ Cache global pour éviter de recharger à chaque fois
@@ -59,6 +63,8 @@ export function mapCourseWithNamesSync(
     niveau: levelsMap.get(data.level_id) || "Inconnu",
     matiere: subjectsMap.get(data.subject_id) || "Inconnu",
     img: data.img || "",
+    access: data.access,
+    free: isFreeCourse(id, data.access),
   };
 }
 
@@ -91,6 +97,8 @@ export async function mapCourseWithNames(id: string, data: any): Promise<Course>
     niveau: niveauNom,
     matiere: matiereNom,
     img: data.img || "",
+    access: data.access,
+    free: isFreeCourse(id, data.access),
   };
 }
 
