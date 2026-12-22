@@ -132,9 +132,7 @@ def _check_quota_sync(user_id: str, service: str) -> Dict[str, Any]:
             quota_data = quota_doc.to_dict()
 
         plan = quota_data.get("plan", "gratuit")
-        plan_limits = _get_plan_limits_sync(plan)
-
-        limit = plan_limits.get(service, 0)
+        limit = _limit_for(quota_data, service)
         used = quota_data.get("usage_today", {}).get(service, 0)
         remaining = max(0, limit - used)
         percentage = (used / limit * 100) if limit > 0 else 100
@@ -358,10 +356,88 @@ def _block_user_sync(user_id: str, blocked: bool) -> bool:
         return False
 
 
+class QuotaUnavailable(Exception):
+    """Firestore injoignable : on refuse plutôt que d'offrir des appels IA illimités."""
+
+
+def _limit_for(quota_data: Dict[str, Any], service: str) -> int:
+    # Un compte bloqué par l'admin n'a plus droit à rien, quel que soit son plan.
+    if quota_data.get("blocked"):
+        return 0
+    return int(_get_plan_limits_sync(quota_data.get("plan", "gratuit")).get(service, 0))
+
+
+def _reserve_quota_sync(user_id: str, service: str) -> Dict[str, Any]:
+    """Vérifie ET consomme une unité dans une même transaction.
+
+    Deux requêtes simultanées ne peuvent plus passer toutes les deux sur la dernière
+    unité (l'ancien couple check puis increment le permettait). L'unité est rendue
+    par `release_quota` si la génération échoue.
+    """
+    ref = db.collection("quotas").document(user_id)
+    snapshot_to_save: Dict[str, Any] = {}
+
+    @firestore.transactional
+    def run(tx) -> Dict[str, Any]:
+        snap = ref.get(transaction=tx)
+        if snap.exists:
+            data = snap.to_dict() or {}
+        else:
+            data = {"user_id": user_id, "plan": "gratuit", "usage_today": {}, "created_at": firestore.SERVER_TIMESTAMP}
+        usage = dict(data.get("usage_today") or {})
+        last = data.get("last_reset")
+        if last is not None and _should_reset_quota(last):
+            snapshot_to_save.update(plan=data.get("plan", "gratuit"), usage=usage)
+            usage = {}
+        limit = _limit_for(data, service)
+        used = int(usage.get(service, 0))
+        info = {"limit": limit, "plan": data.get("plan", "gratuit")}
+        if used >= limit:
+            return {**info, "allowed": False, "used": used}
+        usage[service] = used + 1
+        update = {"usage_today": {**{"exo_assistant": 0, "video_assistant": 0, "image_upload": 0}, **usage},
+                  "updated_at": firestore.SERVER_TIMESTAMP}
+        if last is None or snapshot_to_save:
+            update["last_reset"] = firestore.SERVER_TIMESTAMP
+        if not snap.exists:
+            update.update({k: v for k, v in data.items() if k != "usage_today"})
+        tx.set(ref, update, merge=True)
+        return {**info, "allowed": True, "used": used + 1}
+
+    try:
+        result = run(db.transaction(max_attempts=15))
+    except Exception as e:
+        print(f"❌ Erreur reserve_quota: {e}")
+        raise QuotaUnavailable() from e
+    if snapshot_to_save:
+        _save_daily_snapshot_sync(user_id, snapshot_to_save["plan"], snapshot_to_save["usage"])
+    limit = result["limit"]
+    used = result["used"]
+    result["remaining"] = max(0, limit - used)
+    result["percentage"] = round(used / limit * 100, 1) if limit > 0 else 100
+    return result
+
+
+def _release_quota_sync(user_id: str, service: str) -> None:
+    try:
+        db.collection("quotas").document(user_id).update({
+            f"usage_today.{service}": firestore.Increment(-1),
+            "updated_at": firestore.SERVER_TIMESTAMP,
+        })
+    except Exception as e:
+        print(f"❌ Erreur release_quota: {e}")
+
+
 # ── API publique async ────────────────────────────────────────────────────────
 
 async def check_quota(user_id: str, service: str) -> Dict[str, Any]:
     return await asyncio.to_thread(_check_quota_sync, user_id, service)
+
+async def reserve_quota(user_id: str, service: str) -> Dict[str, Any]:
+    return await asyncio.to_thread(_reserve_quota_sync, user_id, service)
+
+async def release_quota(user_id: str, service: str) -> None:
+    await asyncio.to_thread(_release_quota_sync, user_id, service)
 
 async def increment_quota(user_id: str, service: str) -> bool:
     return await asyncio.to_thread(_increment_quota_sync, user_id, service)

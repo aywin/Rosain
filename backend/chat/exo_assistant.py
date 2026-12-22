@@ -1,171 +1,117 @@
 # chatbot/chat/exo_assistant.py
 
-from fastapi import Query, UploadFile, File, Header
-from fastapi.responses import JSONResponse
-from typing import Optional
-from datetime import datetime
-import json
+import asyncio
 import io
+from datetime import datetime
+from typing import Any, Dict, List, Optional
+
+from fastapi import File, Header, Query, UploadFile
+from fastapi.responses import JSONResponse
 from PIL import Image
+from pydantic import BaseModel, Field
 
 from google.genai import types
-from manager import model, model_json, log_question, log_success, log_error, log_info
+from manager import model_json, log_question, log_success, log_error, log_info
 from manager.auth_guard import require_user
-from manager.quota_manager import check_quota, increment_quota, get_quota_warning_level
+from manager.quota_manager import (
+    QuotaUnavailable, db, get_quota_warning_level, release_quota, reserve_quota,
+)
 from chat.json_utils import safe_json_loads
-from chat.exo_prompts import build_assistant_prompt, EXTRACTION_PROMPT
+from chat.exo_prompts import build_exo_system, EXTRACTION_PROMPT
+from chat.runner import block, run_assistant
 
 
-# ─── HELPERS CONTEXTE ──────────────────────────────────────────────────────────
+# ─── CONTEXTE CHARGÉ CÔTÉ SERVEUR ───────────────────────────────────────────────
+# Les exercices de la plateforme sont relus dans Firestore à partir de leur identifiant :
+# le navigateur ne fournit plus ni énoncé ni corrigé. Seuls les exercices apportés par
+# l'élève lui-même (photo, PDF) arrivent avec leur texte, borné et isolé du prompt.
 
-def build_multi_exercise_context(active_exercises: Optional[str]) -> str:
-    if not active_exercises:
-        return ""
-    try:
-        exercises_list = json.loads(active_exercises)
-        if not exercises_list:
-            return ""
-
-        context = f"\n📚 EXERCICES SELECTIONNES PAR L'ELEVE ({len(exercises_list)}):\n\n"
-        for ex in exercises_list:
-            exo_number = ex.get('order', '?')
-            context += f"═══ EXERCICE {exo_number} ═══\n"
-            context += f"Titre: {ex.get('title', 'Sans titre')}\n"
-            if ex.get('difficulty'):
-                context += f"Difficulté: {ex['difficulty']}\n"
-            if ex.get('isMultiCourse'):
-                courses_list = ex.get('courses', [])
-                if courses_list:
-                    context += f"🔗 EXERCICE MULTI-THEMATIQUES ({len(courses_list)} cours): {', '.join(courses_list)}\n"
-            elif ex.get('courses') and len(ex.get('courses', [])) > 0:
-                context += f"Cours: {', '.join(ex['courses'])}\n"
-            if ex.get('tags'):
-                context += f"Mots-clés: {ex['tags']}\n"
-            if ex.get('statement'):
-                statement = ex['statement']
-                if len(statement) > 1500:
-                    statement = statement[:1500] + "..."
-                context += f"\nÉnoncé:\n{statement}\n"
-            context += "\n"
-
-        context += "L'élève a sélectionné ces exercices pour que tu puisses t'y référer.\n"
-        return context
-
-    except json.JSONDecodeError as e:
-        log_error(e, "Erreur parsing active_exercises")
-        return ""
-    except Exception as e:
-        log_error(e, "Erreur inattendue dans build_multi_exercise_context")
-        return ""
+MAX_EXERCISES = 6
+MAX_STATEMENT = 4000
+MAX_HISTORY = 6
 
 
-def build_main_exercise_context(exo_id, exo_title, exo_difficulty, exo_tags, exo_statement, exo_solution) -> str:
-    if not exo_id or not exo_title:
-        return ""
-    context = "\n📝 EXERCICE PRINCIPAL (celui d'où l'élève a ouvert l'assistant):\n"
-    context += f"Titre: {exo_title}\n"
-    if exo_difficulty:
-        context += f"Difficulté: {exo_difficulty}\n"
-    if exo_tags:
-        context += f"Mots-clés: {exo_tags}\n"
-    if exo_statement:
-        context += f"\nÉnoncé complet:\n{exo_statement}\n"
-    if exo_solution:
-        context += "\n✅ Une solution corrigée existe pour cet exercice.\n"
-    return context
+class ExoRef(BaseModel):
+    id: str = Field(..., max_length=200)
+    source: Optional[str] = Field("platform", max_length=20)
+    title: Optional[str] = Field(None, max_length=300)
+    statement: Optional[str] = Field(None, max_length=20_000)
 
 
-def build_history_context(conversation_history: Optional[str]) -> str:
-    if not conversation_history:
-        return ""
-    return f"\n💬 HISTORIQUE DE LA CONVERSATION:\n{conversation_history}\n"
+class HistoryItem(BaseModel):
+    role: str = Field(..., max_length=20)
+    content: str = Field(..., max_length=20_000)
+
+
+class ExoAssistantRequest(BaseModel):
+    question: str = Field(..., min_length=1, max_length=2000)
+    user_level: Optional[str] = Field(None, max_length=100)
+    user_subject: Optional[str] = Field(None, max_length=100)
+    exo_id: Optional[str] = Field(None, max_length=200)
+    exercises: List[ExoRef] = Field(default_factory=list)
+    history: List[HistoryItem] = Field(default_factory=list)
+
+
+def _platform_exercises_sync(ids: List[str]) -> Dict[str, Dict[str, Any]]:
+    if not ids:
+        return {}
+    snaps = db.get_all([db.collection("exercises").document(i) for i in ids])
+    return {s.id: (s.to_dict() or {}) for s in snaps if s.exists}
+
+
+def _exercise_text(n: int, title: str, data: Dict[str, Any], main: bool) -> str:
+    head = f"Exercice {data.get('order') or n}{' (exercice principal, ouvert par l élève)' if main else ''}"
+    meta = [f"Titre : {title}"]
+    if data.get("difficulty"):
+        meta.append(f"Difficulté : {data['difficulty']}")
+    tags = data.get("tags")
+    if tags:
+        meta.append(f"Mots-clés : {', '.join(tags) if isinstance(tags, list) else tags}")
+    if data.get("has_solution"):
+        meta.append("Un corrigé existe : guide l'élève sans le recopier.")
+    return f"{head}\n" + "\n".join(meta) + f"\nÉnoncé :\n{data.get('statement') or '(énoncé non disponible)'}"
+
+
+def _build_contents(req: ExoAssistantRequest) -> str:
+    refs = req.exercises[:MAX_EXERCISES]
+    if req.exo_id and all(r.id != req.exo_id for r in refs):
+        refs = [ExoRef(id=req.exo_id)] + refs[: MAX_EXERCISES - 1]
+    platform_ids = [r.id for r in refs if (r.source or "platform") == "platform"]
+    stored = _platform_exercises_sync(platform_ids)
+
+    parts: List[str] = []
+    for n, r in enumerate(refs, start=1):
+        if (r.source or "platform") == "platform":
+            d = stored.get(r.id)
+            if d is None:
+                continue
+            data = {"order": d.get("order"), "difficulty": d.get("difficulty"), "tags": d.get("tags"),
+                    "statement": (d.get("statement_text") or "")[:MAX_STATEMENT],
+                    "has_solution": bool(d.get("solution_text") or d.get("solution_files"))}
+            title = d.get("title") or "Sans titre"
+        else:
+            data = {"statement": (r.statement or "")[:MAX_STATEMENT]}
+            title = (r.title or "Exercice de l'élève")[:300]
+        parts.append(_exercise_text(n, title, data, main=(r.id == req.exo_id)))
+
+    history = "\n".join(
+        f"{'Élève' if h.role == 'user' else 'Assistant'} : {h.content[:1500]}" for h in req.history[-MAX_HISTORY:]
+    )
+    return (
+        block("exercices", "\n\n".join(parts), 30_000)
+        + block("historique", history, 10_000)
+        + block("question_eleve", req.question, 2000)
+    )
 
 
 # ─── ROUTE : ASSISTANT EXO (questions texte) ───────────────────────────────────
 
-async def ai_assistant_exo(
-    user_id: str = Query(..., description="ID de l'utilisateur (Firebase UID)"),
-    question: str = Query(..., description="Question de l'élève"),
-    user_level: Optional[str] = Query(None),
-    user_subject: Optional[str] = Query(None),
-    exo_id: Optional[str] = Query(None),
-    exo_title: Optional[str] = Query(None),
-    exo_statement: Optional[str] = Query(None),
-    exo_solution: Optional[str] = Query(None),
-    exo_difficulty: Optional[str] = Query(None),
-    exo_tags: Optional[str] = Query(None),
-    conversation_history: Optional[str] = Query(None),
-    active_exercises: Optional[str] = Query(None),
-    authorization: Optional[str] = Header(None),
-):
-    await require_user(authorization, user_id)
-    try:
-        log_info(f"Vérification quota pour user {user_id}", "🔒")
-        # Questions texte → quota exo_assistant
-        quota_info = await check_quota(user_id, "exo_assistant")
-
-        if not quota_info["allowed"]:
-            warning_level = get_quota_warning_level(quota_info["percentage"])
-            return JSONResponse(
-                content={
-                    "error": "Quota quotidien dépassé",
-                    "message": "Vous avez atteint votre limite de questions pour aujourd'hui.",
-                    "quota": {
-                        "used": quota_info["used"],
-                        "limit": quota_info["limit"],
-                        "remaining": quota_info["remaining"],
-                        "percentage": quota_info["percentage"],
-                        "warning_level": warning_level,
-                    },
-                    "upgrade_url": "/pricing",
-                    "plan": quota_info["plan"],
-                },
-                status_code=429,
-            )
-
-        log_question(question, f"Exercice: {exo_id or 'Aucun'} | Quota: {quota_info['used']}/{quota_info['limit']}")
-        log_info(f"Niveau: {user_level or 'Non spécifié'}", "👤")
-
-        multi_exo_context = build_multi_exercise_context(active_exercises)
-        exo_context = build_main_exercise_context(exo_id, exo_title, exo_difficulty, exo_tags, exo_statement, exo_solution)
-        history_context = build_history_context(conversation_history)
-
-        prompt = build_assistant_prompt(
-            user_level, user_subject,
-            multi_exo_context, exo_context, history_context,
-            question
-        )
-
-        response = await model.generate_content_async(prompt)
-        response_text = response.text
-
-        # Incrémenter exo_assistant
-        await increment_quota(user_id, "exo_assistant")
-        new_used = quota_info["used"] + 1
-        new_remaining = quota_info["limit"] - new_used
-        new_percentage = round((new_used / quota_info["limit"]) * 100, 1)
-        warning_level = get_quota_warning_level(new_percentage)
-        log_success(f"Quota exo_assistant: {new_used}/{quota_info['limit']}")
-
-        return JSONResponse(content={
-            "response": response_text,
-            "exo_id": exo_id,
-            "quota": {
-                "used": new_used,
-                "limit": quota_info["limit"],
-                "remaining": new_remaining,
-                "percentage": new_percentage,
-                "warning_level": warning_level,
-            },
-            "timestamp": datetime.now().isoformat(),
-        })
-
-    except AttributeError as e:
-        log_error(e, "Configuration API")
-        return JSONResponse(content={"error": f"Erreur de configuration: {str(e)}"}, status_code=500)
-    except Exception as e:
-        log_error(e, "Génération réponse")
-        return JSONResponse(content={"error": f"Erreur: {str(e)}"}, status_code=500)
+async def ai_assistant_exo_post(req: ExoAssistantRequest, authorization: Optional[str] = Header(None)):
+    uid = await require_user(authorization)
+    log_question(req.question, f"Exercice: {req.exo_id or 'aucun'} | {len(req.exercises)} sélectionné(s)")
+    contents = await asyncio.to_thread(_build_contents, req)
+    return await run_assistant(uid, "exo_assistant", build_exo_system(req.user_level or "", req.user_subject or ""),
+                               contents, extra={"exo_id": req.exo_id})
 
 
 # ─── ROUTE : EXTRACTION IMAGE ──────────────────────────────────────────────────
@@ -176,10 +122,14 @@ async def extract_exercise_from_image(
     authorization: Optional[str] = Header(None),
 ):
     await require_user(authorization, user_id)
+    quota_info: Optional[Dict[str, Any]] = None
     try:
         log_info(f"Extraction image pour user {user_id}", "📷")
         # Upload image → quota image_upload
-        quota_info = await check_quota(user_id, "image_upload")
+        try:
+            quota_info = await reserve_quota(user_id, "image_upload")
+        except QuotaUnavailable:
+            return JSONResponse(content={"error": "Service momentanément indisponible"}, status_code=503)
 
         if not quota_info["allowed"]:
             warning_level = get_quota_warning_level(quota_info["percentage"])
@@ -198,9 +148,10 @@ async def extract_exercise_from_image(
                 status_code=429,
             )
 
-        image_data = await file.read()
+        image_data = await file.read(5 * 1024 * 1024 + 1)
 
         if len(image_data) > 5 * 1024 * 1024:
+            await release_quota(user_id, "image_upload")
             return JSONResponse(content={"error": "Image trop lourde (max 5MB)"}, status_code=400)
 
         image = Image.open(io.BytesIO(image_data))
@@ -222,6 +173,7 @@ async def extract_exercise_from_image(
         extracted = safe_json_loads(response.text)
 
         if not extracted.get("success"):
+            await release_quota(user_id, "image_upload")
             return JSONResponse(
                 content={
                     "error": extracted.get("error", "Impossible d'extraire l'exercice"),
@@ -230,11 +182,9 @@ async def extract_exercise_from_image(
                 status_code=400,
             )
 
-        # Incrémenter image_upload
-        await increment_quota(user_id, "image_upload")
-        new_used = quota_info["used"] + 1
-        new_remaining = quota_info["limit"] - new_used
-        new_percentage = round((new_used / quota_info["limit"]) * 100, 1)
+        new_used = quota_info["used"]
+        new_remaining = quota_info["remaining"]
+        new_percentage = quota_info["percentage"]
         warning_level = get_quota_warning_level(new_percentage)
         log_success(f"Exercice extrait | Quota image_upload: {new_used}/{quota_info['limit']}")
 
@@ -260,9 +210,9 @@ async def extract_exercise_from_image(
             "timestamp": datetime.now().isoformat(),
         })
 
-    except json.JSONDecodeError as e:
-        log_error(e, "Parse JSON extraction")
-        return JSONResponse(content={"error": "Erreur lors de l'analyse de l'image"}, status_code=500)
     except Exception as e:
+        # L'unité n'est rendue que si elle avait été réservée (quota_info défini et accordé).
+        if quota_info and quota_info.get("allowed"):
+            await release_quota(user_id, "image_upload")
         log_error(e, "Extraction image")
-        return JSONResponse(content={"error": f"Erreur: {str(e)}"}, status_code=500)
+        return JSONResponse(content={"error": "Erreur lors de l'analyse de l'image"}, status_code=500)

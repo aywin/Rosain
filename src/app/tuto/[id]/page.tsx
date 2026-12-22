@@ -366,6 +366,7 @@ export default function TutoPage() {
                   courseTitle: course.titre,
                   courseLevel: course.niveau,
                   subject: course.matiere,
+                  currentVideoId: currentItem.type === "video" ? currentItem.id : undefined,
                   currentVideoTitle: currentItem.title,
                   currentVideoUrl: currentItem.type === "video" ? (currentItem as Video).url : "",
                   currentTime: videoCurrentTime,

@@ -321,19 +321,20 @@ const ExoAssistantPanel = memo(function ExoAssistantPanel({
         const firstUserMsg = newMessages.find(m => m.role === "user");
         if (firstUserMsg) updateIndex(sessionId, firstUserMsg.content, newMessages.length);
         try {
-            const params = new URLSearchParams({ user_id: userId, question: userMessage.content, user_level: userLevel, user_subject: userSubject });
-            if (exoContext) {
-                params.append("exo_id", exoContext.id);
-                params.append("exo_title", exoContext.title);
-                if (exoContext.statement) params.append("exo_statement", exoContext.statement);
-                if (exoContext.solution) params.append("exo_solution", exoContext.solution);
-                if (exoContext.difficulty) params.append("exo_difficulty", exoContext.difficulty);
-                if (exoContext.tags?.length) params.append("exo_tags", exoContext.tags.join(", "));
-            }
-            const history = messages.filter(m => !m.imagePreview && m.content).slice(-4).map(m => `${m.role === "user" ? "Élève" : "Assistant"}: ${m.content}`).join("\n");
-            if (history) params.append("conversation_history", history);
-            if (activeExercises.length > 0) params.append("active_exercises", JSON.stringify(activeExercises.map(ex => ({ id: ex.id, title: ex.title, order: ex.order || 0, statement: ex.statement || "", solution: ex.solution || "", difficulty: ex.difficulty || "", tags: ex.tags?.join(", ") || "", level: ex.level || "", subject: ex.subject || "", source: ex.source || "platform" }))));
-            const res = await fetch(buildApiUrl(apiConfig.endpoints.assistant.exo, Object.fromEntries(params)), { headers: await bearerHeader() });
+            // Exercices de la plateforme : seul l'identifiant part, le serveur relit énoncé et métadonnées.
+            // Exercices apportés par l'élève (photo, PDF) : leur texte est envoyé, jamais de corrigé.
+            const own = (ex: ExoContext) => ex.source === "photo" || ex.source === "pdf";
+            const exercises = activeExercises.map(ex => own(ex)
+                ? { id: ex.id, source: ex.source, title: ex.title, statement: ex.statement || "" }
+                : { id: ex.id, source: "platform" });
+            if (exoContext && own(exoContext) && !activeExercises.some(ex => ex.id === exoContext.id))
+                exercises.unshift({ id: exoContext.id, source: exoContext.source, title: exoContext.title, statement: exoContext.statement || "" });
+            const history = messages.filter(m => !m.imagePreview && m.content).slice(-4).map(m => ({ role: m.role, content: m.content }));
+            const res = await fetch(`${apiConfig.baseUrl}${apiConfig.endpoints.assistant.exo}`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", ...(await bearerHeader()) },
+                body: JSON.stringify({ question: userMessage.content, user_level: userLevel, user_subject: userSubject, exo_id: exoContext?.id, exercises, history }),
+            });
             if (res.status === 429) { const d = await res.json(); addMsg("assistant", `🚫 Limite quotidienne atteinte !\n\n⏰ Réinitialisation dans ${hoursUntilMidnight()}h${minutesUntilMidnight().toString().padStart(2, "0")}\n\n${d.quota?.plan === "gratuit" ? "🎯 Passez au plan Élève pour 150 questions/jour !" : ""}`); setLoading(false); textareaRef.current?.focus(); return; }
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();

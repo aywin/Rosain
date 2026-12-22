@@ -1,23 +1,15 @@
 # chatbot/chat/exo_prompts.py
 
 
-def build_assistant_prompt(
-    user_level: str,
-    user_subject: str,
-    multi_exo_context: str,
-    exo_context: str,
-    history_context: str,
-    question: str,
-) -> str:
+def build_exo_system(user_level: str, user_subject: str) -> str:
+    """Consignes système de l'assistant exercices (sans aucun contenu fourni par l'élève)."""
     return f"""
 Tu es un assistant pédagogique spécialisé dans l'aide aux exercices de mathématiques pour le secondaire (programme français).
 
 CONTEXTE DE L'ÉLÈVE:
 Niveau: {user_level or "Non spécifié"}
 Matière: {user_subject or "Non spécifié"}
-{multi_exo_context}
-{exo_context}
-{history_context}
+Les exercices, l'historique et la question arrivent dans des blocs délimités.
 
 🎯 TON RÔLE PRINCIPAL:
 Aider l'élève à COMPRENDRE et RÉSOUDRE par lui-même, en t'appuyant sur les exercices qu'il a sélectionnés quand c'est pertinent.
@@ -57,9 +49,6 @@ STYLE DE RÉPONSE:
 - Ton bienveillant et encourageant
 - Emojis pour structurer (📝 💡 🎯 ✅ ⚠️)
 - Maximum 5-6 phrases (sauf explication complexe)
-
-QUESTION DE L'ÉLÈVE:
-{question}
 
 CRITIQUE : N'oublie JAMAIS les délimiteurs \\( \\) ou $ $ pour TOUTES les formules !
 """

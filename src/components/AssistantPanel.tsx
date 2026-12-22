@@ -22,6 +22,7 @@ interface CourseContext {
   courseTitle: string;
   courseLevel: string;
   subject?: string;
+  currentVideoId?: string;
   currentVideoTitle: string;
   currentVideoUrl: string;
   currentTime?: number;
@@ -255,17 +256,11 @@ export default function AssistantPanel({ onClose, courseContext }: AssistantPane
       const res = await fetch(apiUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json", ...(await bearerHeader()) },
+        // Le serveur recharge lui-même titres et transcription à partir de l'identifiant de la vidéo.
         body: JSON.stringify({
-          user_id: userId,
           question: userMessage.content,
-          grade: courseContext?.courseLevel || "5e",
-          subject: courseContext?.subject || "Math",
-          course_title: courseContext?.courseTitle,
-          course_level: courseContext?.courseLevel,
-          video_title: courseContext?.currentVideoTitle,
-          video_url: courseContext?.currentVideoUrl,
+          video_id: courseContext?.currentVideoId,
           current_time: courseContext?.currentTime,
-          transcript: courseContext?.transcript || [],
         }),
       });
 
