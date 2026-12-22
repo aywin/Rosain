@@ -7,7 +7,7 @@ import Footer from "@/components/Footer";
 import FooterGate from "@/components/FooterGate";
 import Toaster from "@/components/ui/Toaster";
 import { MathJaxContext } from "better-react-mathjax";
-import { mathJaxConfig } from "@/components/admin/utils/mathjaxConfig";
+import { mathJaxConfig } from "@/lib/latex/mathjaxConfig";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });

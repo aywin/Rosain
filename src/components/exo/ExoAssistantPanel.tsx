@@ -6,7 +6,7 @@ import { MathJax } from "better-react-mathjax";
 import { buildApiUrl, apiConfig } from "@/config/api";
 import { bearerHeader } from "@/helpers/directoryApi";
 import { auth, db } from "@/firebase";
-import { preprocessLatex } from "@/components/admin/utils/latexUtils";
+import { preprocessLatex } from "@/lib/latex/latexUtils";
 import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
 
 const INDEX_DOC_ID = (userId: string) => `${userId}_exo_index`;

@@ -96,13 +96,10 @@ def test_exo_assistant_reads_platform_exercise_server_side(env, fake, data):
     assert "Résoudre x+1=2" in sent and "Bonjour" in sent
 
 
-def test_legacy_get_exo_still_works(env, fake, data):
+def test_legacy_get_exo_is_gone(env, fake, data):
     u = env.user("eleve")
-    _cleanup_quota(env, u)
-    r = env.client.get("/ai_assistant_exo", params={"user_id": u, "question": "Aide", "exo_id": data["exo"],
-                                                    "exo_solution": "FUITE"}, headers=env.h(u))
-    assert r.status_code == 200, r.text
-    assert "FUITE" not in fake.calls[-1]["contents"]
+    r = env.client.get("/ai_assistant_exo", params={"question": "Aide", "exo_solution": "FUITE"}, headers=env.h(u))
+    assert r.status_code == 405 and fake.calls == []
 
 
 def test_quota_is_atomic_and_refunded_on_failure(env, fake, data):

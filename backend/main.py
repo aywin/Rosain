@@ -17,10 +17,7 @@ from chat.video_assistant import (
     AssistantRequest
 )
 
-import json
-from chat.exo_assistant import (
-    ExoAssistantRequest, ExoRef, ai_assistant_exo_post, extract_exercise_from_image,
-)
+from chat.exo_assistant import ai_assistant_exo_post, extract_exercise_from_image
 from chat.quota_info import get_user_quotas  # ✅ Nouveau import
 
 # Import du router transcription
@@ -54,30 +51,6 @@ app.add_middleware(
 
 # === ENDPOINTS CHAT ===
 app.post("/ai_assistant_exo")(ai_assistant_exo_post)
-
-
-@app.get("/ai_assistant_exo", deprecated=True)
-async def ai_assistant_exo_legacy(
-    question: str,
-    exo_id: Optional[str] = None,
-    user_level: Optional[str] = None,
-    user_subject: Optional[str] = None,
-    active_exercises: Optional[str] = None,
-    authorization: Optional[str] = Header(None),
-):
-    """Ancienne version du site (GET). Seuls les identifiants sont repris : le contenu
-    des exercices de la plateforme est relu côté serveur. À retirer après la mise en ligne
-    du nouveau front."""
-    refs = []
-    try:
-        for ex in json.loads(active_exercises or "[]")[:6]:
-            refs.append(ExoRef(id=str(ex.get("id", ""))[:200], source=ex.get("source") or "platform",
-                               title=(ex.get("title") or "")[:300], statement=(ex.get("statement") or "")[:20000]))
-    except (ValueError, AttributeError, TypeError):
-        refs = []
-    req = ExoAssistantRequest(question=question[:2000], exo_id=exo_id, user_level=user_level,
-                              user_subject=user_subject, exercises=refs)
-    return await ai_assistant_exo_post(req, authorization)
 
 app.post("/assistant/extract-exercise")(extract_exercise_from_image)
 

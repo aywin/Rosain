@@ -1,8 +1,7 @@
 "use client";
 
-import { MathJax, MathJaxContext } from "better-react-mathjax";
+import { MathJax } from "better-react-mathjax";
 import React, { useRef, useEffect } from "react";
-import { mathJaxConfig } from "@/components/admin/utils/mathjaxConfig";
 
 type Props = {
   value: string;
@@ -33,8 +32,8 @@ export default function LatexInput({ value, onChange, placeholder }: Props) {
   }, [value]);
 
   return (
-    <MathJaxContext config={mathJaxConfig}>
-      <div className="flex flex-col gap-1">
+    // Le contexte MathJax est fourni une seule fois par app/layout.tsx.
+    <div className="flex flex-col gap-1">
         {/* Champ de saisie */}
         <input
           type="text"
@@ -53,7 +52,6 @@ export default function LatexInput({ value, onChange, placeholder }: Props) {
             <MathJax dynamic>{ensureMathDelimiters(value)}</MathJax>
           </div>
         )}
-      </div>
-    </MathJaxContext>
+    </div>
   );
 }

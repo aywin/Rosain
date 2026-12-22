@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useMemo, memo, useRef } from "react";
 import { MathJax } from "better-react-mathjax";
-import { preprocessLatex } from "@/components/admin/utils/latexUtils";
+import { preprocessLatex } from "@/lib/latex/latexUtils";
 
 interface TranscriptSegment {
   start: number;

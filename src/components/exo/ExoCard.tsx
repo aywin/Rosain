@@ -3,7 +3,7 @@
 import { MathJax } from "better-react-mathjax";
 import React, { useRef, useEffect } from "react";
 import { FaBookOpen, FaCheckCircle, FaTag, FaFileAlt, FaLightbulb, FaBrain } from "react-icons/fa";
-import { preprocessLatex } from "@/components/admin/utils/latexUtils";
+import { preprocessLatex } from "@/lib/latex/latexUtils";
 
 interface Level { id: string; name: string; }
 interface Subject { id: string; name: string; }

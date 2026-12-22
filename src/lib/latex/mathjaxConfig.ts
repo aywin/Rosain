@@ -1,4 +1,4 @@
-// src/components/admin/utils/mathjaxConfig.ts
+// src/lib/latex/mathjaxConfig.ts : configuration MathJax unique, montée une seule fois dans app/layout.tsx
 export const mathJaxConfig = {
   loader: {
     load: [

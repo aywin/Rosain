@@ -1,6 +1,6 @@
 /**
  * Utilitaires pour le traitement LaTeX
- * À placer dans: src/components/admin/utils/latexUtils.ts
+ * Partagé par le site et l admin (src/lib/latex/latexUtils.ts)
  */
 
 /**

@@ -2,7 +2,7 @@
 import { useState, useRef, useEffect } from "react";
 import { X, Send, Trash2 } from "lucide-react";
 import { MathJax } from "better-react-mathjax";
-import { preprocessLatex } from "@/components/admin/utils/latexUtils";
+import { preprocessLatex } from "@/lib/latex/latexUtils";
 import { apiConfig } from "@/config/api";
 import { bearerHeader } from "@/helpers/directoryApi";
 import { auth, db } from "@/firebase";

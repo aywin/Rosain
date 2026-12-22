@@ -3,7 +3,7 @@
 
 import { MathJax } from "better-react-mathjax";
 import React, { useRef, useEffect, useMemo } from "react";
-import { preprocessLatex } from "@/components/admin/utils/latexUtils";
+import { preprocessLatex } from "@/lib/latex/latexUtils";
 
 type Props = {
   label: string;

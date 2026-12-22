@@ -7,7 +7,7 @@ import { auth, db } from "@/firebase";
 import { onAuthStateChanged } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { MathJax } from "better-react-mathjax";
-import { preprocessLatex } from "@/components/admin/utils/latexUtils";
+import { preprocessLatex } from "@/lib/latex/latexUtils";
 import QuizPlayerEleve from "@/components/teacher/QuizPlayerEleve";
 import FileUploadZone from "@/components/teacher/FileUploadZone";
 import { lookupUsers } from "@/helpers/directoryApi";
