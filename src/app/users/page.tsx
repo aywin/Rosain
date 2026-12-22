@@ -1,138 +1,164 @@
 "use client";
-import { useEffect, useState } from "react";
-import { db } from "@/firebase";
-import { collection, getDocs, doc, updateDoc } from "firebase/firestore";
+import { useCallback, useEffect, useState } from "react";
 import { notify } from "@/lib/notify";
+import { auth } from "@/firebase";
+import { AdminUser, deleteUserAccount, listUsers, setUserRole } from "@/helpers/adminApi";
 
-const ROLES = ["student", "tuteur", "parent", "superadmin"];
-
+// Rôles reconnus par le site et les règles Firestore (le serveur refuse les autres).
+const ROLES = ["eleve", "parent", "tuteur", "superadmin"] as const;
 const ROLE_LABELS: Record<string, string> = {
-  student: "Élève",
-  tuteur: "Tuteur / Prof",
+  eleve: "Élève",
   parent: "Parent",
-  superadmin: "Super Admin",
+  tuteur: "Enseignant",
+  superadmin: "Administrateur",
 };
 
 export default function UsersPage() {
-  const [users, setUsers] = useState<any[]>([]);
+  const [users, setUsers] = useState<AdminUser[]>([]);
+  const [total, setTotal] = useState(0);
+  const [cursor, setCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [editingRole, setEditingRole] = useState<string | null>(null);
-  const [savingRole, setSavingRole] = useState<string | null>(null);
+  const [more, setMore] = useState(false);
+  const [search, setSearch] = useState("");
+  const [busy, setBusy] = useState<string | null>(null);
+  const me = auth.currentUser?.uid;
 
-  useEffect(() => {
-    const fetchUsers = async () => {
-      try {
-        const snapshot = await getDocs(collection(db, "users"));
-        const data = snapshot.docs.map(doc => ({ uid: doc.id, ...doc.data() }));
-        setUsers(data);
-      } catch (err) {
-        console.error("Erreur lors de la récupération des utilisateurs:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchUsers();
+  const load = useCallback(async (q: string) => {
+    setLoading(true);
+    try {
+      const page = await listUsers({ q: q.trim() || undefined });
+      setUsers(page.users);
+      setCursor(page.next_cursor);
+      setTotal(page.total);
+    } catch (e) {
+      notify(e instanceof Error ? e.message : "Chargement impossible");
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  const deleteUser = async (uid: string) => {
-    if (!confirm("Voulez-vous vraiment supprimer cet utilisateur ?")) return;
-    try {
-      const res = await fetch("/api/admin/deleteUser", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ uid }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Erreur inconnue");
-      setUsers(prev => prev.filter(user => user.uid !== uid));
-    } catch (err: any) {
-      notify("Erreur: " + err.message);
-    }
-  };
+  useEffect(() => {
+    const t = setTimeout(() => void load(search), search ? 300 : 0);
+    return () => clearTimeout(t);
+  }, [search, load]);
 
-  const handleRoleChange = async (uid: string, newRole: string) => {
-    setSavingRole(uid);
+  const loadMore = async () => {
+    if (!cursor) return;
+    setMore(true);
     try {
-      await updateDoc(doc(db, "users", uid), { role: newRole });
-      setUsers(prev => prev.map(u => u.uid === uid ? { ...u, role: newRole } : u));
-    } catch (err: any) {
-      notify("Erreur: " + err.message);
+      const page = await listUsers({ cursor });
+      setUsers((prev) => [...prev, ...page.users]);
+      setCursor(page.next_cursor);
+    } catch (e) {
+      notify(e instanceof Error ? e.message : "Chargement impossible");
     } finally {
-      setSavingRole(null);
-      setEditingRole(null);
+      setMore(false);
     }
   };
 
-  if (loading) return <p className="p-4">Chargement des utilisateurs...</p>;
+  const changeRole = async (u: AdminUser, role: string) => {
+    if (role === u.role) return;
+    setBusy(u.uid);
+    try {
+      const r = await setUserRole(u.uid, role);
+      setUsers((prev) => prev.map((x) => (x.uid === u.uid ? { ...x, role: r.role } : x)));
+      notify("Rôle mis à jour");
+    } catch (e) {
+      notify(e instanceof Error ? e.message : "Modification impossible");
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const remove = async (u: AdminUser) => {
+    const who = [u.prenom, u.nom].filter(Boolean).join(" ") || u.email || u.uid;
+    if (!confirm(`Supprimer définitivement le compte de ${who} ?\n\nSa connexion, sa progression, ses inscriptions, son historique d'assistant et ses rendus seront effacés. S'il enseigne, ses groupes, devoirs et contenus aussi.`)) return;
+    setBusy(u.uid);
+    try {
+      await deleteUserAccount(u.uid);
+      setUsers((prev) => prev.filter((x) => x.uid !== u.uid));
+      setTotal((n) => n - 1);
+      notify("Compte supprimé");
+    } catch (e) {
+      notify(e instanceof Error ? e.message : "Suppression impossible");
+    } finally {
+      setBusy(null);
+    }
+  };
 
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold mb-4">Gestion des utilisateurs</h1>
+    <div className="container-page py-8">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-navy-800">Comptes</h1>
+          <p className="text-sm text-slate-500">{total} compte{total > 1 ? "s" : ""} au total</p>
+        </div>
+        <input
+          type="search"
+          className="input max-w-xs"
+          placeholder="Rechercher par e-mail…"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          aria-label="Rechercher par adresse e-mail"
+        />
+      </div>
 
-      {users.length === 0 ? (
-        <p>Aucun utilisateur trouvé.</p>
+      {loading ? (
+        <p className="text-slate-500">Chargement…</p>
+      ) : users.length === 0 ? (
+        <p className="text-slate-500">Aucun compte trouvé.</p>
       ) : (
-        <table className="w-full border border-slate-300 text-sm">
-          <thead className="bg-slate-100">
-            <tr>
-              <th className="p-2 border text-left">Nom</th>
-              <th className="p-2 border text-left">Prénom</th>
-              <th className="p-2 border text-left">Email</th>
-              <th className="p-2 border text-left">Rôle</th>
-              <th className="p-2 border text-center">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {users.map(user => (
-              <tr key={user.uid} className="hover:bg-slate-50">
-                <td className="p-2 border">{user.nom}</td>
-                <td className="p-2 border">{user.prenom}</td>
-                <td className="p-2 border text-slate-500">{user.email}</td>
-                <td className="p-2 border">
-                  {editingRole === user.uid ? (
-                    <select
-                      title="Changer le rôle"
-                      defaultValue={user.role}
-                      onChange={(e) => handleRoleChange(user.uid, e.target.value)}
-                      disabled={savingRole === user.uid}
-                      autoFocus
-                      onBlur={() => setEditingRole(null)}
-                      className="border border-brand-400 rounded px-2 py-1 text-sm outline-none"
-                    >
-                      {ROLES.map(r => (
-                        <option key={r} value={r}>{ROLE_LABELS[r] || r}</option>
-                      ))}
-                    </select>
-                  ) : (
-                    <button
-                      onClick={() => setEditingRole(user.uid)}
-                      className="flex items-center gap-1 group"
-                      title="Cliquer pour modifier"
-                    >
-                      <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-                        user.role === "tuteur" ? "bg-brand-100 text-brand-800" :
-                        user.role === "superadmin" ? "bg-brand-100 text-brand-800" :
-                        user.role === "parent" ? "bg-brand-100 text-brand-800" :
-                        "bg-slate-100 text-slate-700"
-                      }`}>
-                        {ROLE_LABELS[user.role] || user.role || "—"}
-                      </span>
-                      <span className="text-slate-300 group-hover:text-slate-500 text-xs">✏️</span>
-                    </button>
-                  )}
-                </td>
-                <td className="p-2 border text-center">
-                  <button
-                    onClick={() => deleteUser(user.uid)}
-                    className="bg-red-600 text-white px-3 py-1 rounded hover:bg-red-700 text-xs"
-                  >
-                    Supprimer
-                  </button>
-                </td>
+        <div className="card overflow-x-auto p-0">
+          <table className="w-full text-sm">
+            <thead className="bg-slate-50 text-left text-slate-600">
+              <tr>
+                <th className="px-4 py-3 font-medium">Nom</th>
+                <th className="px-4 py-3 font-medium">E-mail</th>
+                <th className="px-4 py-3 font-medium">Rôle</th>
+                <th className="px-4 py-3 text-right font-medium">Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {users.map((u) => (
+                <tr key={u.uid} className="hover:bg-slate-50">
+                  <td className="px-4 py-2.5 font-medium text-navy-800">{[u.prenom, u.nom].filter(Boolean).join(" ") || "—"}</td>
+                  <td className="px-4 py-2.5 text-slate-500">{u.email || "—"}</td>
+                  <td className="px-4 py-2.5">
+                    <select
+                      aria-label={`Rôle de ${u.email ?? u.uid}`}
+                      value={ROLES.includes(u.role as (typeof ROLES)[number]) ? u.role : ""}
+                      onChange={(e) => changeRole(u, e.target.value)}
+                      disabled={busy === u.uid || u.uid === me}
+                      className="rounded-md border border-slate-300 px-2 py-1 text-sm disabled:opacity-60"
+                    >
+                      {!ROLES.includes(u.role as (typeof ROLES)[number]) && <option value="">{u.role || "Aucun"} (à corriger)</option>}
+                      {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
+                    </select>
+                  </td>
+                  <td className="px-4 py-2.5 text-right">
+                    {u.uid !== me && (
+                      <button
+                        onClick={() => remove(u)}
+                        disabled={busy === u.uid}
+                        className="rounded-md bg-red-600 px-3 py-1 text-xs font-medium text-white hover:bg-red-700 disabled:opacity-60"
+                      >
+                        Supprimer
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {cursor && !search && (
+        <div className="mt-4 text-center">
+          <button onClick={loadMore} disabled={more} className="btn btn-secondary">
+            {more ? "Chargement…" : "Afficher plus"}
+          </button>
+        </div>
       )}
     </div>
   );

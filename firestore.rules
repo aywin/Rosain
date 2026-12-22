@@ -18,7 +18,7 @@ service cloud.firestore {
     }
     function role() {
       return signedIn() && exists(/databases/$(database)/documents/users/$(me()))
-        ? profile().role.lower()
+        ? profile().role.trim().lower()
         : '';
     }
     function isAdmin() {

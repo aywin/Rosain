@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { db } from "@/firebase";
-import { collection, getDocs, updateDoc, doc, addDoc, deleteDoc } from "firebase/firestore";
+import { collection, getDocs, updateDoc, doc, addDoc, writeBatch } from "firebase/firestore";
+import { deleteCourseCascade } from "@/helpers/adminApi";
+import { notify } from "@/lib/notify";
 import CourseForm from "./CourseForm";
 import { ArrowUpIcon, ArrowDownIcon } from "@heroicons/react/24/outline";
 
@@ -53,23 +55,16 @@ export default function CourseList() {
   };
 
   const handleDelete = async (id: string) => {
-    const courseToDelete = courses.find(c => c.id === id);
-    if (!courseToDelete) return;
-
-    await deleteDoc(doc(db, "courses", id));
-
-    // Réajuster les ordres du même niveau/matière
-    const sameGroup = courses
-      .filter(c => c.id !== id && c.level_id === courseToDelete.level_id && c.subject_id === courseToDelete.subject_id)
-      .sort((a, b) => (a.order || 0) - (b.order || 0));
-
-    let newOrder = 1;
-    for (const c of sameGroup) {
-      await updateDoc(doc(db, "courses", c.id), { order: newOrder });
-      newOrder++;
+    const course = courses.find(c => c.id === id);
+    if (!course) return;
+    if (!confirm(`Supprimer « ${course.title} » ainsi que ses vidéos, quiz, exercices, inscriptions et progressions ? Cette action est définitive.`)) return;
+    try {
+      // Suppression en cascade et renumérotation faites par le serveur.
+      await deleteCourseCascade(id);
+      await fetchList();
+    } catch (e) {
+      notify(e instanceof Error ? e.message : "Suppression impossible");
     }
-
-    setCourses(courses.filter(c => c.id !== id));
   };
 
   const swapOrder = async (courseId: string, direction: "up" | "down") => {
@@ -88,8 +83,11 @@ export default function CourseList() {
     const swapCourse = sameGroup[swapWithIndex];
 
     // Échanger les ordres
-    await updateDoc(doc(db, "courses", course.id), { order: swapCourse.order });
-    await updateDoc(doc(db, "courses", swapCourse.id), { order: course.order });
+    // Les deux ordres changent ensemble ou pas du tout.
+    const batch = writeBatch(db);
+    batch.update(doc(db, "courses", course.id), { order: swapCourse.order });
+    batch.update(doc(db, "courses", swapCourse.id), { order: course.order });
+    await batch.commit();
 
     await fetchList();
   };
