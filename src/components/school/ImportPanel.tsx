@@ -14,8 +14,8 @@ function download(name: string, content: string) {
   URL.revokeObjectURL(url);
 }
 
-const LABEL = { cree: "Créé", existant: "Compte existant", ignore: "Ignoré", erreur: "Erreur" } as const;
-const COLOR = { cree: "bg-leaf-100 text-leaf-800", existant: "bg-brand-100 text-brand-800", ignore: "bg-slate-100 text-slate-600", erreur: "bg-red-100 text-red-700" } as const;
+const LABEL = { cree: "Créé", invite: "Invitation envoyée", ignore: "Ignoré", erreur: "Erreur" } as const;
+const COLOR = { cree: "bg-leaf-100 text-leaf-800", invite: "bg-brand-100 text-brand-800", ignore: "bg-slate-100 text-slate-600", erreur: "bg-red-100 text-red-700" } as const;
 
 export default function ImportPanel({ orgId, onDone }: { orgId: string; onDone: () => void }) {
   const [busy, setBusy] = useState(false);
@@ -45,7 +45,7 @@ export default function ImportPanel({ orgId, onDone }: { orgId: string; onDone: 
         <h2 className="font-bold text-navy-800">Importer des élèves depuis un fichier CSV</h2>
         <p className="mt-1 text-sm text-slate-600">
           Colonnes : <b>nom</b>, <b>prenom</b>, <b>email</b>, <b>classe</b> (facultatif). Séparateur « ; » ou « , ». 300 lignes maximum par import.
-          Un compte est créé pour chaque nouvel email, avec un mot de passe provisoire ; les comptes existants sont simplement rattachés.
+          Un compte est créé pour chaque nouvel email, avec un mot de passe provisoire ; un compte déjà existant reçoit une invitation qu'il doit accepter (rien n'est rattaché sans son accord).
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
           <label className="btn btn-primary cursor-pointer">
@@ -60,7 +60,7 @@ export default function ImportPanel({ orgId, onDone }: { orgId: string; onDone: 
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-slate-700">
-              <b>{result.summary.cree}</b> créé{result.summary.cree > 1 ? "s" : ""} · <b>{result.summary.existant}</b> existant{result.summary.existant > 1 ? "s" : ""} · <b>{result.summary.ignore}</b> ignoré{result.summary.ignore > 1 ? "s" : ""} · <b>{result.summary.erreur}</b> erreur{result.summary.erreur > 1 ? "s" : ""}
+              <b>{result.summary.cree}</b> créé{result.summary.cree > 1 ? "s" : ""} · <b>{result.summary.invite}</b> invitation{result.summary.invite > 1 ? "s" : ""} · <b>{result.summary.ignore}</b> ignoré{result.summary.ignore > 1 ? "s" : ""} · <b>{result.summary.erreur}</b> erreur{result.summary.erreur > 1 ? "s" : ""}
             </p>
             {result.summary.cree > 0 && <button onClick={credentials} className="btn btn-primary"><Download size={16} /> Télécharger les identifiants</button>}
           </div>

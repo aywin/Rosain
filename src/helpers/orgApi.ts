@@ -4,6 +4,8 @@ import { bearerHeader } from "@/helpers/directoryApi";
 export type OrgRole = "admin" | "teacher" | "student";
 
 export interface MyOrg { orgId: string; name: string; city: string; role: OrgRole; className: string | null }
+export interface PendingInvitation { orgId: string; name: string; role: OrgRole }
+export interface PendingMember { uid: string; email: string; className: string | null; createdAt: string | null }
 export interface Invite { code: string; role: OrgRole; classId: string | null; className?: string | null; maxUses: number; uses: number; active: boolean; expiresAt: string | null }
 export interface ClassRow { id: string; name: string; level: string; students: number; videos: number; exos: number; active7: number }
 export interface Person {
@@ -13,10 +15,10 @@ export interface Person {
 export interface Overview {
   org: { id: string; name: string; city: string };
   totals: { students: number; teachers: number; admins: number; classes: number; active7: number; videos: number; exos: number };
-  classes: ClassRow[]; people: Person[]; invites: Invite[];
+  classes: ClassRow[]; people: Person[]; invites: Invite[]; pending: PendingMember[];
 }
-export interface ImportRow { ligne: string; nom: string; prenom: string; email: string; classe: string; motdepasse: string; statut: "cree" | "existant" | "ignore" | "erreur"; detail: string }
-export interface ImportResult { summary: Record<"cree" | "existant" | "ignore" | "erreur", number>; rows: ImportRow[] }
+export interface ImportRow { ligne: string; nom: string; prenom: string; email: string; classe: string; motdepasse: string; statut: "cree" | "invite" | "ignore" | "erreur"; detail: string }
+export interface ImportResult { summary: Record<"cree" | "invite" | "ignore" | "erreur", number>; rows: ImportRow[] }
 
 async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
   const headers = { ...(await bearerHeader()), "Content-Type": "application/json" };
@@ -31,7 +33,11 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
   return res.json();
 }
 
-export const myOrgs = () => call<{ orgs: MyOrg[] }>("GET", "/mine").then((r) => r.orgs);
+export const myOrgState = () =>
+  call<{ orgs: MyOrg[]; pending?: PendingInvitation[] }>("GET", "/mine").then((r) => ({ orgs: r.orgs, pending: r.pending ?? [] }));
+export const myOrgs = () => myOrgState().then((r) => r.orgs);
+export const answerInvitation = (orgId: string, accept: boolean) => call("POST", `/invitations/${orgId}/${accept ? "accept" : "decline"}`);
+export const cancelPending = (orgId: string, uid: string) => call("DELETE", `/${orgId}/pending/${uid}`);
 export const joinOrg = (code: string) => call<{ orgId: string; name: string; role: OrgRole; alreadyMember: boolean }>("POST", "/join", { code });
 export const getOverview = (orgId: string) => call<Overview>("GET", `/${orgId}/overview`);
 export const createOrg = (name: string, city: string) => call<{ id: string; name: string; adminInvite: Invite }>("POST", "", { name, city });

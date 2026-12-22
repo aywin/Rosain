@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Search, UserMinus } from "lucide-react";
-import { moveMember, removeMember, ROLE_LABELS, type ClassRow, type Person } from "@/helpers/orgApi";
+import { cancelPending, moveMember, removeMember, ROLE_LABELS, type ClassRow, type Person, type PendingMember } from "@/helpers/orgApi";
 import { notify } from "@/lib/notify";
 
 const ago = (iso: string | null) => {
@@ -11,7 +11,7 @@ const ago = (iso: string | null) => {
   return d <= 0 ? "Aujourd'hui" : d === 1 ? "Hier" : `Il y a ${d} j`;
 };
 
-export default function PeoplePanel({ orgId, people, classes, onChange }: { orgId: string; people: Person[]; classes: ClassRow[]; onChange: () => void }) {
+export default function PeoplePanel({ orgId, people, pending, classes, onChange }: { orgId: string; people: Person[]; pending: PendingMember[]; classes: ClassRow[]; onChange: () => void }) {
   const [q, setQ] = useState("");
   const [role, setRole] = useState<"" | Person["role"]>("");
   const [cls, setCls] = useState("");
@@ -28,8 +28,25 @@ export default function PeoplePanel({ orgId, people, classes, onChange }: { orgI
     try { await removeMember(orgId, p.uid); onChange(); } catch (e) { notify(e instanceof Error ? e.message : "Erreur", "error"); }
   };
 
+  const cancel = async (p: PendingMember) => {
+    try { await cancelPending(orgId, p.uid); onChange(); } catch (e) { notify(e instanceof Error ? e.message : "Erreur", "error"); }
+  };
+
   return (
     <div className="space-y-4">
+      {pending.length > 0 && (
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
+          <p className="text-sm font-semibold text-amber-900">Invitations en attente de réponse ({pending.length})</p>
+          <ul className="mt-2 space-y-1.5">
+            {pending.map((p) => (
+              <li key={p.uid} className="flex items-center justify-between gap-3 text-sm text-amber-900">
+                <span>{p.email}{p.className ? ` · ${p.className}` : ""}</span>
+                <button onClick={() => cancel(p)} className="text-xs font-semibold underline">Annuler</button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <div className="flex flex-wrap gap-3">
         <div className="relative min-w-[14rem] flex-1">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />

@@ -29,7 +29,7 @@ import {
 import { auth, db } from "@/firebase";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
-import { myOrgs } from "@/helpers/orgApi";
+import { myOrgState } from "@/helpers/orgApi";
 import { isTeacher, isSuperAdmin, isStudent, isParent } from "@/utils/roles";
 
 type NavLeaf = { label: string; href: string; icon: React.ReactNode; desc?: string };
@@ -79,12 +79,13 @@ export default function Header() {
 
   // ── Établissement : lien vers l'espace école pour les administrateurs ──
   const [isOrgAdmin, setIsOrgAdmin] = useState(false);
+  const [pendingInvites, setPendingInvites] = useState(0);
   const uidEmail = user?.email;
   useEffect(() => {
-    if (!uidEmail) { setIsOrgAdmin(false); return; }
+    if (!uidEmail) { setIsOrgAdmin(false); setPendingInvites(0); return; }
     let cancelled = false;
-    myOrgs()
-      .then((o) => { if (!cancelled) setIsOrgAdmin(o.some((x) => x.role === "admin")); })
+    myOrgState()
+      .then((s) => { if (!cancelled) { setIsOrgAdmin(s.orgs.some((x) => x.role === "admin")); setPendingInvites(s.pending.length); } })
       .catch(() => { /* backend indisponible : on n'affiche simplement pas le lien */ });
     return () => { cancelled = true; };
   }, [uidEmail]);
@@ -280,7 +281,7 @@ export default function Header() {
                   className="flex items-center gap-2 rounded-lg bg-slate-100 px-3 py-2 text-sm font-medium text-slate-900 transition-colors hover:bg-slate-200"
                 >
                   <User size={18} />
-                  {displayName}
+                  {displayName}{pendingInvites > 0 && <span className="h-2.5 w-2.5 rounded-full bg-amber-400" aria-label="Invitation en attente" />}
                   <ChevronDown size={15} className={`transition-transform ${userMenuOpen ? "rotate-180" : ""}`} />
                 </button>
 
@@ -294,7 +295,7 @@ export default function Header() {
                       <UserCircle size={18} /> Mon profil
                     </Link>
                     <Link href="/rejoindre" role="menuitem" className="flex items-center gap-3 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
-                      <KeyRound size={18} /> Rejoindre un établissement
+                      <KeyRound size={18} /> Rejoindre un établissement{pendingInvites > 0 && <span className="ml-auto rounded-full bg-amber-400 px-2 py-0.5 text-xs font-bold text-amber-900">{pendingInvites}</span>}
                     </Link>
                     <button onClick={logout} role="menuitem" className="flex w-full items-center gap-3 px-4 py-2 text-sm text-red-600 hover:bg-red-50">
                       <LogOut size={18} /> Se déconnecter
@@ -393,7 +394,7 @@ export default function Header() {
                   <UserCircle size={20} /> Mon profil
                 </Link>
                 <Link href="/rejoindre" className="flex items-center gap-3 rounded-lg px-4 py-3 font-medium text-slate-700 hover:bg-slate-100">
-                  <KeyRound size={20} /> Rejoindre un établissement
+                  <KeyRound size={20} /> Rejoindre un établissement{pendingInvites > 0 && <span className="ml-auto rounded-full bg-amber-400 px-2 py-0.5 text-xs font-bold text-amber-900">{pendingInvites}</span>}
                 </Link>
                 <button onClick={logout} className="flex w-full items-center gap-3 rounded-lg px-4 py-3 font-medium text-red-600 hover:bg-red-50">
                   <LogOut size={20} /> Se déconnecter
