@@ -948,7 +948,10 @@ export default function TeacherPage() {
                           <Users className="w-5 h-5 text-brand-700" />
                         </div>
                         <div className="min-w-0">
-                          <p className="font-semibold text-slate-900 group-hover:text-brand-700 transition">{g.name}</p>
+                          <p className="font-semibold text-slate-900 group-hover:text-brand-700 transition">
+                            {g.name}
+                            {g.managed && <span className="ml-2 rounded-full bg-navy-50 px-2 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wide text-navy-700">École</span>}
+                          </p>
                           <div className="flex items-center gap-3 mt-0.5 text-xs text-slate-500">
                             <span>{g.studentIds.length} élève{g.studentIds.length !== 1 ? "s" : ""}</span>
                             <span>{gAssign.length} travaux</span>
@@ -964,8 +967,8 @@ export default function TeacherPage() {
                     {renamingId !== g.id && (
                       <div className="flex items-center gap-1.5 flex-shrink-0">
                         <button type="button" onClick={() => openGroupTab(g)} className="bg-brand-50 text-brand-700 text-xs font-medium px-3 py-1.5 rounded-lg hover:bg-brand-100 transition">Ouvrir</button>
-                        <button type="button" title="Renommer" onClick={() => { setRenamingId(g.id); setRenameVal(g.name); }} className="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100"><Pencil className="w-4 h-4" /></button>
-                        <button type="button" title="Supprimer" onClick={() => handleDeleteGroup(g.id)} className="text-slate-400 hover:text-red-500 p-1.5 rounded-lg hover:bg-red-50"><Trash2 className="w-4 h-4" /></button>
+                        {!g.managed && <button type="button" title="Renommer" onClick={() => { setRenamingId(g.id); setRenameVal(g.name); }} className="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100"><Pencil className="w-4 h-4" /></button>}
+                        {!g.managed && <button type="button" title="Supprimer" onClick={() => handleDeleteGroup(g.id)} className="text-slate-400 hover:text-red-500 p-1.5 rounded-lg hover:bg-red-50"><Trash2 className="w-4 h-4" /></button>}
                       </div>
                     )}
                   </div>
@@ -1234,6 +1237,9 @@ export default function TeacherPage() {
 
         {tab === "eleves" && (
           <div className="space-y-4">
+            {g?.managed ? (
+              <p className="rounded-xl bg-navy-50 p-3 text-sm text-navy-800">Ce groupe est géré par votre établissement : la liste des élèves suit la classe et se modifie depuis l&apos;espace de l&apos;établissement.</p>
+            ) : (
             <div className="bg-white rounded-2xl border border-slate-100 p-4">
               <p className="text-sm font-medium text-slate-700 mb-3">Ajouter un élève par email</p>
               <div className="flex gap-2">
@@ -1250,6 +1256,7 @@ export default function TeacherPage() {
               {addStatus[groupId] === "already" && <p className="text-xs text-amber-600 mt-2">Cet élève est déjà dans le groupe.</p>}
               {addStatus[groupId] === "ok" && <p className="text-xs text-leaf-700 mt-2">Élève ajouté avec succès.</p>}
             </div>
+            )}
             {students.length === 0 ? (
               <p className="text-sm text-slate-400 text-center py-4">Aucun élève dans ce groupe.</p>
             ) : (
@@ -1265,10 +1272,12 @@ export default function TeacherPage() {
                         <p className="text-xs text-slate-500">{s.email}</p>
                       </div>
                     </div>
+                    {!g?.managed && (
                     <button type="button" title="Retirer l'élève" onClick={() => handleRemoveStudent(groupId, s.uid)}
                       className="text-slate-400 hover:text-red-500 p-1.5 rounded-lg hover:bg-red-50 transition">
                       <X className="w-4 h-4" />
                     </button>
+                    )}
                   </div>
                 ))}
               </div>

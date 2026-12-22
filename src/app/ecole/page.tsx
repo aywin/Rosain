@@ -91,7 +91,7 @@ export default function SchoolPage() {
         {!data ? (
           <div className="grid place-items-center py-16"><Loader2 className="animate-spin text-brand-700" /></div>
         ) : tab === "apercu" ? <OverviewPanel data={data} onGo={(t) => setTab(t as Tab)} />
-        : tab === "classes" ? <ClassesPanel orgId={orgId} classes={data.classes} onChange={load} />
+        : tab === "classes" ? <ClassesPanel orgId={orgId} classes={data.classes} people={data.people} onChange={load} />
         : tab === "membres" ? <PeoplePanel orgId={orgId} people={data.people} pending={data.pending} classes={data.classes} onChange={load} />
         : tab === "invitations" ? <InvitesPanel orgId={orgId} invites={data.invites} classes={data.classes} onChange={load} />
         : <ImportPanel orgId={orgId} onDone={load} />}

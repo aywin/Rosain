@@ -4,6 +4,9 @@ export interface Group {
   teacherId: string;
   studentIds: string[];
   createdAt: any;
+  /** Groupe synchronisé avec une classe d'établissement : élèves et suppression gérés par l'école. */
+  managed?: boolean;
+  orgId?: string;
 }
 
 export interface QuizQuestion {

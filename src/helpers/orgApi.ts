@@ -7,7 +7,7 @@ export interface MyOrg { orgId: string; name: string; city: string; role: OrgRol
 export interface PendingInvitation { orgId: string; name: string; role: OrgRole }
 export interface PendingMember { uid: string; email: string; className: string | null; createdAt: string | null }
 export interface Invite { code: string; role: OrgRole; classId: string | null; className?: string | null; maxUses: number; uses: number; active: boolean; expiresAt: string | null }
-export interface ClassRow { id: string; name: string; level: string; students: number; videos: number; exos: number; active7: number }
+export interface ClassRow { id: string; name: string; level: string; teacherIds: string[]; students: number; videos: number; exos: number; active7: number }
 export interface Person {
   uid: string; role: OrgRole; classId: string | null; className: string | null;
   nom: string; prenom: string; email: string; videos: number | null; exos: number | null; lastActivity: string | null;
@@ -43,6 +43,8 @@ export const getOverview = (orgId: string) => call<Overview>("GET", `/${orgId}/o
 export const createOrg = (name: string, city: string) => call<{ id: string; name: string; adminInvite: Invite }>("POST", "", { name, city });
 export const addClass = (orgId: string, name: string, level = "") => call<{ id: string }>("POST", `/${orgId}/classes`, { name, level });
 export const deleteClass = (orgId: string, classId: string) => call("DELETE", `/${orgId}/classes/${classId}`);
+export const assignTeacher = (orgId: string, classId: string, uid: string, assign: boolean) =>
+  call("POST", `/${orgId}/classes/${classId}/teachers`, { uid, assign });
 export const moveMember = (orgId: string, uid: string, classId: string | null) => call("POST", `/${orgId}/members/${uid}/class`, { classId });
 export const removeMember = (orgId: string, uid: string) => call("DELETE", `/${orgId}/members/${uid}`);
 export const createInvite = (orgId: string, role: OrgRole, classId: string | null, maxUses: number, days: number) =>

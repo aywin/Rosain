@@ -7,8 +7,9 @@ les règles Firestore les ferment au client (« tout le reste est refusé »).
 Modèle :
   organizations/{orgId}        nom, ville, créée par
   org_members/{orgId}_{uid}    orgId, userId, role (admin|teacher|student), classId
-  org_classes/{classId}        orgId, name, level
+  org_classes/{classId}        orgId, name, level, teacherIds
   org_invites/{CODE}           orgId, role, classId, maxUses, uses, expiresAt, active
+  groups/org_{classId}_{uid}   groupe « géré » synchronisé : classe de l'école ↔ espace de l'enseignant
   org_pending/{orgId}_{uid}    invitation nominative à un compte existant (à accepter)
 """
 import asyncio
@@ -77,6 +78,43 @@ def _get_org(org_id: str) -> Dict[str, Any]:
     if not snap.exists:
         raise HTTPException(status_code=404, detail="Établissement introuvable")
     return {"id": snap.id, **(snap.to_dict() or {})}
+
+
+def _sync_class(org_id: str, class_id: str) -> None:
+    """Maintient les groupes de l'espace enseignant en phase avec la classe de l'école.
+
+    Un groupe « géré » (`managed`) existe pour chaque enseignant assigné à la classe ;
+    ses élèves sont ceux de la classe. Idempotent : peut être rappelé à tout moment.
+    """
+    existing = {g.id: g for g in db.collection("groups").where(filter=FieldFilter("orgClassId", "==", class_id)).stream()}
+    csnap = db.collection("org_classes").document(class_id).get()
+    cls = (csnap.to_dict() or {}) if csnap.exists else None
+    if not cls or cls.get("orgId") != org_id:
+        for g in existing.values():
+            g.reference.delete()
+        return
+    members = [m.to_dict() or {} for m in db.collection("org_members").where(filter=FieldFilter("orgId", "==", org_id)).stream()]
+    teacher_members = {m["userId"] for m in members if m.get("role") == "teacher"}
+    student_ids = sorted(m["userId"] for m in members if m.get("role") == "student" and m.get("classId") == class_id)
+    teacher_ids = [t for t in (cls.get("teacherIds") or []) if t in teacher_members]
+    org = db.collection("organizations").document(org_id).get().to_dict() or {}
+    wanted = set()
+    for t in teacher_ids:
+        gid = f"org_{class_id}_{t}"
+        wanted.add(gid)
+        data = {"teacherId": t, "name": f'{cls.get("name", "")} · {org.get("name", "")}'.strip(" ·"), "studentIds": student_ids,
+                "orgId": org_id, "orgClassId": class_id, "managed": True, "updatedAt": _now()}
+        if gid not in existing:
+            data["createdAt"] = _now()
+        db.collection("groups").document(gid).set(data, merge=True)
+    for gid, g in existing.items():
+        if gid not in wanted:
+            g.reference.delete()
+
+
+def _sync_member_class(org_id: str, class_id: Optional[str]) -> None:
+    if class_id:
+        _sync_class(org_id, class_id)
 
 
 def _new_code(n: int = 8) -> str:
@@ -198,6 +236,7 @@ def _answer_pending_sync(uid: str, org_id: str, accept: bool) -> Dict[str, Any]:
             "orgId": org_id, "userId": uid, "role": "student", "classId": d.get("classId"), "createdAt": _now(),
         })
         db.collection("users").document(uid).set({"id_ecole": org_id, "updatedAt": _now()}, merge=True)
+        _sync_member_class(org_id, d.get("classId"))
     return {"ok": True, "accepted": True, "name": org["name"]}
 
 
@@ -248,6 +287,7 @@ def _join_sync(uid: str, code: str) -> Dict[str, Any]:
         "orgId": org["id"], "userId": uid, "role": role, "classId": inv.get("classId"), "createdAt": _now(),
     })
     ref.update({"uses": inv.get("uses", 0) + 1})
+    _sync_member_class(org["id"], inv.get("classId"))
 
     # Un élève qui rejoint comme enseignant obtient l'accès à l'espace enseignant.
     if role == "teacher" and _global_role(uid) in {"eleve", "élève", "student", ""}:
@@ -316,6 +356,7 @@ def _overview_sync(uid: str, org_id: str) -> Dict[str, Any]:
         cs = [p for p in people if p["classId"] == c["id"] and p["role"] == "student"]
         class_rows.append({
             "id": c["id"], "name": c.get("name", ""), "level": c.get("level", ""), "students": len(cs),
+            "teacherIds": [t for t in (c.get("teacherIds") or []) if t in {p["uid"] for p in people if p["role"] == "teacher"}],
             "videos": sum(p["videos"] or 0 for p in cs), "exos": sum(p["exos"] or 0 for p in cs),
             "active7": sum(1 for p in cs if p["lastActivity"] and p["lastActivity"] >= week.isoformat()),
         })
@@ -383,6 +424,7 @@ async def delete_class(org_id: str, class_id: str, authorization: Optional[str] 
         for m in db.collection("org_members").where(filter=FieldFilter("classId", "==", class_id)).stream():
             m.reference.update({"classId": None})
         ref.delete()
+        _sync_class(org_id, class_id)  # classe supprimée : retire les groupes gérés
         return {"ok": True}
 
     return await asyncio.to_thread(run)
@@ -403,6 +445,8 @@ async def move_member(org_id: str, member_uid: str, body: Dict[str, Any], author
             if not c.exists or (c.to_dict() or {}).get("orgId") != org_id:
                 raise HTTPException(status_code=404, detail="Classe introuvable")
         db.collection("org_members").document(_member_id(org_id, member_uid)).update({"classId": cid})
+        _sync_member_class(org_id, m.get("classId"))
+        _sync_member_class(org_id, cid)
         return {"ok": True}
 
     return await asyncio.to_thread(run)
@@ -422,7 +466,41 @@ async def remove_member(org_id: str, member_uid: str, authorization: Optional[st
             if len(admins) <= 1:
                 raise HTTPException(status_code=400, detail="Impossible de retirer le dernier administrateur")
         db.collection("org_members").document(_member_id(org_id, member_uid)).delete()
+        if m.get("role") == "teacher":
+            for c in db.collection("org_classes").where(filter=FieldFilter("orgId", "==", org_id)).stream():
+                if member_uid in ((c.to_dict() or {}).get("teacherIds") or []):
+                    c.reference.update({"teacherIds": [t for t in c.to_dict()["teacherIds"] if t != member_uid]})
+                    _sync_class(org_id, c.id)
+        else:
+            _sync_member_class(org_id, m.get("classId"))
         return {"ok": True}
+
+    return await asyncio.to_thread(run)
+
+
+class AssignTeacher(BaseModel):
+    uid: str
+    assign: bool = True
+
+
+@router.post("/{org_id}/classes/{class_id}/teachers")
+async def assign_teacher(org_id: str, class_id: str, body: AssignTeacher, authorization: Optional[str] = Header(None)):
+    uid = (await asyncio.to_thread(verify_token, authorization))["uid"]
+
+    def run():
+        _require_org_admin(org_id, uid)
+        ref = db.collection("org_classes").document(class_id)
+        snap = ref.get()
+        if not snap.exists or (snap.to_dict() or {}).get("orgId") != org_id:
+            raise HTTPException(status_code=404, detail="Classe introuvable")
+        m = _membership(org_id, body.uid)
+        if body.assign and (not m or m.get("role") != "teacher"):
+            raise HTTPException(status_code=400, detail="Cette personne n'est pas enseignante de l'établissement")
+        current = list((snap.to_dict() or {}).get("teacherIds") or [])
+        updated = sorted(set(current) | {body.uid}) if body.assign else [t for t in current if t != body.uid]
+        ref.update({"teacherIds": updated})
+        _sync_class(org_id, class_id)
+        return {"ok": True, "teacherIds": updated}
 
     return await asyncio.to_thread(run)
 
@@ -556,6 +634,8 @@ def _import_sync(uid: str, org_id: str, text: str) -> Dict[str, Any]:
 
     with ThreadPoolExecutor(max_workers=12) as pool:
         results: List[Dict[str, str]] = list(pool.map(process, jobs))
+    for cid in set(class_cache.values()):
+        _sync_class(org_id, cid)
     summary = {k: sum(1 for x in results if x["statut"] == k) for k in ("cree", "invite", "ignore", "erreur")}
     return {"summary": summary, "rows": results}
 
