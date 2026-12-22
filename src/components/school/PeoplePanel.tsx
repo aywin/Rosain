@@ -63,7 +63,7 @@ export default function PeoplePanel({ orgId, people, pending, classes, onChange 
       <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
         <table className="w-full text-sm">
           <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
-            <tr><th className="px-4 py-3">Nom</th><th className="px-4 py-3">Rôle</th><th className="px-4 py-3">Classe</th><th className="px-4 py-3">Vidéos</th><th className="px-4 py-3">Exercices</th><th className="px-4 py-3">Dernière activité</th><th className="px-4 py-3" /></tr>
+            <tr><th className="px-4 py-3">Nom</th><th className="px-4 py-3">Rôle</th><th className="px-4 py-3">Classe</th><th className="px-4 py-3">Vidéos terminées</th><th className="px-4 py-3">Exercices terminés</th><th className="px-4 py-3">Score moyen</th><th className="px-4 py-3">Dernière activité</th><th className="px-4 py-3" /></tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {rows.map((p) => (
@@ -79,11 +79,12 @@ export default function PeoplePanel({ orgId, people, pending, classes, onChange 
                 </td>
                 <td className="px-4 py-3">{p.videos ?? "—"}</td>
                 <td className="px-4 py-3">{p.exos ?? "—"}</td>
+                <td className="px-4 py-3">{p.avgScore === null || p.avgScore === undefined ? "—" : `${p.avgScore} %`}</td>
                 <td className="px-4 py-3 text-slate-600">{p.role === "student" ? ago(p.lastActivity) : "—"}</td>
                 <td className="px-4 py-3 text-right"><button onClick={() => remove(p)} title="Retirer" className="rounded-lg p-2 text-slate-400 hover:bg-red-50 hover:text-red-600"><UserMinus size={16} /></button></td>
               </tr>
             ))}
-            {rows.length === 0 && <tr><td colSpan={7} className="px-4 py-8 text-center text-slate-500">Aucun résultat.</td></tr>}
+            {rows.length === 0 && <tr><td colSpan={8} className="px-4 py-8 text-center text-slate-500">Aucun résultat.</td></tr>}
           </tbody>
         </table>
       </div>

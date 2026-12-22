@@ -7,14 +7,14 @@ export interface MyOrg { orgId: string; name: string; city: string; role: OrgRol
 export interface PendingInvitation { orgId: string; name: string; role: OrgRole }
 export interface PendingMember { uid: string; email: string; className: string | null; createdAt: string | null }
 export interface Invite { code: string; role: OrgRole; classId: string | null; className?: string | null; maxUses: number; uses: number; active: boolean; expiresAt: string | null }
-export interface ClassRow { id: string; name: string; level: string; teacherIds: string[]; students: number; videos: number; exos: number; active7: number }
+export interface ClassRow { id: string; name: string; level: string; teacherIds: string[]; students: number; videos: number; exos: number; avgScore: number | null; active7: number }
 export interface Person {
   uid: string; role: OrgRole; classId: string | null; className: string | null;
-  nom: string; prenom: string; email: string; videos: number | null; exos: number | null; lastActivity: string | null;
+  nom: string; prenom: string; email: string; videos: number | null; exos: number | null; avgScore: number | null; lastActivity: string | null;
 }
 export interface Overview {
   org: { id: string; name: string; city: string };
-  totals: { students: number; teachers: number; admins: number; classes: number; active7: number; videos: number; exos: number };
+  totals: { students: number; teachers: number; admins: number; classes: number; active7: number; videos: number; exos: number; avgScore: number | null };
   classes: ClassRow[]; people: Person[]; invites: Invite[]; pending: PendingMember[];
 }
 export interface ImportRow { ligne: string; nom: string; prenom: string; email: string; classe: string; motdepasse: string; statut: "cree" | "invite" | "ignore" | "erreur"; detail: string }

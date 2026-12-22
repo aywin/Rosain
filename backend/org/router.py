@@ -18,11 +18,13 @@ import csv
 import io
 import re
 import secrets
+import time
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Header, HTTPException
 from firebase_admin import auth as fb_auth
+from google.cloud import firestore as gcf
 from google.cloud.firestore_v1.base_query import FieldFilter
 from pydantic import BaseModel, Field
 
@@ -265,28 +267,70 @@ async def cancel_pending(org_id: str, member_uid: str, authorization: Optional[s
 
 
 # ── Rejoindre avec un code ────────────────────────────────────────────────────
+MAX_BAD_ATTEMPTS = 8
+ATTEMPT_WINDOW = timedelta(minutes=10)
+
+
+def _check_attempts(uid: str) -> None:
+    """Freine la devinette de codes : au-delà de 8 codes invalides en 10 minutes, on bloque."""
+    snap = db.collection("org_join_attempts").document(uid).get()
+    d = (snap.to_dict() or {}) if snap.exists else {}
+    start = d.get("windowStart")
+    if start and _now() - start < ATTEMPT_WINDOW and d.get("count", 0) >= MAX_BAD_ATTEMPTS:
+        raise HTTPException(status_code=429, detail="Trop de tentatives. Réessayez dans quelques minutes.")
+
+
+def _bad_attempt(uid: str) -> None:
+    ref = db.collection("org_join_attempts").document(uid)
+    snap = ref.get()
+    d = (snap.to_dict() or {}) if snap.exists else {}
+    start = d.get("windowStart")
+    if start and _now() - start < ATTEMPT_WINDOW:
+        ref.set({"count": d.get("count", 0) + 1, "windowStart": start})
+    else:
+        ref.set({"count": 1, "windowStart": _now()})
+
+
+def _usable(inv: Dict[str, Any]) -> bool:
+    exp = inv.get("expiresAt")
+    return bool(inv.get("active")) and not (exp and exp < _now()) and inv.get("uses", 0) < inv.get("maxUses", 0)
+
+
+@gcf.transactional
+def _consume(txn, ref) -> Dict[str, Any]:
+    """Consomme une utilisation du code de façon atomique (deux personnes simultanées ne dépassent pas le plafond)."""
+    snap = ref.get(transaction=txn)
+    inv = (snap.to_dict() or {}) if snap.exists else {}
+    if not inv or not _usable(inv):
+        raise HTTPException(status_code=410, detail="Ce code n'est plus valable")
+    txn.update(ref, {"uses": inv.get("uses", 0) + 1})
+    return inv
+
+
 def _join_sync(uid: str, code: str) -> Dict[str, Any]:
     code = code.strip().upper().replace(" ", "").replace("-", "")
+    _check_attempts(uid)
     ref = db.collection("org_invites").document(code)
     snap = ref.get()
     if not snap.exists:
+        _bad_attempt(uid)
         raise HTTPException(status_code=404, detail="Code invalide")
     inv = snap.to_dict() or {}
-    exp = inv.get("expiresAt")
-    if not inv.get("active") or (exp and exp < _now()) or inv.get("uses", 0) >= inv.get("maxUses", 0):
+    if not _usable(inv):
+        _bad_attempt(uid)
         raise HTTPException(status_code=410, detail="Ce code n'est plus valable")
     org = _get_org(inv["orgId"])
-    role = inv["role"]
 
     existing = _membership(org["id"], uid)
     if existing:
         # déjà membre : on n'abaisse jamais un rôle, on ne consomme pas le code
         return {"orgId": org["id"], "name": org["name"], "role": existing.get("role"), "alreadyMember": True}
 
+    inv = _consume(db.transaction(), ref)  # revalide et incrémente atomiquement
+    role = inv["role"]
     db.collection("org_members").document(_member_id(org["id"], uid)).set({
         "orgId": org["id"], "userId": uid, "role": role, "classId": inv.get("classId"), "createdAt": _now(),
     })
-    ref.update({"uses": inv.get("uses", 0) + 1})
     _sync_member_class(org["id"], inv.get("classId"))
 
     # Un élève qui rejoint comme enseignant obtient l'accès à l'espace enseignant.
@@ -309,6 +353,52 @@ def _chunks(items: List[str], size: int = 30):
         yield items[i:i + size]
 
 
+_ACTIVITY_CACHE: Dict[str, Any] = {}
+_ACTIVITY_TTL = 90  # secondes : évite de relire toute l'activité à chaque action de l'administrateur
+
+
+def _avg(values: List[float]) -> Optional[int]:
+    return round(sum(values) / len(values)) if values else None
+
+
+def _activity(student_ids: List[str]) -> Dict[str, Dict[str, Any]]:
+    """Activité réelle par élève : vidéos *terminées*, exercices terminés, score moyen, dernière activité."""
+    key = ",".join(sorted(student_ids))
+    hit = _ACTIVITY_CACHE.get(key)
+    if hit and time.time() - hit[0] < _ACTIVITY_TTL:
+        return hit[1]
+    out: Dict[str, Dict[str, Any]] = {sid: {"videos": 0, "exos": 0, "scores": [], "avg": None, "last": None} for sid in student_ids}
+
+    def touch(a: Dict[str, Any], t: Any) -> None:
+        if hasattr(t, "isoformat") and (a["last"] is None or t > a["last"]):
+            a["last"] = t
+
+    for ch in _chunks(student_ids):
+        for d in db.collection("videoProgress").where(filter=FieldFilter("userId", "in", ch)).stream():
+            x = d.to_dict() or {}
+            a = out.get(x.get("userId"))
+            if a is None:
+                continue
+            if x.get("completed") is True:
+                a["videos"] += 1
+            touch(a, x.get("updatedAt"))
+        for d in db.collection("exerciseProgress").where(filter=FieldFilter("userId", "in", ch)).stream():
+            x = d.to_dict() or {}
+            a = out.get(x.get("userId"))
+            if a is None or x.get("attemptType") == "first":
+                continue  # on garde la dernière tentative de chaque exercice
+            a["exos"] += 1
+            if isinstance(x.get("scorePercent"), (int, float)):
+                a["scores"].append(x["scorePercent"])
+            touch(a, x.get("completedAt"))
+    for a in out.values():
+        a["avg"] = _avg(a.pop("scores"))
+    if len(_ACTIVITY_CACHE) > 200:
+        _ACTIVITY_CACHE.clear()
+    _ACTIVITY_CACHE[key] = (time.time(), out)
+    return out
+
+
 def _overview_sync(uid: str, org_id: str) -> Dict[str, Any]:
     _require_org_admin(org_id, uid)
     org = _get_org(org_id)
@@ -323,19 +413,7 @@ def _overview_sync(uid: str, org_id: str) -> Dict[str, Any]:
 
     students = [m for m in members if m["role"] == "student"]
     student_ids = [m["userId"] for m in students]
-    activity: Dict[str, Dict[str, Any]] = {sid: {"videos": 0, "exos": 0, "last": None} for sid in student_ids}
-    for ch in _chunks(student_ids):
-        for coll, key, tfield in (("videoProgress", "videos", "updatedAt"), ("exerciseProgress", "exos", "completedAt")):
-            for d in db.collection(coll).where(filter=FieldFilter("userId", "in", ch)).stream():
-                x = d.to_dict() or {}
-                if coll == "exerciseProgress" and x.get("attemptType") == "first":
-                    continue
-                a = activity[x["userId"]]
-                a[key] += 1
-                t = x.get(tfield)
-                if hasattr(t, "isoformat") and (a["last"] is None or t > a["last"]):
-                    a["last"] = t
-
+    activity = _activity(student_ids)
     week = _now() - timedelta(days=7)
     active7 = sum(1 for a in activity.values() if a["last"] and a["last"] >= week)
 
@@ -347,7 +425,8 @@ def _overview_sync(uid: str, org_id: str) -> Dict[str, Any]:
         people.append({
             "uid": m["userId"], "role": m["role"], "classId": m.get("classId"), "className": class_names.get(m.get("classId") or ""),
             "nom": p.get("nom", ""), "prenom": p.get("prenom", ""), "email": p.get("email", ""),
-            "videos": a["videos"] if a else None, "exos": a["exos"] if a else None, "lastActivity": _iso(a["last"]) if a else None,
+            "videos": a["videos"] if a else None, "exos": a["exos"] if a else None,
+            "avgScore": a["avg"] if a else None, "lastActivity": _iso(a["last"]) if a else None,
         })
     people.sort(key=lambda x: (x["role"], x["nom"].lower(), x["prenom"].lower()))
 
@@ -358,6 +437,7 @@ def _overview_sync(uid: str, org_id: str) -> Dict[str, Any]:
             "id": c["id"], "name": c.get("name", ""), "level": c.get("level", ""), "students": len(cs),
             "teacherIds": [t for t in (c.get("teacherIds") or []) if t in {p["uid"] for p in people if p["role"] == "teacher"}],
             "videos": sum(p["videos"] or 0 for p in cs), "exos": sum(p["exos"] or 0 for p in cs),
+            "avgScore": _avg([p["avgScore"] for p in cs if p["avgScore"] is not None]),
             "active7": sum(1 for p in cs if p["lastActivity"] and p["lastActivity"] >= week.isoformat()),
         })
     class_rows.sort(key=lambda r: r["name"].lower())
@@ -378,6 +458,7 @@ def _overview_sync(uid: str, org_id: str) -> Dict[str, Any]:
             "students": len(students), "teachers": sum(1 for m in members if m["role"] == "teacher"),
             "admins": sum(1 for m in members if m["role"] == "admin"), "classes": len(classes), "active7": active7,
             "videos": sum(a["videos"] for a in activity.values()), "exos": sum(a["exos"] for a in activity.values()),
+            "avgScore": _avg([a["avg"] for a in activity.values() if a["avg"] is not None]),
         },
         "classes": class_rows, "people": people, "invites": invites, "pending": pending,
     }

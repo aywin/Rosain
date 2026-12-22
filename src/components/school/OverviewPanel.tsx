@@ -33,7 +33,7 @@ export default function OverviewPanel({ data, onGo }: { data: Overview; onGo: (t
           <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
             <table className="w-full text-sm">
               <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
-                <tr><th className="px-4 py-3">Classe</th><th className="px-4 py-3">Élèves</th><th className="px-4 py-3">Actifs 7 j</th><th className="px-4 py-3">Vidéos suivies</th><th className="px-4 py-3">Exercices faits</th></tr>
+                <tr><th className="px-4 py-3">Classe</th><th className="px-4 py-3">Élèves</th><th className="px-4 py-3">Actifs 7 j</th><th className="px-4 py-3">Vidéos terminées</th><th className="px-4 py-3">Exercices terminés</th><th className="px-4 py-3">Score moyen</th></tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {data.classes.map((c) => (
@@ -50,6 +50,7 @@ export default function OverviewPanel({ data, onGo }: { data: Overview; onGo: (t
                     </td>
                     <td className="px-4 py-3">{c.videos}</td>
                     <td className="px-4 py-3">{c.exos}</td>
+                    <td className="px-4 py-3">{c.avgScore == null ? "—" : `${c.avgScore} %`}</td>
                   </tr>
                 ))}
               </tbody>
