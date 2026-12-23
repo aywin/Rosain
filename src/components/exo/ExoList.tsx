@@ -68,7 +68,7 @@ export default function ExoList() {
       setCourses(sortedCourses);
       setExos(exosData);
 
-      const terminalLevel = levelsData.find(l => l.name === "Terminal");
+      const terminalLevel = levelsData.find(l => ["terminale", "terminal"].includes(l.name.trim().toLowerCase()));
       const mathsSubject = subjectsData.find(s => s.name === "Maths");
 
       if (terminalLevel && mathsSubject) {

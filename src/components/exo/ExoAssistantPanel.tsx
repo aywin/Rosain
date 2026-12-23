@@ -58,7 +58,7 @@ const renderMessageContent = (text: string) => {
 };
 
 const ExoAssistantPanel = memo(function ExoAssistantPanel({
-    onClose, exoContext, userLevel = "Terminal", userSubject = "Maths",
+    onClose, exoContext, userLevel = "Terminale", userSubject = "Maths",
     activeExercises: initialActiveExercises = [], onExercisesChange, onImageCapture
 }: ExoAssistantPanelProps) {
     const [view, setView] = useState<"sessions" | "chat">("sessions");
