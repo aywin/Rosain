@@ -162,6 +162,22 @@ service cloud.firestore {
       allow update, delete: if signedIn() && (resource.data.teacherId == me() || isAdmin());
     }
 
+    // Modification d'un rendu par l'élève : jamais la note ni le commentaire, jamais « corrigé » ;
+    // une fois rendu, le texte et le fichier sont figés (le corrigé devient alors visible),
+    // seul un quiz pas encore répondu peut encore être enregistré.
+    function studentEditOk() {
+      let before = resource.data;
+      let after = request.resource.data;
+      let changed = after.diff(before).affectedKeys();
+      return !changed.hasAny(['grade', 'feedback', 'correctedAt', 'studentId', 'assignmentId'])
+        && after.get('status', 'not_started') in ['not_started', 'in_progress', 'submitted']
+        && before.get('status', 'not_started') != 'corrected'
+        && (before.get('status', 'not_started') != 'submitted'
+            || (after.get('status', '') == 'submitted'
+                && !changed.hasAny(['textContent', 'fileUrl', 'fileName', 'submittedAt'])
+                && (!changed.hasAny(['quizAnswers']) || !('quizAnswers' in before))));
+    }
+
     // Rendus : identifiant "<studentId>_<assignmentId>".
     match /submissions/{id} {
       // Lecture : l'élève, son parent lié, l'enseignant qui a donné le devoir, ou un admin.
@@ -172,14 +188,14 @@ service cloud.firestore {
             && get(/databases/$(database)/documents/groups/$(resource.data.groupId)).data.teacherId == me());
       allow create: if signedIn()
         && request.resource.data.studentId == me()
-        && id.matches('^' + me() + '_.*');
+        && id.matches('^' + me() + '_.*')
+        && request.resource.data.get('status', 'not_started') in ['not_started', 'in_progress', 'submitted']
+        && !request.resource.data.keys().hasAny(['grade', 'feedback', 'correctedAt']);
       // L'élève ne peut pas s'attribuer note, commentaire ou correction.
       allow update: if isAdmin()
         || (signedIn() && exists(/databases/$(database)/documents/assignments/$(resource.data.assignmentId))
             && get(/databases/$(database)/documents/assignments/$(resource.data.assignmentId)).data.teacherId == me())
-        || (signedIn() && resource.data.studentId == me()
-            && !request.resource.data.diff(resource.data).affectedKeys()
-                 .hasAny(['grade', 'feedback', 'correctedAt']));
+        || (signedIn() && resource.data.studentId == me() && studentEditOk());
       allow delete: if isAdmin();
     }
 
