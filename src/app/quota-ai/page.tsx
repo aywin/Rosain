@@ -18,6 +18,7 @@ interface QuotasResponse {
     video_assistant: QuotaData;
     exo_assistant: QuotaData;
     plan: string;
+    plan_until?: string | null;
     user_id: string;
     timestamp: string;
 }
@@ -190,6 +191,9 @@ export default function QuotaAIPage() {
                     {quotas?.plan && (
                         <div className={`mt-4 ml-14 inline-block px-4 py-2 rounded-full text-sm font-semibold border ${getPlanBadgeColor(quotas.plan)}`}>
                             Plan : {quotas.plan.charAt(0).toUpperCase() + quotas.plan.slice(1)}
+                            {quotas.plan_until && (
+                                <span className="font-normal"> · jusqu&apos;au {new Date(quotas.plan_until).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</span>
+                            )}
                         </div>
                     )}
                 </div>

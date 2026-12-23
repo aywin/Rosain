@@ -46,6 +46,7 @@ async def get_user_quotas(
                 "warning_level": exo_quota.get("warning_level", "ok"),
             },
             "plan": video_quota.get("plan", "gratuit"),
+            "plan_until": video_quota.get("plan_until"),
             "user_id": user_id,
             "timestamp": datetime.now().isoformat()
         })

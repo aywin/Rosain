@@ -18,6 +18,8 @@ interface PlanConfig {
     video_assistant: number;
     image_upload: number;
     version: number;
+    price_xof?: number;      // prix en FCFA ; 0 ou absent = formule pas encore en vente
+    duration_days?: number;  // durée d'une période payée
 }
 
 interface QuotaUser {
@@ -627,6 +629,25 @@ export default function QuotaLimit() {
                                             </div>
                                         </div>
                                     ))}
+                                    {planId !== "gratuit" && (
+                                        <div className="grid grid-cols-2 gap-2 border-t border-slate-100 pt-3">
+                                            <div>
+                                                <label className="text-xs font-medium text-slate-600 mb-1 block">💳 Prix (FCFA)</label>
+                                                <input type="number" min="0" step="100"
+                                                    value={planData.price_xof ?? 0}
+                                                    onChange={e => updateField(planId, "price_xof", parseInt(e.target.value) || 0)}
+                                                    className="w-full border border-slate-200 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-brand-400 focus:outline-none" />
+                                            </div>
+                                            <div>
+                                                <label className="text-xs font-medium text-slate-600 mb-1 block">📅 Durée (jours)</label>
+                                                <input type="number" min="1"
+                                                    value={planData.duration_days ?? 30}
+                                                    onChange={e => updateField(planId, "duration_days", parseInt(e.target.value) || 30)}
+                                                    className="w-full border border-slate-200 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-brand-400 focus:outline-none" />
+                                            </div>
+                                            <p className="col-span-2 text-xs text-slate-400">Prix à 0 : la formule reste « Bientôt disponible » sur la page Tarifs.</p>
+                                        </div>
+                                    )}
                                 </div>
                                 <div className="flex gap-2 mt-4">
                                     <button onClick={() => savePlan(planId)} disabled={saving}

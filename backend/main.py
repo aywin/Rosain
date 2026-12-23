@@ -27,6 +27,7 @@ from org import router as org_router
 from content import router as content_router
 from content.programs import router as programs_router
 from admin import router as admin_router
+from payments import router as payments_router
 from manager.auth_guard import require_user
 
 # Origines autorisées : valeurs par défaut + variable ALLOWED_ORIGINS (séparées par des virgules)
@@ -76,6 +77,9 @@ app.include_router(programs_router)
 
 # === ADMINISTRATION (comptes, suppression en cascade) ===
 app.include_router(admin_router)
+
+# === PAIEMENT DES FORMULES (SasPay) ===
+app.include_router(payments_router)
 
 # === ORGANISATIONS (écoles) ===
 app.include_router(org_router)

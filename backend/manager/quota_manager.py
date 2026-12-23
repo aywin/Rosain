@@ -131,7 +131,7 @@ def _check_quota_sync(user_id: str, service: str) -> Dict[str, Any]:
             quota_doc = quota_ref.get()
             quota_data = quota_doc.to_dict()
 
-        plan = quota_data.get("plan", "gratuit")
+        plan = effective_plan(quota_data)
         limit = _limit_for(quota_data, service)
         used = quota_data.get("usage_today", {}).get(service, 0)
         remaining = max(0, limit - used)
@@ -144,6 +144,7 @@ def _check_quota_sync(user_id: str, service: str) -> Dict[str, Any]:
             "remaining": remaining,
             "percentage": round(percentage, 1),
             "plan": plan,
+            "plan_until": quota_data.get("plan_until").isoformat() if plan != "gratuit" and isinstance(quota_data.get("plan_until"), datetime) else None,
         }
 
     except Exception as e:
@@ -315,6 +316,7 @@ def _update_user_plan_sync(user_id: str, new_plan: str) -> bool:
         plan_limits = _get_plan_limits_sync(new_plan)
         db.collection("quotas").document(user_id).update({
             "plan": new_plan,
+            "plan_until": firestore.DELETE_FIELD,  # attribuée par l'admin : sans échéance
             "daily_limits": plan_limits,
             "updated_at": firestore.SERVER_TIMESTAMP,
         })
@@ -360,11 +362,21 @@ class QuotaUnavailable(Exception):
     """Firestore injoignable : on refuse plutôt que d'offrir des appels IA illimités."""
 
 
+def effective_plan(quota_data: Dict[str, Any]) -> str:
+    """Formule en vigueur : une formule payée dont `plan_until` est passée redevient gratuite.
+    Sans `plan_until` (formule attribuée par l'admin), elle reste active."""
+    plan = quota_data.get("plan", "gratuit") or "gratuit"
+    until = quota_data.get("plan_until")
+    if plan != "gratuit" and isinstance(until, datetime) and until <= datetime.now(timezone.utc):
+        return "gratuit"
+    return plan
+
+
 def _limit_for(quota_data: Dict[str, Any], service: str) -> int:
     # Un compte bloqué par l'admin n'a plus droit à rien, quel que soit son plan.
     if quota_data.get("blocked"):
         return 0
-    return int(_get_plan_limits_sync(quota_data.get("plan", "gratuit")).get(service, 0))
+    return int(_get_plan_limits_sync(effective_plan(quota_data)).get(service, 0))
 
 
 def _reserve_quota_sync(user_id: str, service: str) -> Dict[str, Any]:
@@ -391,7 +403,7 @@ def _reserve_quota_sync(user_id: str, service: str) -> Dict[str, Any]:
             usage = {}
         limit = _limit_for(data, service)
         used = int(usage.get(service, 0))
-        info = {"limit": limit, "plan": data.get("plan", "gratuit")}
+        info = {"limit": limit, "plan": effective_plan(data)}
         if used >= limit:
             return {**info, "allowed": False, "used": used}
         usage[service] = used + 1
