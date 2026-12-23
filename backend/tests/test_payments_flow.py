@@ -144,6 +144,8 @@ def test_webhook_signature_and_recheck(env, setup, monkeypatch):
         return {"X-Webhook-Signature": sig, "X-Webhook-Timestamp": str(ts), "Content-Type": "application/json"}
 
     now = int(time.time())
+    ping = env.client.post("/payments/webhook", content=b"{}", headers={"Content-Type": "application/json"})
+    assert ping.status_code == 200 and ping.json().get("ignored") is True
     assert env.client.post("/payments/webhook", content=raw, headers=headers(now, key="mauvais")).status_code == 401
     assert env.client.post("/payments/webhook", content=raw, headers=headers(now - 600)).status_code == 401
     r = env.client.post("/payments/webhook", content=raw, headers=headers(now))

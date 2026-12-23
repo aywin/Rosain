@@ -279,14 +279,21 @@ def _recheck_pending_sync() -> int:
     return done
 
 
+@router.get("/webhook")
+async def webhook_ping():
+    return {"ok": True}
+
+
 @router.post("/webhook")
 async def webhook(request: Request,
                   x_webhook_signature: Optional[str] = Header(None),
                   x_webhook_timestamp: Optional[str] = Header(None)):
-    secret = (os.getenv("SASPAY_WEBHOOK_SECRET") or "").strip()
-    if not secret:
-        raise HTTPException(status_code=503, detail="Webhook non configuré")
     raw = await request.body()
+    secret = (os.getenv("SASPAY_WEBHOOK_SECRET") or "").strip()
+    # SasPay teste l'adresse à la création du webhook, avant que le secret soit connu ici :
+    # une requête non signée reçoit 200 mais ne déclenche rien.
+    if not x_webhook_signature or not secret:
+        return {"ok": True, "ignored": True}
     if not valid_signature(raw, x_webhook_signature or "", x_webhook_timestamp or "", secret):
         raise HTTPException(status_code=401, detail="Signature invalide")
     try:
