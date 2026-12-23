@@ -246,6 +246,11 @@ async def my_payments(authorization: Optional[str] = Header(None)):
     return await asyncio.to_thread(run)
 
 
+@router.get("/webhook")
+async def webhook_ping():
+    return {"ok": True}
+
+
 @router.get("/{payment_id}")
 async def payment_status(payment_id: str, authorization: Optional[str] = Header(None)):
     uid = (await asyncio.to_thread(verify_token, authorization))["uid"]
@@ -277,11 +282,6 @@ def _recheck_pending_sync() -> int:
         except PaymentUnavailable as e:
             print(f"⚠️ Webhook, revérification {d.id}: {e}")
     return done
-
-
-@router.get("/webhook")
-async def webhook_ping():
-    return {"ok": True}
 
 
 @router.post("/webhook")
