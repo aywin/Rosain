@@ -3,7 +3,7 @@ import { buildApiUrl } from "@/config/api";
 import { bearerHeader } from "@/helpers/directoryApi";
 import { ApiError } from "@/helpers/contentApi";
 
-async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
+export async function adminCall<T>(method: string, path: string, body?: unknown): Promise<T> {
   const headers = { ...(await bearerHeader()), "Content-Type": "application/json" };
   const res = await fetch(buildApiUrl(`/admin${path}`), { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
   if (!res.ok) {
@@ -21,8 +21,8 @@ export const listUsers = (opts: { cursor?: string | null; q?: string; limit?: nu
   const p = new URLSearchParams({ limit: String(opts.limit ?? 50) });
   if (opts.cursor) p.set("cursor", opts.cursor);
   if (opts.q) p.set("q", opts.q);
-  return call<UserPage>("GET", `/users?${p}`);
+  return adminCall<UserPage>("GET", `/users?${p}`);
 };
-export const setUserRole = (uid: string, role: string) => call<{ ok: boolean; role: string }>("POST", `/users/${uid}/role`, { role });
-export const deleteUserAccount = (uid: string) => call<{ ok: boolean; deleted: Record<string, number> }>("DELETE", `/users/${uid}`);
-export const deleteCourseCascade = (courseId: string) => call<{ ok: boolean; deleted: Record<string, number> }>("DELETE", `/courses/${courseId}`);
+export const setUserRole = (uid: string, role: string) => adminCall<{ ok: boolean; role: string }>("POST", `/users/${uid}/role`, { role });
+export const deleteUserAccount = (uid: string) => adminCall<{ ok: boolean; deleted: Record<string, number> }>("DELETE", `/users/${uid}`);
+export const deleteCourseCascade = (courseId: string) => adminCall<{ ok: boolean; deleted: Record<string, number> }>("DELETE", `/courses/${courseId}`);

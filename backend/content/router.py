@@ -350,3 +350,52 @@ def _enroll_sync(uid: str, course_id: str) -> Dict[str, Any]:
 async def enroll(body: EnrollBody, authorization: Optional[str] = Header(None)):
     uid = await _uid(authorization)
     return await asyncio.to_thread(_enroll_sync, uid, body.courseId)
+
+
+# ───────────────────────── Corrigés des exercices (banque PDF/LaTeX) ─────────────────────────
+# Les corrigés vivent dans `exercise_solutions/{id}` (lisible par l'admin seulement) et sont
+# servis ici. Règle : un élève ne voit pas le corrigé d'un exercice qui fait partie d'un
+# devoir qu'il n'a pas encore rendu ; dans tous les autres cas il le voit.
+
+SUBMITTED = {"submitted", "corrected"}
+
+
+def _assignment_has_exercise(a: Dict[str, Any], exo_id: str) -> bool:
+    if a.get("contentId") == exo_id and (a.get("contentSource") or "exercises") == "exercises":
+        return True
+    return any(isinstance(s, dict) and s.get("id") == exo_id and (s.get("source") or "exercises") == "exercises"
+               for s in (a.get("selectedExercises") or []))
+
+
+def _pending_homework(uid: str, exo_id: str) -> Optional[str]:
+    """Titre d'un devoir non rendu contenant l'exercice, sinon None."""
+    import sys
+    student_assignments = sys.modules["directory.router"]._student_assignments_sync
+    for a in student_assignments({"uid": uid}):
+        if not _assignment_has_exercise(a, exo_id):
+            continue
+        sub = db.collection("submissions").document(f"{uid}_{a['id']}").get()
+        status = (sub.to_dict() or {}).get("status") if sub.exists else None
+        if status not in SUBMITTED:
+            return a.get("title") or "un devoir"
+    return None
+
+
+def _solution_sync(uid: str, exo_id: str) -> Dict[str, Any]:
+    exo = db.collection("exercises").document(exo_id).get()
+    if not exo.exists:
+        raise HTTPException(status_code=404, detail="Exercice introuvable")
+    if _role(uid) not in STAFF_ROLES:
+        pending = _pending_homework(uid, exo_id)
+        if pending:
+            raise HTTPException(status_code=403, detail=f"Le corrigé sera disponible quand vous aurez rendu « {pending} ».")
+    sol = db.collection("exercise_solutions").document(exo_id).get()
+    data = (sol.to_dict() or {}) if sol.exists else (exo.to_dict() or {})  # repli : données pas encore migrées
+    files = [f for f in (data.get("solution_files") or []) if f]
+    return {"solution_text": data.get("solution_text") or "", "solution_files": files}
+
+
+@router.get("/exercises/{exo_id}/solution")
+async def exercise_solution(exo_id: str, authorization: Optional[str] = Header(None)):
+    uid = await _uid(authorization)
+    return await asyncio.to_thread(_solution_sync, uid, exo_id)

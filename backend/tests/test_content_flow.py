@@ -103,3 +103,31 @@ def test_video_completion_cannot_be_faked_by_jumping_to_the_end(env, course):
 def test_progress_is_closed_to_non_enrolled_users(env, course):
     u = env.user("eleve")
     assert env.client.post(f"/content/videos/{course['video']}/progress", json={"position": 10, "duration": 100}, headers=env.h(u)).status_code == 403
+
+
+def test_solution_hidden_during_unsubmitted_homework(env, course):
+    db = env.firestore
+    tag = "zz-e2e-" + course["course"][-8:]
+    exo_id, other_id, aid, gid = f"{tag}-pdf", f"{tag}-pdf2", f"{tag}-asg", f"{tag}-grp"
+    student, teacher = env.user("eleve"), env.user("tuteur")
+    db.collection("exercises").document(exo_id).set({"title": "E", "statement_text": "Énoncé", "has_solution": True})
+    db.collection("exercise_solutions").document(exo_id).set({"solution_text": "CORRIGE", "solution_files": ["", "https://f/x.pdf"]})
+    db.collection("exercises").document(other_id).set({"title": "F", "solution_text": "ANCIEN-FORMAT"})
+    db.collection("groups").document(gid).set({"teacherId": teacher, "studentIds": [student], "managed": False})
+    db.collection("assignments").document(aid).set({"title": "Devoir 1", "teacherId": teacher, "groupIds": [gid],
+                                                   "selectedExercises": [{"id": exo_id, "source": "exercises", "title": "E"}]})
+    for coll, did in (("exercises", exo_id), ("exercise_solutions", exo_id), ("exercises", other_id), ("groups", gid), ("assignments", aid)):
+        env.docs.append((coll, did))
+    c, h = env.client, env.h(student)
+
+    r = c.get(f"/content/exercises/{exo_id}/solution", headers=h)
+    assert r.status_code == 403 and "Devoir 1" in r.json()["detail"]
+    # L'enseignant voit toujours le corrigé
+    assert c.get(f"/content/exercises/{exo_id}/solution", headers=env.h(teacher)).json()["solution_text"] == "CORRIGE"
+    # Un exercice hors devoir reste consultable (et l'ancien format est relu en repli)
+    assert c.get(f"/content/exercises/{other_id}/solution", headers=h).json()["solution_text"] == "ANCIEN-FORMAT"
+    # Une fois le devoir rendu, le corrigé est disponible
+    db.collection("submissions").document(f"{student}_{aid}").set({"studentId": student, "assignmentId": aid, "status": "submitted"})
+    env.docs.append(("submissions", f"{student}_{aid}"))
+    r = c.get(f"/content/exercises/{exo_id}/solution", headers=h)
+    assert r.status_code == 200 and r.json() == {"solution_text": "CORRIGE", "solution_files": ["https://f/x.pdf"]}

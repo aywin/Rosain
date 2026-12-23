@@ -1,7 +1,8 @@
 "use client";
 
 import { MathJax } from "better-react-mathjax";
-import React, { useRef, useEffect } from "react";
+import React, { useRef, useEffect, useState } from "react";
+import { getExerciseSolution } from "@/helpers/contentApi";
 import { FaBookOpen, FaCheckCircle, FaTag, FaFileAlt, FaLightbulb, FaBrain } from "react-icons/fa";
 import { preprocessLatex } from "@/lib/latex/latexUtils";
 
@@ -18,9 +19,11 @@ interface Exo {
   subject_id?: string;
   course_ids?: string[];
   statement_text?: string;
+  /** Ancien format (corrigé dans le document) : relu par le serveur en repli. */
   solution_text?: string;
   statement_files?: string[];
   solution_files?: string[];
+  has_solution?: boolean;
   tags?: string[];
   order?: number;
 }
@@ -93,6 +96,19 @@ export default function ExoCard({
 
   const statementOpen = openStatementIds.has(exo.id);
   const solutionOpen = openSolutionIds.has(exo.id);
+  const hasSolution = !!(exo.has_solution || exo.solution_text || exo.solution_files?.some(Boolean));
+  // Le corrigé est demandé au serveur à l'ouverture : il peut être masqué pendant un devoir non rendu.
+  const [solution, setSolution] = useState<{ text: string; files: string[] } | null>(null);
+  const [solutionError, setSolutionError] = useState<string | null>(null);
+  useEffect(() => {
+    if (!solutionOpen || solution) return;
+    let cancelled = false;
+    setSolutionError(null);
+    getExerciseSolution(exo.id)
+      .then((s) => !cancelled && setSolution({ text: s.solution_text, files: s.solution_files }))
+      .catch((e) => !cancelled && setSolutionError(e instanceof Error ? e.message : "Corrigé indisponible"));
+    return () => { cancelled = true; };
+  }, [solutionOpen, solution, exo.id]);
   const previewText = getPreviewParagraphs(exo.statement_text, 2);
 
   const level = levels.find(l => l.id === exo.level_id);
@@ -187,7 +203,7 @@ export default function ExoCard({
           )}
 
           {/* Solution — emerald distinct */}
-          {exo.solution_text && (
+          {hasSolution && (
             <button
               onClick={() => toggleSolution(exo.id)}
               className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition flex-1 ${solutionOpen
@@ -241,8 +257,14 @@ export default function ExoCard({
             <h4 className="font-semibold mb-3 text-center text-sm flex items-center justify-center gap-2 text-slate-700">
               <FaLightbulb className="text-leaf-700" size={12} /> Solution
             </h4>
-            <div>{renderParagraphs(exo.solution_text)}</div>
-            {exo.solution_files?.map((file, i) => (
+            {solutionError ? (
+              <p className="text-center text-sm text-slate-600">{solutionError}</p>
+            ) : !solution ? (
+              <p className="text-center text-sm text-slate-400">Chargement du corrigé…</p>
+            ) : (
+              <div>{renderParagraphs(solution.text)}</div>
+            )}
+            {solution?.files.map((file, i) => (
               <a key={i} href={file} target="_blank" rel="noopener noreferrer"
                 className="text-brand-600 hover:text-brand-800 underline text-xs flex items-center gap-1 mt-2">
                 <FaFileAlt size={11} /> Télécharger la solution

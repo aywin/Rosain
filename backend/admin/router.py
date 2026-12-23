@@ -258,3 +258,70 @@ async def delete_course(course_id: str, authorization: Optional[str] = Header(No
         return {"ok": True, "deleted": stats}
 
     return await asyncio.to_thread(run)
+
+
+# ───────────────────────── Banque d'exercices ─────────────────────────
+# L'énoncé reste dans `exercises` (lisible par les élèves) ; le corrigé va dans
+# `exercise_solutions/{id}`, servi par /content/exercises/{id}/solution.
+
+EXO_FIELDS = {"title", "description", "difficulty", "level_id", "subject_id", "course_id", "course_ids",
+              "statement_text", "statement_files", "tags", "order"}
+
+
+class ExerciseBody(BaseModel):
+    data: Dict[str, Any]
+
+
+def _save_exercise_sync(exo_id: Optional[str], data: Dict[str, Any]) -> str:
+    ref = db.collection("exercises").document(exo_id) if exo_id else db.collection("exercises").document()
+    text = str(data.get("solution_text") or "")
+    files = [str(f) for f in (data.get("solution_files") or []) if isinstance(f, str) and f.strip()]
+    public = {k: v for k, v in data.items() if k in EXO_FIELDS}
+    public.update({"has_solution": bool(text.strip() or files), "updatedAt": gcf.SERVER_TIMESTAMP,
+                   "solution_text": gcf.DELETE_FIELD, "solution_files": gcf.DELETE_FIELD})
+    batch = db.batch()
+    batch.set(ref, public, merge=True)
+    batch.set(db.collection("exercise_solutions").document(ref.id), {"solution_text": text, "solution_files": files})
+    batch.commit()
+    return ref.id
+
+
+@router.post("/exercises")
+async def create_exercise(body: ExerciseBody, authorization: Optional[str] = Header(None)):
+    def run():
+        _require_admin_sync(authorization)
+        return {"id": _save_exercise_sync(None, body.data)}
+    return await asyncio.to_thread(run)
+
+
+@router.put("/exercises/{exo_id}")
+async def update_exercise(exo_id: str, body: ExerciseBody, authorization: Optional[str] = Header(None)):
+    def run():
+        _require_admin_sync(authorization)
+        if not db.collection("exercises").document(exo_id).get().exists:
+            raise HTTPException(status_code=404, detail="Exercice introuvable")
+        return {"id": _save_exercise_sync(exo_id, body.data)}
+    return await asyncio.to_thread(run)
+
+
+@router.get("/exercises/{exo_id}/solution")
+async def exercise_solution_admin(exo_id: str, authorization: Optional[str] = Header(None)):
+    def run():
+        _require_admin_sync(authorization)
+        sol = db.collection("exercise_solutions").document(exo_id).get()
+        src = sol if sol.exists else db.collection("exercises").document(exo_id).get()
+        d = (src.to_dict() or {}) if src.exists else {}
+        return {"solution_text": d.get("solution_text") or "", "solution_files": d.get("solution_files") or []}
+    return await asyncio.to_thread(run)
+
+
+@router.delete("/exercises/{exo_id}")
+async def delete_exercise(exo_id: str, authorization: Optional[str] = Header(None)):
+    def run():
+        _require_admin_sync(authorization)
+        batch = db.batch()
+        batch.delete(db.collection("exercises").document(exo_id))
+        batch.delete(db.collection("exercise_solutions").document(exo_id))
+        batch.commit()
+        return {"ok": True}
+    return await asyncio.to_thread(run)

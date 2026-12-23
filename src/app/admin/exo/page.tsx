@@ -3,8 +3,7 @@
 
 import ExoForm from "@/components/admin/exo/ExoForm";
 import ExoList from "@/components/admin/exo/ExoList";
-import { db } from "@/firebase";
-import { collection, addDoc } from "firebase/firestore";
+import { saveExercise } from "@/helpers/exerciseAdmin";
 import { useState } from "react";
 
 export default function ExoPage() {
@@ -12,7 +11,7 @@ export default function ExoPage() {
 
   // Trigger pour recharger ExoList après ajout
   const handleAddExo = async (data: any) => {
-    await addDoc(collection(db, "exercises"), data);
+    await saveExercise(null, data);
     setRefreshTrigger((prev) => prev + 1);
   };
 

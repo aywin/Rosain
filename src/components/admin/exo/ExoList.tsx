@@ -5,14 +5,13 @@ import { db } from "@/firebase";
 import {
   collection,
   getDocs,
-  deleteDoc,
   doc,
-  setDoc,
   writeBatch,
   query,
   where,
 } from "firebase/firestore";
 import ExoForm from "./ExoForm";
+import { deleteExercise, loadSolution, saveExercise } from "@/helpers/exerciseAdmin";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
 
 interface Exo {
@@ -22,7 +21,7 @@ interface Exo {
   course_id?: string;    // legacy
   course_ids?: string[]; // nouveau format (array)
   statement_text: string;
-  solution_text: string;
+  solution_text?: string;
   order: number;
   tags: string[];
   difficulty?: "facile" | "moyen" | "difficile";
@@ -97,14 +96,19 @@ export default function ExoList({ refreshTrigger }: ExoListProps) {
 
   const handleDelete = async (id: string) => {
     if (!confirm("Supprimer cet exercice ?")) return;
-    await deleteDoc(doc(db, "exercises", id));
+    await deleteExercise(id);
     fetchData();
+  };
+
+  // Le corrigé n'est plus dans le document de l'exercice : on le charge pour l'édition.
+  const startEdit = async (exo: Exo) => {
+    const solution = await loadSolution(exo.id);
+    setEditing({ ...exo, ...solution } as Exo);
   };
 
   const handleSaveEdit = async (data: any) => {
     if (!editing) return;
-    const ref = doc(db, "exercises", editing.id);
-    await setDoc(ref, data, { merge: true });
+    await saveExercise(editing.id, data);
     setEditing(null);
     fetchData();
   };
@@ -372,7 +376,7 @@ export default function ExoList({ refreshTrigger }: ExoListProps) {
                               <button
                                 type="button"
                                 className="bg-gradient-to-r from-yellow-400 to-yellow-500 hover:from-yellow-500 hover:to-yellow-600 text-white px-4 py-2 rounded-lg font-medium transition-all duration-200 shadow-sm hover:shadow flex items-center gap-2"
-                                onClick={() => setEditing(exo)}
+                                onClick={() => void startEdit(exo)}
                               >
                                 <span>✏️</span>
                                 <span className="hidden sm:inline">Edit</span>

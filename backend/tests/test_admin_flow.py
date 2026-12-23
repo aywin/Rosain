@@ -86,3 +86,18 @@ def test_delete_course_cascades_and_renumbers(env, admin):
                       ("app_exercises", f"{tag}-x"), ("videoProgress", f"{tag}-vp"), ("enrollments", f"{tag}-e")):
         assert not db.collection(coll).document(did).get().exists, coll
     assert db.collection("courses").document(f"{tag}-c").get().to_dict()["order"] == 2
+
+
+def test_exercise_solution_is_stored_apart(env, admin):
+    db, h = env.firestore, env.h(admin)
+    r = env.client.post("/admin/exercises", json={"data": {"title": "T", "statement_text": "S", "solution_text": "SOL",
+                                                           "solution_files": ["", "https://f/s.pdf"], "hack": "x"}}, headers=h)
+    exo_id = r.json()["id"]
+    env.docs += [("exercises", exo_id), ("exercise_solutions", exo_id)]
+    pub = db.collection("exercises").document(exo_id).get().to_dict()
+    assert pub["has_solution"] is True and "solution_text" not in pub and "hack" not in pub
+    assert env.client.get(f"/admin/exercises/{exo_id}/solution", headers=h).json()["solution_files"] == ["https://f/s.pdf"]
+    assert env.client.put(f"/admin/exercises/{exo_id}", json={"data": {"title": "T2", "solution_text": ""}}, headers=h).status_code == 200
+    assert db.collection("exercises").document(exo_id).get().to_dict()["has_solution"] is False
+    assert env.client.delete(f"/admin/exercises/{exo_id}", headers=h).status_code == 200
+    assert not db.collection("exercise_solutions").document(exo_id).get().exists

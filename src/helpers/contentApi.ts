@@ -35,3 +35,4 @@ export const submitExo = (exoId: string, answers: Record<string, number[]>) => c
 export const reportVideoProgress = (videoId: string, position: number, duration: number) =>
   call<{ completed: boolean; lastPosition: number }>("POST", `/videos/${videoId}/progress`, { position, duration });
 export const enrollInCourseApi = (courseId: string) => call<{ ok: boolean; already: boolean }>("POST", "/enroll", { courseId });
+export const getExerciseSolution = (exoId: string) => call<{ solution_text: string; solution_files: string[] }>("GET", `/exercises/${exoId}/solution`);

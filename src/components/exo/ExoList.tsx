@@ -113,7 +113,7 @@ export default function ExoList() {
         const exoCourses = courses.filter(c => exoCourseIds.includes(c.id)).map(c => c.title);
         return {
           id: exo.id, title: exo.title,
-          statement: exo.statement_text, solution: exo.solution_text,
+          statement: exo.statement_text,
           difficulty: exo.difficulty, tags: exo.tags,
           level: level?.name, subject: subject?.name,
           order: exo.order, courses: exoCourses,
