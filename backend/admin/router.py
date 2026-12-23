@@ -325,3 +325,110 @@ async def delete_exercise(exo_id: str, authorization: Optional[str] = Header(Non
         batch.commit()
         return {"ok": True}
     return await asyncio.to_thread(run)
+
+
+# ───────────────────────── Modules d'un programme ─────────────────────────
+# Programme = niveau + matière ; un module regroupe des chapitres (cours) via `module_id`.
+
+class ModuleBody(BaseModel):
+    level_id: str = Field(..., max_length=100)
+    subject_id: str = Field(..., max_length=100)
+    title: str = Field(..., min_length=1, max_length=200)
+    description: str = Field("", max_length=1000)
+    order: int = 0
+
+
+class ModulePatch(BaseModel):
+    title: Optional[str] = Field(None, min_length=1, max_length=200)
+    description: Optional[str] = Field(None, max_length=1000)
+    order: Optional[int] = None
+
+
+class ChapterModule(BaseModel):
+    module_id: Optional[str] = Field(None, max_length=100)
+
+
+def _clear_programs() -> None:
+    import sys
+    mod = sys.modules.get("content.programs")
+    if mod:
+        mod.clear_cache()
+
+
+@router.get("/modules")
+async def list_modules(level_id: str, subject_id: str, authorization: Optional[str] = Header(None)):
+    def run():
+        _require_admin_sync(authorization)
+        mods = [{"id": d.id, **(d.to_dict() or {})} for d in db.collection("modules")
+                .where(filter=FieldFilter("level_id", "==", level_id))
+                .where(filter=FieldFilter("subject_id", "==", subject_id)).stream()]
+        mods.sort(key=lambda m: (m.get("order") or 0, m.get("title") or ""))
+        for m in mods:
+            for k, v in list(m.items()):
+                if hasattr(v, "isoformat"):
+                    m[k] = v.isoformat()
+        return {"modules": mods}
+    return await asyncio.to_thread(run)
+
+
+@router.post("/modules")
+async def create_module(body: ModuleBody, authorization: Optional[str] = Header(None)):
+    def run():
+        _require_admin_sync(authorization)
+        ref = db.collection("modules").document()
+        ref.set({**body.model_dump(), "title": body.title.strip(), "createdAt": gcf.SERVER_TIMESTAMP})
+        _clear_programs()
+        return {"id": ref.id}
+    return await asyncio.to_thread(run)
+
+
+@router.put("/modules/{module_id}")
+async def update_module(module_id: str, body: ModulePatch, authorization: Optional[str] = Header(None)):
+    def run():
+        _require_admin_sync(authorization)
+        ref = db.collection("modules").document(module_id)
+        if not ref.get().exists:
+            raise HTTPException(status_code=404, detail="Module introuvable")
+        patch = {k: v for k, v in body.model_dump().items() if v is not None}
+        if patch:
+            ref.update({**patch, "updatedAt": gcf.SERVER_TIMESTAMP})
+        _clear_programs()
+        return {"ok": True}
+    return await asyncio.to_thread(run)
+
+
+@router.delete("/modules/{module_id}")
+async def delete_module(module_id: str, authorization: Optional[str] = Header(None)):
+    """Supprime le module ; ses chapitres sont conservés et deviennent « sans module »."""
+    def run():
+        _require_admin_sync(authorization)
+        batch = db.batch()
+        for c in db.collection("courses").where(filter=FieldFilter("module_id", "==", module_id)).stream():
+            batch.update(c.reference, {"module_id": gcf.DELETE_FIELD})
+        batch.delete(db.collection("modules").document(module_id))
+        batch.commit()
+        _clear_programs()
+        return {"ok": True}
+    return await asyncio.to_thread(run)
+
+
+@router.post("/courses/{course_id}/module")
+async def set_chapter_module(course_id: str, body: ChapterModule, authorization: Optional[str] = Header(None)):
+    def run():
+        _require_admin_sync(authorization)
+        ref = db.collection("courses").document(course_id)
+        snap = ref.get()
+        if not snap.exists:
+            raise HTTPException(status_code=404, detail="Cours introuvable")
+        if body.module_id:
+            m = db.collection("modules").document(body.module_id).get()
+            c = snap.to_dict() or {}
+            md = (m.to_dict() or {}) if m.exists else None
+            if md is None or md.get("level_id") != c.get("level_id") or md.get("subject_id") != c.get("subject_id"):
+                raise HTTPException(status_code=400, detail="Ce module n'appartient pas au même niveau et à la même matière")
+            ref.update({"module_id": body.module_id})
+        else:
+            ref.update({"module_id": gcf.DELETE_FIELD})
+        _clear_programs()
+        return {"ok": True}
+    return await asyncio.to_thread(run)

@@ -2,13 +2,14 @@
 
 import ProtectSuperAdminRoute from "@/components/auth/ProtectSuperAdminRoute";
 import { useRouter } from "next/navigation";
-import { BookOpen, Video, CheckSquare, Tag, BarChart2, FileText, TrendingUp, Building2 } from "lucide-react";
+import { BookOpen, Video, CheckSquare, Tag, BarChart2, FileText, TrendingUp, Building2, Layers } from "lucide-react";
 
 export default function AdminDashboardPage() {
   const router = useRouter();
 
   const adminPages = [
     { name: "Cours", path: "/admin/courses", icon: <BookOpen size={20} /> },
+    { name: "Programmes et modules", path: "/admin/modules", icon: <Layers size={20} /> },
     { name: "Exercices", path: "/admin/exo", icon: <FileText size={20} /> },
     { name: "App-Exercices", path: "/admin/app-exo", icon: <FileText size={20} /> },
     { name: "Vidéos", path: "/admin/videos", icon: <Video size={20} /> },

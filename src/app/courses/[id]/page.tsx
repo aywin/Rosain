@@ -9,7 +9,7 @@ import { FaChevronRight, FaPlay, FaPen, FaLock, FaUnlock, FaCheck, FaGraduationC
 import { notify } from "@/lib/notify";
 import { enrollInCourse } from "@/lib/enroll";
 import { isFreeCourse } from "@/utils/freeCourses";
-import { getOutline } from "@/helpers/contentApi";
+import { getChapterContext, getOutline, type ChapterContext } from "@/helpers/contentApi";
 import { buildCourseContent, type ContentItem, type CourseExo, type CourseVideo } from "@/lib/courseContent";
 
 interface Course {
@@ -53,6 +53,12 @@ export default function CoursePage() {
 
   const [access, setAccess] = useState<string | undefined>(undefined);
   const isFree = !!courseId && isFreeCourse(courseId, access);
+  const [ctx, setCtx] = useState<ChapterContext | null>(null);
+  useEffect(() => {
+    if (!courseId) return;
+    getChapterContext(courseId).then(setCtx).catch(() => setCtx(null));
+  }, [courseId]);
+  const programHref = ctx?.program ? `/programmes/${ctx.program.level_id}/${ctx.program.subject_id}` : null;
   const videosCount = useMemo(() => items.filter((i) => i.type === "video").length, [items]);
   const exosCount = items.length - videosCount;
 
@@ -158,9 +164,20 @@ export default function CoursePage() {
           <nav aria-label="Fil d'Ariane" className="mb-6 flex flex-wrap items-center gap-2 text-sm text-white/70">
             <Link href="/courses" className="hover:text-white">Catalogue</Link>
             <FaChevronRight className="h-2.5 w-2.5 text-white/40" />
-            <span>{course.niveau}</span>
-            <FaChevronRight className="h-2.5 w-2.5 text-white/40" />
-            <span>{course.matiere}</span>
+            {programHref ? (
+              <Link href={programHref} className="hover:text-white">{course.matiere} · {course.niveau}</Link>
+            ) : (
+              <span>{course.matiere} · {course.niveau}</span>
+            )}
+            {ctx?.module && (
+              <>
+                <FaChevronRight className="h-2.5 w-2.5 text-white/40" />
+                <span>{ctx.module.title}</span>
+              </>
+            )}
+            {ctx?.position && ctx.count && (
+              <span className="ml-1 rounded-full bg-white/10 px-2 py-0.5 text-xs">Chapitre {ctx.position} / {ctx.count}</span>
+            )}
           </nav>
           <div className="lg:max-w-[calc(100%-25rem)]">
             <div className="mb-4 flex flex-wrap gap-2 text-xs font-semibold">
@@ -263,6 +280,28 @@ export default function CoursePage() {
               )}
             </div>
           </section>
+
+          {(ctx?.prev || ctx?.next) && (
+            <nav aria-label="Chapitres voisins" className="grid gap-3 sm:grid-cols-2">
+              {ctx.prev ? (
+                <Link href={`/courses/${ctx.prev.id}`} className="card card-hover p-4">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">← Chapitre précédent</span>
+                  <span className="mt-1 block font-semibold text-navy-800">{ctx.prev.title}</span>
+                </Link>
+              ) : <span />}
+              {ctx.next && (
+                <Link href={`/courses/${ctx.next.id}`} className="card card-hover p-4 sm:text-right">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Chapitre suivant →</span>
+                  <span className="mt-1 block font-semibold text-navy-800">{ctx.next.title}</span>
+                </Link>
+              )}
+            </nav>
+          )}
+          {programHref && (
+            <Link href={programHref} className="inline-flex items-center gap-2 text-sm font-semibold text-brand-700 hover:text-brand-800">
+              Voir tout le programme {course.matiere} · {course.niveau} <FaChevronRight size={10} />
+            </Link>
+          )}
         </div>
       </div>
     </div>

@@ -26,3 +26,12 @@ export const listUsers = (opts: { cursor?: string | null; q?: string; limit?: nu
 export const setUserRole = (uid: string, role: string) => adminCall<{ ok: boolean; role: string }>("POST", `/users/${uid}/role`, { role });
 export const deleteUserAccount = (uid: string) => adminCall<{ ok: boolean; deleted: Record<string, number> }>("DELETE", `/users/${uid}`);
 export const deleteCourseCascade = (courseId: string) => adminCall<{ ok: boolean; deleted: Record<string, number> }>("DELETE", `/courses/${courseId}`);
+
+// ── Modules d'un programme (niveau + matière) ──
+export interface AdminModule { id: string; level_id: string; subject_id: string; title: string; description?: string; order: number }
+export const listModules = (levelId: string, subjectId: string) =>
+  adminCall<{ modules: AdminModule[] }>("GET", `/modules?level_id=${encodeURIComponent(levelId)}&subject_id=${encodeURIComponent(subjectId)}`).then((r) => r.modules);
+export const createModule = (m: Omit<AdminModule, "id">) => adminCall<{ id: string }>("POST", "/modules", m);
+export const updateModule = (id: string, patch: Partial<Pick<AdminModule, "title" | "description" | "order">>) => adminCall("PUT", `/modules/${id}`, patch);
+export const deleteModule = (id: string) => adminCall("DELETE", `/modules/${id}`);
+export const setChapterModule = (courseId: string, moduleId: string | null) => adminCall("POST", `/courses/${courseId}/module`, { module_id: moduleId });

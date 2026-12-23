@@ -20,6 +20,8 @@ interface Course {
   niveau?: string;
   matiere?: string;
   free?: boolean;
+  /** Chapitre sans vidéo ni exercice pour l'instant. */
+  comingSoon?: boolean;
   enrolled?: boolean;
   progressStatus?: "not_started" | "in_progress" | "done";
 }
@@ -75,7 +77,9 @@ export default function CourseCard({ course, onEnroll }: Props) {
     : { text: "Premium", cls: "bg-navy-100 text-navy-700", icon: <FaLock size={10} /> };
   let button = { label: isFree ? "Commencer gratuitement" : "S'inscrire", icon: isFree ? <FaUnlock size={13} /> : <FaLock size={13} /> };
 
-  if (course.enrolled) {
+  if (course.comingSoon) {
+    badge = { text: "Bientôt", cls: "bg-slate-100 text-slate-600", icon: <FaClock size={10} /> };
+  } else if (course.enrolled) {
     switch (course.progressStatus) {
       case "not_started":
         badge = { text: "Non commencé", cls: "bg-amber-100 text-amber-800", icon: <FaClock size={10} /> };
@@ -131,11 +135,18 @@ export default function CourseCard({ course, onEnroll }: Props) {
         </h3>
 
         <div className="mt-auto space-y-2">
-          <button onClick={handleMainButton} className="btn btn-primary w-full">
-            {button.icon}
-            <span>{button.label}</span>
-            <FaArrowRight className="ml-auto" size={13} />
-          </button>
+          {course.comingSoon ? (
+            <button disabled className="btn w-full cursor-not-allowed bg-slate-100 text-slate-500">
+              <FaClock size={12} />
+              <span>Bientôt disponible</span>
+            </button>
+          ) : (
+            <button onClick={handleMainButton} className="btn btn-primary w-full">
+              {button.icon}
+              <span>{button.label}</span>
+              <FaArrowRight className="ml-auto" size={13} />
+            </button>
+          )}
           <Link
             href={`/courses/${course.id}`}
             className="block py-1 text-center text-sm font-medium text-slate-500 hover:text-brand-700"

@@ -25,6 +25,7 @@ from transcript import router as transcript_router
 from directory import router as directory_router
 from org import router as org_router
 from content import router as content_router
+from content.programs import router as programs_router
 from admin import router as admin_router
 from manager.auth_guard import require_user
 
@@ -71,6 +72,7 @@ app.include_router(directory_router)
 
 # === CONTENU (accès, correction, progression) ===
 app.include_router(content_router)
+app.include_router(programs_router)
 
 # === ADMINISTRATION (comptes, suppression en cascade) ===
 app.include_router(admin_router)

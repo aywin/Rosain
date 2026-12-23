@@ -8,14 +8,17 @@ import {
   query,
   where,
 } from "firebase/firestore";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { enrollInCourse } from "@/lib/enroll";
 import { notify } from "@/lib/notify";
 import { db, auth } from "@/firebase";
 import { loadLevelsAndSubjects, mapCourseWithNamesSync } from "@/utils/mapCourse";
 import CourseCard from "@/components/course/CourseCard";
+import { listPrograms, type ProgramSummary } from "@/helpers/contentApi";
 import {
   FaChevronDown,
+  FaChevronRight,
   FaChevronUp,
   FaGraduationCap,
   FaBook,
@@ -32,6 +35,7 @@ interface CourseWithStatus {
   matiere: string;
   img?: string;
   free: boolean;
+  comingSoon?: boolean;
   enrolled: boolean;
   progressStatus: "not_started" | "in_progress" | "done";
   order: number;
@@ -40,6 +44,17 @@ interface CourseWithStatus {
 export default function CoursesPage() {
   const router = useRouter();
   const [courses, setCourses] = useState<CourseWithStatus[]>([]);
+  // Programmes et disponibilité des chapitres (null tant que non chargés : rien n'est marqué « Bientôt »).
+  const [programs, setPrograms] = useState<ProgramSummary[]>([]);
+  const [availability, setAvailability] = useState<Record<string, boolean> | null>(null);
+  useEffect(() => {
+    listPrograms()
+      .then((r) => {
+        setPrograms(r.programs);
+        setAvailability(Object.fromEntries(Object.entries(r.chapters).map(([id, c]) => [id, c.available])));
+      })
+      .catch(() => { /* catalogue affiché sans ces informations */ });
+  }, []);
   const [loading, setLoading] = useState(true);
   const [userId, setUserId] = useState<string | null>(null);
   const [showMore, setShowMore] = useState<Record<string, boolean>>({});
@@ -189,13 +204,18 @@ export default function CoursesPage() {
   );
 
   const grouped: Record<string, Record<string, CourseWithStatus[]>> = {};
-  filtered.forEach((c) => {
+  // Chapitres disponibles d'abord (dans leur ordre), ceux à venir ensuite.
+  [...filtered].map((c) => ({ ...c, comingSoon: availability ? availability[c.id] === false : false }))
+    .sort((a, b) => Number(!!a.comingSoon) - Number(!!b.comingSoon)).forEach((c) => {
     if (!grouped[c.niveau]) grouped[c.niveau] = {};
     if (!grouped[c.niveau][c.matiere]) grouped[c.niveau][c.matiere] = [];
     grouped[c.niveau][c.matiere].push(c);
   });
 
   const freeCount = courses.filter((c) => c.free).length;
+  const availableCount = availability ? courses.filter((c) => availability[c.id] !== false).length : courses.length;
+  const programFor = (niveau: string, matiere: string) =>
+    programs.find((p) => p.level === niveau.trim() && p.subject === matiere.trim());
   const filtersActive = !!(levelFilter || subjectFilter || freeOnly || q);
   const resetFilters = () => { setSearch(""); setLevelFilter(""); setSubjectFilter(""); setFreeOnly(false); };
 
@@ -213,7 +233,7 @@ export default function CoursesPage() {
           <p className="eyebrow !text-brand-300">Catalogue</p>
           <h1 className="mt-2 text-3xl font-extrabold md:text-5xl">Trouvez le cours qu'il vous faut</h1>
           <p className="mt-3 max-w-2xl text-lg text-white/80">
-            {courses.length} cours organisés par niveau et par matière, dont {freeCount} gratuits.
+            {availableCount} chapitre{availableCount > 1 ? "s" : ""} disponible{availableCount > 1 ? "s" : ""}{availableCount < courses.length ? ` (${courses.length - availableCount} en préparation)` : ""}, organisés en programmes par niveau et par matière, dont {freeCount} gratuit{freeCount > 1 ? "s" : ""}.
           </p>
           <div className="relative mt-7 max-w-xl">
             <FaSearch className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -286,8 +306,16 @@ export default function CoursesPage() {
                 <div className="mb-4 flex items-center gap-3">
                   <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand-50 text-brand-700"><FaBook size={14} /></span>
                   <h3 className="text-lg font-bold text-navy-800">{matiere}</h3>
-                  <span className="badge bg-slate-100 text-slate-600">{coursList.length} cours</span>
+                  <span className="badge bg-slate-100 text-slate-600">{coursList.length} chapitre{coursList.length > 1 ? "s" : ""}</span>
                   <span className="h-px flex-1 bg-slate-200" aria-hidden="true" />
+                  {programFor(niveau, matiere) && (
+                    <Link
+                      href={`/programmes/${programFor(niveau, matiere)!.level_id}/${programFor(niveau, matiere)!.subject_id}`}
+                      className="inline-flex flex-shrink-0 items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-800"
+                    >
+                      Voir le programme <FaChevronRight size={10} />
+                    </Link>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

@@ -36,3 +36,36 @@ export const reportVideoProgress = (videoId: string, position: number, duration:
   call<{ completed: boolean; lastPosition: number }>("POST", `/videos/${videoId}/progress`, { position, duration });
 export const enrollInCourseApi = (courseId: string) => call<{ ok: boolean; already: boolean }>("POST", "/enroll", { courseId });
 export const getExerciseSolution = (exoId: string) => call<{ solution_text: string; solution_files: string[] }>("GET", `/exercises/${exoId}/solution`);
+
+// ── Programmes (niveau + matière → modules → chapitres) ─────────────────────
+export interface ProgramChapter {
+  id: string; title: string; description: string; order: number; img: string;
+  access: "free" | "premium"; videos: number; exos: number; available: boolean;
+  done?: { videos: number; exos: number }; enrolled?: boolean;
+}
+export interface ProgramModule { id: string; title: string; description: string; order: number; chapters: ProgramChapter[] }
+export interface Program {
+  level: { id: string; name: string }; subject: { id: string; name: string };
+  modules: ProgramModule[]; others: ProgramChapter[];
+  totals: { chapters: number; available: number; videos: number; exos: number; done_videos?: number; done_exos?: number };
+}
+export interface ProgramSummary { level_id: string; subject_id: string; level: string; subject: string; chapters: number; available: number; videos: number; modules: number }
+export interface ChapterContext {
+  program: { level_id: string; subject_id: string; level: string; subject: string } | null;
+  module: { id: string; title: string } | null;
+  position?: number; count?: number;
+  prev: { id: string; title: string } | null; next: { id: string; title: string } | null;
+}
+
+// Lecture publique : le jeton n'est joint que si quelqu'un est connecté (progression).
+async function publicCall<T>(path: string): Promise<T> {
+  let headers: Record<string, string> = {};
+  try { headers = await bearerHeader(); } catch { /* visiteur anonyme */ }
+  const res = await fetch(buildApiUrl(`/content${path}`), { headers });
+  if (!res.ok) throw new ApiError(res.status, `Erreur ${res.status}`);
+  return res.json();
+}
+
+export const listPrograms = () => publicCall<{ programs: ProgramSummary[]; chapters: Record<string, { videos: number; exos: number; available: boolean }> }>("/programs");
+export const getProgram = (levelId: string, subjectId: string) => publicCall<Program>(`/programs/${levelId}/${subjectId}`);
+export const getChapterContext = (courseId: string) => publicCall<ChapterContext>(`/programs/chapter/${courseId}`);
