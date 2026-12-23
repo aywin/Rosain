@@ -46,7 +46,10 @@ def test_admin_builds_modules_and_program_page_reflects_them(env, prog):
     assert p["totals"] == {"chapters": 3, "available": 1, "videos": 2, "exos": 0}
 
     ctx = c.get(f"/content/programs/chapter/{prog['c2']}").json()
-    assert ctx["module"]["title"] == "Module A" and ctx["prev"]["id"] == prog["c1"] and ctx["next"]["id"] == prog["c3"]
+    assert ctx["module"]["title"] == "Module A" and ctx["prev"]["id"] == prog["c1"]
+    assert ctx["next"] is None  # c3 n'a encore aucun contenu : on n'y envoie pas l'élève
+    assert ctx["title"] == "Chapitre 2"
+    assert c.get(f"/content/programs/chapter/{prog['c3']}").json()["prev"]["id"] == prog["c1"]  # c2 (vide) est sauté
 
     listing = c.get("/content/programs").json()
     mine = [x for x in listing["programs"] if x["level_id"] == prog["lvl"]][0]

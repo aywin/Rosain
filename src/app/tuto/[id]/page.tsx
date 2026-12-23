@@ -3,9 +3,8 @@
 
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { Lock, LogIn, SearchX, Inbox } from "lucide-react";
-import { notify } from "@/lib/notify";
 import { auth, db } from "@/firebase";
 import {
   collection,
@@ -25,6 +24,7 @@ import CourseHeader from "@/components/tuto/CourseHeader";
 import VideoPlayer from "@/components/tuto/VideoPlayer";
 import AssistantPanel from "@/components/AssistantPanel";
 import ExoPlayer from "@/components/tuto/ExoPlayer";
+import ChapterComplete from "@/components/tuto/ChapterComplete";
 import { getVideoProgress, getExoProgress } from "@/helpers/activityFetchers";
 
 interface TranscriptSegment {
@@ -41,11 +41,11 @@ const COMPLETION_THRESHOLD = 0.9;
 
 export default function TutoPage() {
   const params = useParams<{ id: string }>();
-  const router = useRouter();
   const courseId = params?.id ?? "";
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [showAssistant, setShowAssistant] = useState(false);
+  const [finished, setFinished] = useState(false);
   const [current, setCurrent] = useState<number | null>(0);
   const [videos, setVideos] = useState<Video[]>([]);
   const [exoIds, setExoIds] = useState<string[]>([]);
@@ -164,9 +164,11 @@ export default function TutoPage() {
       setCurrent(current + 1);
       return;
     }
-    notify("Bravo, vous avez terminé ce cours !");
-    router.push(signedIn ? "/mycourses" : "/courses");
-  }, [current, content.length, router, signedIn]);
+    setFinished(true);
+  }, [current, content.length]);
+
+  // Choisir un élément dans le plan referme l'écran de fin.
+  useEffect(() => { setFinished(false); }, [current]);
 
   // ── Progressions — se déclenche quand userId ET IDs sont prêts ──
   // ⚡ Dépendances sur videoIds/exoIds (strings) pas sur videos (array d'objets)
@@ -315,13 +317,21 @@ export default function TutoPage() {
           total={content.length}
           onToggleSidebar={() => setSidebarOpen((v) => !v)}
           onPrev={current !== null && current > 0 ? () => setCurrent(current - 1) : undefined}
-          onNext={current !== null && current + 1 < content.length ? () => setCurrent(current + 1) : undefined}
+          onNext={current !== null && !finished ? goNext : undefined}
         />
 
         <div className="flex-1 overflow-y-auto bg-slate-50">
 
         <div className="mx-auto w-full max-w-5xl px-4 py-6 md:px-8 md:py-8">
-          {currentItem ? (
+          {finished ? (
+            <ChapterComplete
+              courseId={courseId}
+              title={course.titre}
+              done={content.filter((it) => completedIds.has(it.id)).length}
+              total={content.length}
+              onReview={() => { setFinished(false); setCurrent(0); }}
+            />
+          ) : currentItem ? (
             currentItem.type === "video" ? (
               <VideoPlayer
                 key={currentItem.id}

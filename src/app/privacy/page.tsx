@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import LegalPage, { CONTACT_EMAIL } from "@/components/legal/LegalPage";
 
 export const metadata: Metadata = {
-  title: "Politique de confidentialité – Rosaine Academy",
+  title: "Politique de confidentialité",
   description: "Comment Rosaine Academy collecte, utilise et protège vos données personnelles.",
 };
 

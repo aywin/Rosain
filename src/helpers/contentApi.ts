@@ -54,8 +54,10 @@ export interface ChapterContext {
   program: { level_id: string; subject_id: string; level: string; subject: string } | null;
   module: { id: string; title: string } | null;
   position?: number; count?: number;
-  prev: { id: string; title: string } | null; next: { id: string; title: string } | null;
+  title?: string;
+  prev: ChapterLink | null; next: ChapterLink | null;
 }
+export interface ChapterLink { id: string; title: string; access?: "free" | "premium"; module?: string | null }
 
 // Lecture publique : le jeton n'est joint que si quelqu'un est connecté (progression).
 async function publicCall<T>(path: string): Promise<T> {

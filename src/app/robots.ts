@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
 
-const base = process.env.NEXT_PUBLIC_SITE_URL || "https://rosaine.vercel.app";
+import { SITE_URL as base } from "@/lib/site";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: "*", allow: "/", disallow: ["/admin", "/teacher", "/parent", "/eleve", "/profile", "/quota-ai", "/ecole", "/rejoindre"] },
+    rules: { userAgent: "*", allow: "/", disallow: ["/admin", "/users", "/teacher", "/parent", "/eleve", "/profile", "/quota-ai", "/ecole", "/rejoindre", "/tuto", "/mark", "/mycourses"] },
     sitemap: `${base}/sitemap.xml`,
   };
 }

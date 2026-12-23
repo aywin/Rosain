@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import LegalPage, { CONTACT_EMAIL } from "@/components/legal/LegalPage";
 
 export const metadata: Metadata = {
-  title: "Conditions d'utilisation – Rosaine Academy",
+  title: "Conditions d'utilisation",
   description: "Les règles d'utilisation de la plateforme Rosaine Academy.",
 };
 

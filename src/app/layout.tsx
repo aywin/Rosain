@@ -8,12 +8,13 @@ import FooterGate from "@/components/FooterGate";
 import Toaster from "@/components/ui/Toaster";
 import { MathJaxContext } from "better-react-mathjax";
 import { mathJaxConfig } from "@/lib/latex/mathjaxConfig";
+import { SITE_URL } from "@/lib/site";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://rosaine.vercel.app"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Rosaine Academy – Apprenez à votre rythme",
     template: "%s | Rosaine Academy",

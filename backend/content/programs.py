@@ -191,16 +191,27 @@ def _chapter_context_sync(course_id: str) -> Dict[str, Any]:
     lid, sid = c.get("level_id") or "", c.get("subject_id") or ""
     prog = _program_sync(lid, sid, None) if lid in cat["levels"] and sid in cat["subjects"] else None
     if prog is None:
-        return {"program": None, "module": None, "prev": None, "next": None}
+        return {"title": str(c.get("title") or "").strip(), "description": c.get("description") or "",
+                "program": None, "module": None, "prev": None, "next": None}
     ordered = [(m, ch) for m in prog["modules"] for ch in m["chapters"]] + [(None, ch) for ch in prog["others"]]
     idx = next(i for i, (_, ch) in enumerate(ordered) if ch["id"] == course_id)
     mod = ordered[idx][0]
-    pick = lambda i: {"id": ordered[i][1]["id"], "title": ordered[i][1]["title"]} if 0 <= i < len(ordered) else None
+    # Voisins : on saute les chapitres encore vides (inutile d'y envoyer l'élève).
+    def neighbour(step: int) -> Optional[Dict[str, Any]]:
+        i = idx + step
+        while 0 <= i < len(ordered):
+            ch = ordered[i][1]
+            if ch["available"]:
+                return {"id": ch["id"], "title": ch["title"], "access": ch["access"],
+                        "module": ordered[i][0]["title"] if ordered[i][0] else None}
+            i += step
+        return None
     return {
+        "title": str(c.get("title") or "").strip(), "description": c.get("description") or "",
         "program": {"level_id": lid, "subject_id": sid, "level": prog["level"]["name"], "subject": prog["subject"]["name"]},
         "module": {"id": mod["id"], "title": mod["title"]} if mod else None,
         "position": idx + 1, "count": len(ordered),
-        "prev": pick(idx - 1), "next": pick(idx + 1),
+        "prev": neighbour(-1), "next": neighbour(1),
     }
 
 
