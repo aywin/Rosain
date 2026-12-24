@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { Trash2 } from "lucide-react";
 import { collection, getDocs, query, where } from "firebase/firestore";
 import { db } from "@/firebase";
 import { notify } from "@/lib/notify";
@@ -105,15 +106,16 @@ export default function AdminModulesPage() {
         chapters.length === 0 ? (
           <p className="card mt-6 p-6 text-slate-600">Aucun chapitre pour ce niveau et cette matière.</p>
         ) : (
-          <div className="mt-6 grid gap-6 lg:grid-cols-2">
-            <section className="card p-5">
+          <div className="mt-6 grid items-start gap-6 lg:grid-cols-5">
+            <section className="card p-5 lg:sticky lg:top-24 lg:col-span-2">
               <h2 className="font-bold text-navy-800">Modules</h2>
+              <p className="mt-0.5 text-xs text-slate-500">Renommez en cliquant sur un titre ; l&apos;ordre ici est celui affiché aux élèves.</p>
               <ol className="mt-3 space-y-2">
                 {modules.map((m, i) => (
                   <li key={m.id} className="flex items-center gap-2 rounded-lg border border-slate-200 p-2">
-                    <span className="w-6 text-center text-sm font-bold text-slate-400">{i + 1}</span>
+                    <span className="w-5 text-center text-sm font-bold text-slate-400">{i + 1}</span>
                     <input
-                      className="input flex-1 py-1.5"
+                      className="input min-w-0 flex-1 py-1.5"
                       defaultValue={m.title}
                       aria-label={`Titre du module ${i + 1}`}
                       onBlur={(e) => {
@@ -121,14 +123,20 @@ export default function AdminModulesPage() {
                         if (v && v !== m.title) void run(() => updateModule(m.id, { title: v }), "Module renommé");
                       }}
                     />
-                    <button className="px-2 text-slate-500 hover:text-navy-800 disabled:opacity-30" disabled={busy || i === 0} onClick={() => move(i, -1)} aria-label="Monter">↑</button>
-                    <button className="px-2 text-slate-500 hover:text-navy-800 disabled:opacity-30" disabled={busy || i === modules.length - 1} onClick={() => move(i, 1)} aria-label="Descendre">↓</button>
+                    {(() => {
+                      const n = chapters.filter((c) => c.module_id === m.id).length;
+                      return <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${n ? "bg-brand-50 text-brand-700" : "bg-amber-50 text-amber-700"}`} title={n ? `${n} chapitre(s)` : "Aucun chapitre : ce module n'apparaît pas aux élèves"}>{n} ch.</span>;
+                    })()}
+                    <button className="px-1.5 text-slate-500 hover:text-navy-800 disabled:opacity-30" disabled={busy || i === 0} onClick={() => move(i, -1)} aria-label="Monter">↑</button>
+                    <button className="px-1.5 text-slate-500 hover:text-navy-800 disabled:opacity-30" disabled={busy || i === modules.length - 1} onClick={() => move(i, 1)} aria-label="Descendre">↓</button>
                     <button
-                      className="px-2 text-sm text-red-600 hover:underline disabled:opacity-40"
+                      className="rounded-md p-1.5 text-red-600 hover:bg-red-50 disabled:opacity-40"
                       disabled={busy}
+                      aria-label={`Supprimer le module ${m.title}`}
+                      title="Supprimer le module"
                       onClick={() => confirm(`Supprimer le module « ${m.title} » ? Ses chapitres sont conservés.`) && void run(() => deleteModule(m.id), "Module supprimé")}
                     >
-                      Supprimer
+                      <Trash2 size={16} />
                     </button>
                   </li>
                 ))}
@@ -145,14 +153,20 @@ export default function AdminModulesPage() {
               </div>
             </section>
 
-            <section className="card p-5">
-              <h2 className="font-bold text-navy-800">Chapitres</h2>
-              <ul className="mt-3 divide-y divide-slate-100">
-                {chapters.map((c) => (
+            <section className="card p-5 lg:col-span-3">
+              <h2 className="font-bold text-navy-800">Chapitres <span className="text-sm font-normal text-slate-500">({chapters.length})</span></h2>
+              {[...modules.map((m) => ({ id: m.id, title: m.title })), { id: "", title: "Sans module" }].map((g) => {
+                const list = chapters.filter((c) => (g.id ? c.module_id === g.id : !(c.module_id && modules.some((m) => m.id === c.module_id))));
+                if (!list.length) return null;
+                return (
+              <div key={g.id || "none"} className="mt-4">
+                <h3 className={`text-xs font-bold uppercase tracking-widest ${g.id ? "text-brand-700" : "text-amber-700"}`}>{g.title} · {list.length}</h3>
+              <ul className="mt-1 divide-y divide-slate-100">
+                {list.map((c) => (
                   <li key={c.id} className="flex items-center gap-3 py-2">
                     <span className="min-w-0 flex-1 text-sm text-navy-800">{c.title}</span>
                     <select
-                      className="input w-48 py-1.5 text-sm"
+                      className="input w-56 shrink-0 py-1.5 text-sm"
                       value={c.module_id && modules.some((m) => m.id === c.module_id) ? c.module_id : ""}
                       disabled={busy}
                       aria-label={`Module de ${c.title}`}
@@ -164,6 +178,9 @@ export default function AdminModulesPage() {
                   </li>
                 ))}
               </ul>
+              </div>
+                );
+              })}
             </section>
           </div>
         )
