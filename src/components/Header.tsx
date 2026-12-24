@@ -188,7 +188,10 @@ export default function Header() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
           <Link href="/" className="flex flex-shrink-0 items-center gap-3" aria-label="Rosaine Academy – accueil">
-            <Image src="/logo-mark.png" alt="Rosaine Academy" width={40} height={40} className="rounded-full" priority />
+            <Image src="/logo-mark.png" alt="" width={40} height={40} className="rounded-full" priority />
+            <span className={`text-lg font-bold leading-tight text-navy-800 ${spaces.length > 0 ? "lg:hidden 2xl:block" : "lg:hidden xl:block"}`}>
+              Rosaine <span className="text-brand-600">Academy</span>
+            </span>
           </Link>
 
           {/* ── Desktop ── */}

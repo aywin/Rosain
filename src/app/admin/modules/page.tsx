@@ -23,6 +23,7 @@ export default function AdminModulesPage() {
   const [chapters, setChapters] = useState<Chapter[]>([]);
   const [newTitle, setNewTitle] = useState("");
   const [busy, setBusy] = useState(false);
+  const [overview, setOverview] = useState<{ levelId: string; subjectId: string; total: number; unassigned: number }[] | null>(null);
 
   useEffect(() => {
     Promise.all([getDocs(collection(db, "levels")), getDocs(collection(db, "subjects"))]).then(([l, s]) => {
@@ -30,6 +31,24 @@ export default function AdminModulesPage() {
       setSubjects(s.docs.map((d) => ({ id: d.id, name: String(d.data().name || "").trim() })));
     });
   }, []);
+
+  // Vue d'ensemble : tous les programmes existants (niveau × matière) avec leurs chapitres
+  useEffect(() => {
+    if (levelId && subjectId) return;
+    getDocs(collection(db, "courses")).then((snap) => {
+      const map = new Map<string, { levelId: string; subjectId: string; total: number; unassigned: number }>();
+      snap.docs.forEach((d) => {
+        const c = d.data();
+        if (!c.level_id || !c.subject_id) return;
+        const k = `${c.level_id}|${c.subject_id}`;
+        const e = map.get(k) ?? { levelId: c.level_id, subjectId: c.subject_id, total: 0, unassigned: 0 };
+        e.total += 1;
+        if (!c.module_id) e.unassigned += 1;
+        map.set(k, e);
+      });
+      setOverview([...map.values()]);
+    });
+  }, [levelId, subjectId]);
 
   const reload = useCallback(async () => {
     if (!levelId || !subjectId) { setModules([]); setChapters([]); return; }
@@ -86,13 +105,13 @@ export default function AdminModulesPage() {
 
       <div className="mt-6 flex flex-wrap items-end gap-3">
         <label className="text-sm font-medium text-slate-700">Niveau
-          <select className="input mt-1 block" value={levelId} onChange={(e) => setLevelId(e.target.value)}>
+          <select className="input mt-1 block min-w-[12rem]" value={levelId} onChange={(e) => setLevelId(e.target.value)}>
             <option value="">Choisir…</option>
             {levels.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
           </select>
         </label>
         <label className="text-sm font-medium text-slate-700">Matière
-          <select className="input mt-1 block" value={subjectId} onChange={(e) => setSubjectId(e.target.value)}>
+          <select className="input mt-1 block min-w-[12rem]" value={subjectId} onChange={(e) => setSubjectId(e.target.value)}>
             <option value="">Choisir…</option>
             {subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
           </select>
@@ -101,6 +120,40 @@ export default function AdminModulesPage() {
           <Link href={programHref} target="_blank" className="btn btn-secondary">Voir la page élève</Link>
         )}
       </div>
+
+      {!(levelId && subjectId) && (
+        <section className="mt-8">
+          <h2 className="font-bold text-navy-800">Programmes existants</h2>
+          <p className="mt-0.5 text-sm text-slate-500">Choisissez un programme ci-dessous, ou un niveau et une matière plus haut.</p>
+          {overview === null ? (
+            <p className="mt-4 text-sm text-slate-500">Chargement…</p>
+          ) : overview.length === 0 ? (
+            <p className="card mt-4 p-6 text-slate-600">Aucun chapitre pour l&apos;instant. Créez d&apos;abord des chapitres dans « Cours ».</p>
+          ) : (
+            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {overview
+                .map((o) => ({ ...o, level: levels.find((l) => l.id === o.levelId)?.name || "Niveau supprimé", subject: subjects.find((s) => s.id === o.subjectId)?.name || "Matière supprimée" }))
+                .sort((a, b) => a.level.localeCompare(b.level) || a.subject.localeCompare(b.subject))
+                .filter((o) => !levelId || o.levelId === levelId)
+                .filter((o) => !subjectId || o.subjectId === subjectId)
+                .map((o) => (
+                  <button
+                    key={`${o.levelId}|${o.subjectId}`}
+                    className="card p-4 text-left transition hover:border-brand-300 hover:shadow-md"
+                    onClick={() => { setLevelId(o.levelId); setSubjectId(o.subjectId); }}
+                  >
+                    <p className="text-xs font-bold uppercase tracking-widest text-brand-700">{o.level}</p>
+                    <p className="mt-1 font-semibold text-navy-800">{o.subject}</p>
+                    <p className="mt-2 text-sm text-slate-600">
+                      {o.total} chapitre{o.total > 1 ? "s" : ""}
+                      {o.unassigned > 0 && <span className="ml-2 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700">{o.unassigned} sans module</span>}
+                    </p>
+                  </button>
+                ))}
+            </div>
+          )}
+        </section>
+      )}
 
       {levelId && subjectId && (
         chapters.length === 0 ? (
