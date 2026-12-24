@@ -254,9 +254,78 @@ async def delete_course(course_id: str, authorization: Optional[str] = Header(No
             stats[coll] = len(ids)
         batch.delete(ref)
         batch.commit()
+        stats.update(_detach_bank_exercises(course_id))
         _renumber(course.get("level_id"), course.get("subject_id"), exclude=course_id)
         return {"ok": True, "deleted": stats}
 
+    return await asyncio.to_thread(run)
+
+
+def _detach_bank_exercises(course_id: str) -> Dict[str, int]:
+    """Exercices de la banque liés au cours supprimé : retirés du cours s'ils servent ailleurs, supprimés sinon."""
+    seen: Dict[str, Any] = {}
+    for q in (db.collection("exercises").where(filter=FieldFilter("course_id", "==", course_id)),
+              db.collection("exercises").where(filter=FieldFilter("course_ids", "array_contains", course_id))):
+        for d in q.stream():
+            seen[d.id] = d
+    deleted = detached = 0
+    batch = db.batch()
+    for d in seen.values():
+        data = d.to_dict() or {}
+        others = [c for c in (data.get("course_ids") or []) if c and c != course_id]
+        if data.get("course_id") and data.get("course_id") != course_id and data["course_id"] not in others:
+            others.insert(0, data["course_id"])
+        if others:
+            batch.update(d.reference, {"course_ids": others, "course_id": others[0]})
+            detached += 1
+        else:
+            batch.delete(d.reference)
+            batch.delete(db.collection("exercise_solutions").document(d.id))
+            deleted += 1
+    batch.commit()
+    return {"exercises": deleted, "exercises_detached": detached}
+
+
+def _delete_quizzes_sync(quiz_ids: List[str]) -> Dict[str, int]:
+    n = _delete_in("quizResponses", "quizId", quiz_ids)
+    batch = db.batch()
+    for i in quiz_ids:
+        batch.delete(db.collection("quizzes").document(i))
+    batch.commit()
+    return {"quizzes": len(quiz_ids), "quizResponses": n}
+
+
+@router.delete("/videos/{video_id}")
+async def delete_video(video_id: str, authorization: Optional[str] = Header(None)):
+    """Vidéo + transcription + quiz de la vidéo (et leurs réponses) + progression des élèves."""
+    def run():
+        _require_admin_sync(authorization)
+        quiz_ids = [q.id for q in db.collection("quizzes").where(filter=FieldFilter("videoId", "==", video_id)).stream()]
+        stats = _delete_quizzes_sync(quiz_ids)
+        stats["videoProgress"] = _delete_where("videoProgress", "videoId", video_id)
+        batch = db.batch()
+        batch.delete(db.collection("transcripts").document(video_id))
+        batch.delete(db.collection("videos").document(video_id))
+        batch.commit()
+        return {"ok": True, "deleted": stats}
+    return await asyncio.to_thread(run)
+
+
+@router.delete("/quizzes/{quiz_id}")
+async def delete_quiz(quiz_id: str, authorization: Optional[str] = Header(None)):
+    def run():
+        _require_admin_sync(authorization)
+        return {"ok": True, "deleted": _delete_quizzes_sync([quiz_id])}
+    return await asyncio.to_thread(run)
+
+
+@router.delete("/app-exercises/{exo_id}")
+async def delete_app_exercise(exo_id: str, authorization: Optional[str] = Header(None)):
+    def run():
+        _require_admin_sync(authorization)
+        n = _delete_where("exerciseProgress", "exoId", exo_id)
+        db.collection("app_exercises").document(exo_id).delete()
+        return {"ok": True, "deleted": {"app_exercises": 1, "exerciseProgress": n}}
     return await asyncio.to_thread(run)
 
 

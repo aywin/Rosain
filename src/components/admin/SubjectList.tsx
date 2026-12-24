@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { db } from "@/firebase";
-import { collection, getDocs, addDoc, deleteDoc, doc, updateDoc } from "firebase/firestore";
+import { collection, getDocs, addDoc, deleteDoc, doc, updateDoc, query, where, limit } from "firebase/firestore";
 import SubjectForm from "./SubjectForm";
 
 interface Subject {
@@ -34,6 +34,12 @@ export default function SubjectList() {
   };
 
   const handleDelete = async (id: string) => {
+    const used = await getDocs(query(collection(db, "courses"), where("subject_id", "==", id), limit(1)));
+    if (!used.empty) {
+      alert("Des chapitres utilisent encore cette matière. Supprimez-les ou changez-les d'abord.");
+      return;
+    }
+    if (!confirm("Supprimer cette matière ?")) return;
     await deleteDoc(doc(db, "subjects", id));
     setSubjects(subjects.filter((s) => s.id !== id));
   };

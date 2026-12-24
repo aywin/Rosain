@@ -101,3 +101,45 @@ def test_exercise_solution_is_stored_apart(env, admin):
     assert db.collection("exercises").document(exo_id).get().to_dict()["has_solution"] is False
     assert env.client.delete(f"/admin/exercises/{exo_id}", headers=h).status_code == 200
     assert not db.collection("exercise_solutions").document(exo_id).get().exists
+
+
+def test_course_delete_handles_bank_exercises(env, admin):
+    db = env.firestore
+    tag = "zz-e2e-" + uuid.uuid4().hex[:8]
+    cid, other = f"{tag}-c", f"{tag}-o"
+    db.collection("courses").document(cid).set({"title": "c", "level_id": f"{tag}-l", "subject_id": f"{tag}-s", "order": 1})
+    db.collection("exercises").document(f"{tag}-only").set({"course_id": cid, "course_ids": [cid]})
+    db.collection("exercise_solutions").document(f"{tag}-only").set({"solution_text": "x"})
+    db.collection("exercises").document(f"{tag}-shared").set({"course_id": cid, "course_ids": [cid, other]})
+    env.docs += [("courses", cid), ("exercises", f"{tag}-shared")]
+
+    r = env.client.delete(f"/admin/courses/{cid}", headers=env.h(admin))
+    assert r.status_code == 200, r.text
+    assert not db.collection("exercises").document(f"{tag}-only").get().exists
+    assert not db.collection("exercise_solutions").document(f"{tag}-only").get().exists
+    shared = db.collection("exercises").document(f"{tag}-shared").get().to_dict()
+    assert shared["course_id"] == other and shared["course_ids"] == [other]
+
+
+def test_video_quiz_and_app_exercise_deletes_cascade(env, admin):
+    db, h = env.firestore, env.h(admin)
+    tag = "zz-e2e-" + uuid.uuid4().hex[:8]
+    v = f"{tag}-v"
+    db.collection("videos").document(v).set({"courseId": "c"})
+    db.collection("transcripts").document(v).set({"segments": []})
+    db.collection("quizzes").document(f"{tag}-q").set({"videoId": v})
+    db.collection("quizResponses").document(f"{tag}-r").set({"quizId": f"{tag}-q", "userId": "x"})
+    db.collection("videoProgress").document(f"{tag}-vp").set({"videoId": v, "userId": "x"})
+    db.collection("quizzes").document(f"{tag}-q2").set({"courseId": "c"})
+    db.collection("quizResponses").document(f"{tag}-r2").set({"quizId": f"{tag}-q2", "userId": "x"})
+    db.collection("app_exercises").document(f"{tag}-x").set({"courseId": "c"})
+    db.collection("exerciseProgress").document(f"{tag}-xp").set({"exoId": f"{tag}-x", "userId": "x"})
+
+    assert env.client.delete(f"/admin/videos/{v}", headers=env.h(env.user("eleve"))).status_code == 403
+    assert env.client.delete(f"/admin/videos/{v}", headers=h).status_code == 200
+    assert env.client.delete(f"/admin/quizzes/{tag}-q2", headers=h).status_code == 200
+    assert env.client.delete(f"/admin/app-exercises/{tag}-x", headers=h).status_code == 200
+    for coll, did in (("videos", v), ("transcripts", v), ("quizzes", f"{tag}-q"), ("quizResponses", f"{tag}-r"),
+                      ("videoProgress", f"{tag}-vp"), ("quizzes", f"{tag}-q2"), ("quizResponses", f"{tag}-r2"),
+                      ("app_exercises", f"{tag}-x"), ("exerciseProgress", f"{tag}-xp")):
+        assert not db.collection(coll).document(did).get().exists, (coll, did)

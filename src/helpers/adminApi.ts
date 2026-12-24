@@ -26,6 +26,9 @@ export const listUsers = (opts: { cursor?: string | null; q?: string; limit?: nu
 export const setUserRole = (uid: string, role: string) => adminCall<{ ok: boolean; role: string }>("POST", `/users/${uid}/role`, { role });
 export const deleteUserAccount = (uid: string) => adminCall<{ ok: boolean; deleted: Record<string, number> }>("DELETE", `/users/${uid}`);
 export const deleteCourseCascade = (courseId: string) => adminCall<{ ok: boolean; deleted: Record<string, number> }>("DELETE", `/courses/${courseId}`);
+export const deleteVideoCascade = (id: string) => adminCall<{ ok: boolean }>("DELETE", `/videos/${id}`);
+export const deleteQuizCascade = (id: string) => adminCall<{ ok: boolean }>("DELETE", `/quizzes/${id}`);
+export const deleteAppExerciseCascade = (id: string) => adminCall<{ ok: boolean }>("DELETE", `/app-exercises/${id}`);
 
 // ── Modules d'un programme (niveau + matière) ──
 export interface AdminModule { id: string; level_id: string; subject_id: string; title: string; description?: string; order: number }

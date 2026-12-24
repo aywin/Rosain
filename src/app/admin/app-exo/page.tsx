@@ -1,12 +1,12 @@
 "use client";
 
+import { deleteAppExerciseCascade } from "@/helpers/adminApi";
 import { useEffect, useState } from "react";
 import AppExoForm from "@/components/admin/app/AppExoForm";
 import { db } from "@/firebase";
 import {
   collection,
   getDocs,
-  deleteDoc,
   doc,
   query,
   where,
@@ -62,7 +62,7 @@ export default function AppExoManagerPage() {
 
   const handleDelete = async (id: string) => {
     if (!confirm("Voulez-vous vraiment supprimer cet exercice ?")) return;
-    await deleteDoc(doc(db, "app_exercises", id));
+    try { await deleteAppExerciseCascade(id); } catch (e) { alert(e instanceof Error ? e.message : "Suppression impossible"); return; }
     fetchExercises(selectedCourseId);
   };
 

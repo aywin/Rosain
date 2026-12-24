@@ -1,11 +1,11 @@
 "use client";
 
+import { deleteQuizCascade } from "@/helpers/adminApi";
 import { useState, useEffect } from "react";
 import { db } from "@/firebase";
 import {
   collection,
   getDocs,
-  deleteDoc,
   doc,
   query,
   where,
@@ -95,7 +95,7 @@ export default function QuizPage() {
   // Supprimer un quiz
   const handleDelete = async (quizId: string) => {
     if (!confirm("Voulez-vous vraiment supprimer ce quiz ?")) return;
-    await deleteDoc(doc(db, "quizzes", quizId));
+    try { await deleteQuizCascade(quizId); } catch (e) { alert(e instanceof Error ? e.message : "Suppression impossible"); return; }
     setQuizzes(quizzes.filter((q) => q.id !== quizId));
   };
 

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { db } from "@/firebase";
-import { collection, getDocs, addDoc, deleteDoc, doc, updateDoc } from "firebase/firestore";
+import { collection, getDocs, addDoc, deleteDoc, doc, updateDoc, query, where, limit } from "firebase/firestore";
 import LevelForm from "./LevelForm";
 
 interface Level {
@@ -34,6 +34,12 @@ export default function LevelList() {
   };
 
   const handleDelete = async (id: string) => {
+    const used = await getDocs(query(collection(db, "courses"), where("level_id", "==", id), limit(1)));
+    if (!used.empty) {
+      alert("Des chapitres utilisent encore ce niveau. Supprimez-les ou changez-les d'abord.");
+      return;
+    }
+    if (!confirm("Supprimer ce niveau ?")) return;
     await deleteDoc(doc(db, "levels", id));
     setLevels(levels.filter((l) => l.id !== id));
   };

@@ -1,7 +1,8 @@
 'use client';
 
+import { deleteVideoCascade } from '@/helpers/adminApi';
 import { useState, useEffect, useRef } from 'react';
-import { doc, updateDoc, deleteDoc } from 'firebase/firestore';
+import { doc, updateDoc } from 'firebase/firestore';
 import { db } from '@/firebase';
 import {
   DragDropContext,
@@ -65,8 +66,8 @@ export default function VideoList({ videos, courseId, refreshVideos }: VideoList
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Supprimer cette vidéo ?')) return;
-    await deleteDoc(doc(db, 'videos', id));
+    if (!confirm('Supprimer cette vidéo ? Sa transcription, ses quiz et la progression des élèves seront aussi supprimés.')) return;
+    try { await deleteVideoCascade(id); } catch (e) { alert(e instanceof Error ? e.message : 'Suppression impossible'); return; }
     setItems((prev) => prev.filter((v) => v.id !== id));
   };
 
