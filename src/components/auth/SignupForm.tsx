@@ -68,7 +68,7 @@ export default function SignupForm() {
         statut_paiement: false,
         id_ecole: null,
         linkedStudents: [],
-        pendingChildrenEmails: childrenEmails.map((e) => e.toLowerCase()),
+        pendingChildrenEmails: form.role === "parent" ? childrenEmails.map((e) => e.trim().toLowerCase()).filter(Boolean) : [],
         createdAt: new Date(),
         updatedAt: new Date(),
       });
@@ -82,7 +82,8 @@ export default function SignupForm() {
         void createLinkRequestsIfNeeded(userId, emailLower);
       }
 
-      router.push("/");
+      // Chacun arrive dans son espace : catalogue pour l'élève, tableau de bord sinon.
+      router.push(form.role === "tuteur" ? "/teacher" : form.role === "parent" ? "/parent" : "/courses");
     } catch (err: any) {
       const messages: Record<string, string> = {
         "auth/email-already-in-use": "Cet email est déjà enregistré. Veuillez vous connecter.",
@@ -115,10 +116,16 @@ export default function SignupForm() {
       <select name="role" value={form.role} onChange={handleChange} className="input mb-4">
         <option value="eleve">Élève</option>
         <option value="parent">Parent</option>
-        <option value="tuteur">Tuteur</option>
+        <option value="tuteur">Enseignant / Tuteur</option>
       </select>
 
-      {(form.role === "parent" || form.role === "tuteur") && (
+      {form.role === "tuteur" && (
+        <p className="mb-4 rounded-lg bg-brand-50 px-3 py-2 text-xs text-brand-800">
+          Vous créerez vos groupes et y ajouterez vos élèves depuis votre espace enseignant.
+        </p>
+      )}
+
+      {form.role === "parent" && (
         <div className="mb-4">
           <label className="mb-2 block text-sm font-semibold text-navy-800">Ajouter un enfant (optionnel)</label>
           {childrenEmails.map((email, index) => (
@@ -134,7 +141,7 @@ export default function SignupForm() {
             </div>
           ))}
           <button type="button" onClick={addChildEmail} className="text-sm font-medium text-brand-700 hover:underline">
-            + Ajouter un autre enfant
+            {childrenEmails.length ? "+ Ajouter un autre enfant" : "+ Ajouter l'email de mon enfant"}
           </button>
         </div>
       )}

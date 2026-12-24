@@ -26,6 +26,7 @@ import {
   submitWork,
 } from "@/helpers/teacherFetchers";
 import type { Assignment, Submission, QuizAnswerItem } from "@/type/teacher";
+import { getExerciseSolution } from "@/helpers/contentApi";
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -35,7 +36,11 @@ interface ExoData {
   statement_text?: string;
   statement_files?: string[];
   difficulty?: string;
+  fromBank?: boolean;      // exercice de la banque Rosaine (a un corrigé possible)
+  has_solution?: boolean;
 }
+
+type SolutionState = { loading?: boolean; text?: string; files?: string[]; error?: string };
 
 type SystemTabId = "dashboard" | "travaux" | "soumissions" | "resultats";
 type TabId = SystemTabId | string;
@@ -71,6 +76,7 @@ interface WorkTabData {
   submitted?: boolean;
   loadingSubmission?: boolean;
   initialized?: boolean;
+  solutions?: Record<string, SolutionState>;
 }
 
 const STORAGE_KEY = "rosaine_eleve_v3";
@@ -253,11 +259,15 @@ export default function EleveDashboard() {
           const d = snap.data();
           fetched.push(sel.source === "teacherContent"
             ? { id: snap.id, title: d.title, statement_text: d.description || undefined, statement_files: d.fileUrl ? [d.fileUrl] : undefined }
-            : { id: snap.id, ...d } as ExoData
+            : { id: snap.id, ...d, fromBank: true } as ExoData
           );
         }
       }
-      updateWork(tabId, { exos: fetched, loadingExos: false });
+      const prevSub = submissionsMap[a.id] as (Submission & { fileUrl?: string; fileName?: string }) | undefined;
+      updateWork(tabId, {
+        exos: fetched, loadingExos: false,
+        text: prevSub?.textContent || "", fileUrl: prevSub?.fileUrl || null, fileName: prevSub?.fileName || null,
+      });
       const currentStatus = submissionsMap[a.id]?.status;
       if (!currentStatus || currentStatus === "not_started") {
         const gId = a.groupId || a.groupIds?.[0] || "";
@@ -316,12 +326,34 @@ export default function EleveDashboard() {
     updateWork(tabId, { quizDone: true });
   };
 
+  // Rendu d'un exercice : réponse écrite et/ou photo facultatives, puis le corrigé devient consultable.
   const handleMarkDone = async (a: Assignment, tabId: string) => {
     if (!userId) return;
+    const d = workTabData[tabId] || {};
+    const text = (d.text || "").trim();
     setMarkingDone(a.id);
-    await updateSubmissionStatus(a.id, userId, a.groupId || a.groupIds?.[0] || "", "submitted");
-    setSubmissionsMap(prev => ({ ...prev, [a.id]: { ...(prev[a.id] || {}), status: "submitted" } as Submission }));
-    setMarkingDone(null);
+    try {
+      if (text || d.fileUrl) {
+        await submitWork(a.id, userId, text, undefined, d.fileUrl || undefined, d.fileName || undefined);
+      } else {
+        await updateSubmissionStatus(a.id, userId, a.groupId || a.groupIds?.[0] || "", "submitted");
+      }
+      setSubmissionsMap(prev => ({ ...prev, [a.id]: { ...(prev[a.id] || {}), status: "submitted", textContent: text || undefined } as Submission }));
+    } finally {
+      setMarkingDone(null);
+    }
+  };
+
+  const showSolution = async (tabId: string, exoId: string) => {
+    const cur = workTabData[tabId]?.solutions || {};
+    updateWork(tabId, { solutions: { ...cur, [exoId]: { loading: true } } });
+    try {
+      const s = await getExerciseSolution(exoId);
+      setWorkTabData(prev => ({ ...prev, [tabId]: { ...prev[tabId], solutions: { ...(prev[tabId]?.solutions || {}), [exoId]: { text: s.solution_text, files: s.solution_files } } } }));
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "Corrigé indisponible";
+      setWorkTabData(prev => ({ ...prev, [tabId]: { ...prev[tabId], solutions: { ...(prev[tabId]?.solutions || {}), [exoId]: { error: msg } } } }));
+    }
   };
 
   // ── Loading ─────────────────────────────────────────────────────────────────
@@ -355,7 +387,7 @@ export default function EleveDashboard() {
         <h1 className="relative mt-1 font-display text-2xl font-extrabold md:text-3xl">Bonjour{studentName ? `, ${studentName}` : ""}</h1>
         <p className="relative mt-1 text-sm text-white/75">
           {todoItems.length > 0
-            ? `Vous avez ${todoItems.length} travail${todoItems.length > 1 ? "x" : ""} à faire.`
+            ? `Vous avez ${todoItems.length} ${todoItems.length > 1 ? "travaux" : "travail"} à faire.`
             : "Vos cours, devoirs et résultats au même endroit."}
         </p>
         <Link href="/mycourses" className="relative mt-4 inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-navy-800 transition hover:bg-brand-50">
@@ -410,6 +442,40 @@ export default function EleveDashboard() {
                   </div>
                   <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-red-500 transition flex-shrink-0" />
                 </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* À faire (hors urgences, déjà listées au-dessus) */}
+      {todoItems.some(a => !urgentItems.includes(a)) && (
+        <section>
+          <div className="flex items-center gap-2 mb-3">
+            <ClipboardList className="w-4 h-4 text-brand-700" />
+            <h2 className="text-sm font-semibold text-slate-700 uppercase tracking-widest">À faire</h2>
+          </div>
+          <div className="space-y-2">
+            {todoItems.filter(a => !urgentItems.includes(a)).map(a => {
+              const dl = a.deadline ? new Date((a.deadline as any)?.toDate?.() || a.deadline) : null;
+              const st = getStatus(a);
+              return (
+                <button type="button" key={a.id} onClick={() => openWorkTab(a)}
+                  className="w-full bg-white border border-slate-100 rounded-2xl px-5 py-3 flex items-center justify-between text-left hover:shadow-sm hover:border-brand-200 transition group">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center flex-shrink-0">{TYPE_ICONS[a.type]}</div>
+                    <div className="min-w-0">
+                      <p className="font-medium text-slate-800 text-sm truncate">{a.title}</p>
+                      <p className="text-xs text-slate-500">
+                        {TYPE_LABELS[a.type]}{teacherMap[a.teacherId] ? ` · ${teacherMap[a.teacherId]}` : ""}{dl ? ` · à rendre le ${dl.toLocaleDateString("fr-FR")}` : ""}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 flex-shrink-0">
+                    <span className={`text-xs px-2 py-0.5 rounded-full ${STATUS_COLORS[st]}`}>{STATUS_LABELS[st]}</span>
+                    <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-brand-600 transition" />
+                  </div>
+                </button>
               );
             })}
           </div>
@@ -732,20 +798,99 @@ export default function EleveDashboard() {
                 />
               </div>
             )}
-            {!data.loadingExos && status === "in_progress" && !data.quizDone && !(a.questions?.length) && (
-              <button type="button" disabled={markingDone === a.id}
-                onClick={() => handleMarkDone(a, tabId)}
-                className="w-full flex items-center justify-center gap-2 bg-brand-700 text-white text-sm font-semibold py-3 rounded-xl hover:bg-brand-800 disabled:opacity-50 transition">
-                {markingDone === a.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
-                J'ai terminé cet exercice
-              </button>
-            )}
-            {(status === "submitted" || status === "corrected") && (
-              <div className="bg-leaf-50 border border-leaf-100 rounded-2xl p-4 flex items-center gap-2">
-                <Check className="w-4 h-4 text-leaf-700" />
-                <p className="text-sm text-leaf-700 font-medium">Exercice terminé</p>
-              </div>
-            )}
+            {!data.loadingExos && (() => {
+              const sub = submissionsMap[a.id] as (Submission & { fileUrl?: string; fileName?: string }) | undefined;
+              const done = status === "submitted" || status === "corrected";
+              const canAnswer = !done && !data.quizDone && !(a.questions?.length);
+              const bankExos = (data.exos || []).filter(e => e.fromBank && e.has_solution !== false);
+              return (
+                <>
+                  {status === "corrected" && sub && (
+                    <div className="bg-leaf-50 border border-leaf-100 rounded-2xl p-5">
+                      <p className="font-semibold text-leaf-800 flex items-center gap-2 mb-2"><Check className="w-5 h-5 text-leaf-700" /> Corrigé par votre professeur</p>
+                      {sub.grade !== undefined && <p className="text-4xl font-bold text-leaf-700 mb-2">{sub.grade}<span className="text-xl">/20</span></p>}
+                      {sub.feedback && <p className="text-sm text-leaf-800 italic bg-white rounded-lg px-3 py-2 border border-leaf-100">&quot;{sub.feedback}&quot;</p>}
+                    </div>
+                  )}
+                  {canAnswer && (
+                    <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm space-y-3">
+                      <div>
+                        <label className="text-sm font-semibold text-slate-700 block">Ma réponse <span className="font-normal text-slate-400">(facultatif)</span></label>
+                        <p className="text-xs text-slate-500 mt-0.5">Écrivez votre démarche ou joignez une photo de votre copie : votre professeur pourra la corriger.</p>
+                      </div>
+                      <textarea value={data.text || ""} onChange={e => updateWork(tabId, { text: e.target.value })} rows={6}
+                        placeholder="Votre démarche, vos résultats…"
+                        className="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-brand-500 resize-none" />
+                      {userId && (
+                        <FileUploadZone
+                          storagePath={storagePaths.submission(userId, a.id, "")}
+                          accept="pdfAndImages"
+                          label="Joindre une photo ou un PDF (optionnel)"
+                          initialUrl={data.fileUrl || undefined}
+                          initialName={data.fileName || undefined}
+                          onUploadComplete={(url, name) => updateWork(tabId, { fileUrl: url, fileName: name })}
+                          onRemove={() => updateWork(tabId, { fileUrl: null, fileName: null })}
+                        />
+                      )}
+                      <button type="button" disabled={markingDone === a.id}
+                        onClick={() => handleMarkDone(a, tabId)}
+                        className="w-full flex items-center justify-center gap-2 bg-brand-700 text-white text-sm font-semibold py-3 rounded-xl hover:bg-brand-800 disabled:opacity-50 transition">
+                        {markingDone === a.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
+                        {(data.text || "").trim() || data.fileUrl ? "Rendre mon travail" : "J'ai terminé cet exercice"}
+                      </button>
+                      {bankExos.length > 0 && <p className="text-xs text-slate-400 text-center">Le corrigé sera disponible une fois votre travail rendu.</p>}
+                    </div>
+                  )}
+                  {done && (
+                    <>
+                      {status === "submitted" && (
+                        <div className="bg-leaf-50 border border-leaf-100 rounded-2xl p-4 flex items-center gap-2">
+                          <Check className="w-4 h-4 text-leaf-700" />
+                          <p className="text-sm text-leaf-700 font-medium">Travail rendu</p>
+                        </div>
+                      )}
+                      {(sub?.textContent || sub?.fileUrl) && (
+                        <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm">
+                          <p className="text-sm font-semibold text-slate-700 mb-2">Ma réponse</p>
+                          {sub?.textContent && <p className="text-sm text-slate-700 whitespace-pre-wrap">{sub.textContent}</p>}
+                          {sub?.fileUrl && (
+                            <a href={sub.fileUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 hover:text-brand-900">
+                              <Eye className="w-4 h-4" /> {sub.fileName || "Voir le fichier joint"}
+                            </a>
+                          )}
+                        </div>
+                      )}
+                      {bankExos.map(exo => {
+                        const sol = data.solutions?.[exo.id];
+                        return (
+                          <div key={exo.id} className="bg-white rounded-2xl border border-brand-100 p-5 shadow-sm">
+                            {!sol || sol.loading ? (
+                              <button type="button" disabled={sol?.loading} onClick={() => showSolution(tabId, exo.id)}
+                                className="w-full flex items-center justify-center gap-2 rounded-xl border border-brand-200 bg-brand-50 py-2.5 text-sm font-semibold text-brand-700 hover:bg-brand-100 disabled:opacity-60 transition">
+                                {sol?.loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Eye className="w-4 h-4" />}
+                                Voir le corrigé{bankExos.length > 1 && exo.title ? ` — ${exo.title}` : ""}
+                              </button>
+                            ) : sol.error ? (
+                              <p className="text-sm text-red-600">{sol.error}</p>
+                            ) : !sol.text && !(sol.files || []).length ? (
+                              <p className="text-sm text-slate-500">Pas encore de corrigé pour cet exercice.</p>
+                            ) : (
+                              <div className="space-y-2">
+                                <p className="text-xs font-bold uppercase tracking-widest text-brand-700">Corrigé{bankExos.length > 1 && exo.title ? ` — ${exo.title}` : ""}</p>
+                                {sol.text && renderMathText(sol.text)}
+                                {(sol.files || []).filter(Boolean).map((url, i) => /\.(jpe?g|png|webp|gif)(\?|$)/i.test(url)
+                                  ? <img key={i} src={url} alt={`Corrigé ${i + 1}`} className="max-w-full rounded-lg border border-slate-100" />
+                                  : <a key={i} href={url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 bg-brand-50 border border-brand-100 rounded-xl px-3 py-2 text-sm text-brand-700 hover:bg-brand-100"><Download className="w-4 h-4" /> Corrigé PDF {i + 1}</a>)}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </>
+                  )}
+                </>
+              );
+            })()}
           </div>
         </div>
       );
@@ -924,6 +1069,8 @@ export default function EleveDashboard() {
                   setActiveTabId("dashboard");
                   setSidebarOpen(false);
                 } else {
+                  // Le menu ramène toujours à la liste complète, pas au dernier sous-niveau visité.
+                  setDrill(item.id, { level: "types", selectedType: undefined, selectedTeacherId: undefined });
                   openSystemTab(item.id, item.label);
                 }
               }}

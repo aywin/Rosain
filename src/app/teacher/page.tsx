@@ -187,7 +187,7 @@ export default function TeacherPage() {
       }
 
       // Load student names
-      const allStudentIds = [...new Set(loadedGroups.flatMap((g) => g.studentIds))];
+      const allStudentIds = [...new Set([...loadedGroups.flatMap((g) => g.studentIds), ...loadedAssignments.flatMap((a) => a.studentIds || [])])];
       if (allStudentIds.length > 0) {
         const map: Record<string, StudentInfo> = {};
         const students = await lookupUsers({ ids: allStudentIds }).catch(() => []);
@@ -220,6 +220,13 @@ export default function TeacherPage() {
   const activateTab = (id: TabId) => {
     setActiveTabId(id);
     setSidebarOpen(false);
+  };
+
+  // Menu latéral : ramène toujours au premier niveau de la rubrique.
+  const navTo = (id: TabId) => {
+    if (id === "travaux") setTravauxDrill({ level: "types" });
+    if (id === "corrections") setCorrectionsDrill({ level: "groups" });
+    activateTab(id);
   };
 
   // ── Assignment form helpers ─────────────────────────────────────────────────
@@ -271,7 +278,7 @@ export default function TeacherPage() {
     if (assignType === "exercise" && selectedExos.length === 0) return;
     if (selectedGroupIds.length === 0 && selectedStudentIds.length === 0) return;
     setSavingAssign(true);
-
+    try {
     const payload: Omit<Assignment, "id" | "createdAt"> = {
       title: assignTitle.trim(),
       teacherId,
@@ -291,7 +298,11 @@ export default function TeacherPage() {
     const id = await createAssignment(payload);
     setAssignments((prev) => [...prev, { ...payload, id, createdAt: null }]);
     setShowAssignForm(null);
-    setSavingAssign(false);
+    } catch (e) {
+      alert(`Le travail n'a pas pu être assigné : ${e instanceof Error ? e.message : "erreur inconnue"}`);
+    } finally {
+      setSavingAssign(false);
+    }
   };
 
   const handleDeleteAssignment = async (aId: string) => {
@@ -305,8 +316,15 @@ export default function TeacherPage() {
     const g = grades[key] || { grade: "", feedback: "" };
     const gradeNum = parseFloat(g.grade);
     if (isNaN(gradeNum)) return;
+    if (gradeNum < 0 || gradeNum > 20) { alert("La note doit être comprise entre 0 et 20."); return; }
     setSavingCorrection(key);
-    await saveCorrection(assignmentId, studentId, gradeNum, g.feedback);
+    try {
+      await saveCorrection(assignmentId, studentId, gradeNum, g.feedback);
+    } catch (e) {
+      alert(`La note n'a pas pu être enregistrée : ${e instanceof Error ? e.message : "erreur inconnue"}`);
+      setSavingCorrection(null);
+      return;
+    }
     setSubmissions((prev) => {
       const exists = prev.find((s) => s.assignmentId === assignmentId && s.studentId === studentId);
       if (exists) return prev.map((s) =>
@@ -420,14 +438,20 @@ export default function TeacherPage() {
     submissions.find((s) => s.assignmentId === aId && s.studentId === uid) || null;
 
   // ── Shared: copy correction panel ───────────────────────────────────────────
-  function renderCopyPanel(aId: string, groupId: string) {
+  // Copies d'un travail : les élèves du groupe consulté, sinon tous les destinataires
+  // (tous ses groupes + les élèves ajoutés individuellement).
+  function renderCopyPanel(aId: string, groupId?: string) {
     const a = assignments.find((x) => x.id === aId);
     if (!a) return null;
-    const g = groups.find((x) => x.id === groupId);
-    const students = (g?.studentIds || []).map((uid) => studentMap[uid]).filter(Boolean);
+    const g = groupId ? groups.find((x) => x.id === groupId) : undefined;
+    const aGroupIds = a.groupIds || (a.groupId ? [a.groupId] : []);
+    const recipientIds = g
+      ? g.studentIds
+      : [...new Set([...aGroupIds.flatMap((id) => groups.find((x) => x.id === id)?.studentIds || []), ...(a.studentIds || [])])];
+    const students = recipientIds.map((uid) => studentMap[uid]).filter(Boolean);
     return (
       <div className="space-y-3">
-        {students.length === 0 && <p className="text-sm text-slate-400 text-center py-4">Aucun élève dans ce groupe.</p>}
+        {students.length === 0 && <p className="text-sm text-slate-400 text-center py-4">{g ? "Aucun élève dans ce groupe." : "Aucun élève destinataire."}</p>}
         {students.map((student) => {
           const sub = subForStudent(aId, student.uid);
           const status = sub?.status || "not_started";
@@ -455,7 +479,7 @@ export default function TeacherPage() {
               {sub?.textContent && (
                 <div className="bg-slate-50 rounded-lg p-3 mb-3">
                   <p className="text-xs text-slate-500 mb-1 font-medium">Réponse écrite</p>
-                  <p className="text-sm text-slate-700 whitespace-pre-wrap line-clamp-4">{sub.textContent}</p>
+                  <p className="text-sm text-slate-700 whitespace-pre-wrap max-h-80 overflow-y-auto">{sub.textContent}</p>
                 </div>
               )}
               {(sub as any)?.fileUrl && (
@@ -562,7 +586,7 @@ export default function TeacherPage() {
               </div>
               {isOpen && (
                 <div className="px-5 pb-4 bg-slate-50/50">
-                  {renderCopyPanel(a.id, aGroupIds[0] || context)}
+                  {renderCopyPanel(a.id, isGlobal ? undefined : context)}
                 </div>
               )}
             </div>
@@ -684,7 +708,10 @@ export default function TeacherPage() {
         {assignType === "exercise" && (
           <div className="space-y-2">
             <label className="text-xs font-medium text-slate-600 block">Exercices *</label>
-            <button type="button" onClick={() => setShowExoPicker((v) => !v)}
+            <button type="button" onClick={() => {
+              if (!showExoPicker) setExoPickerTab(teacherContent.some((r) => r.type === "exercise") ? "teacherContent" : "exercises");
+              setShowExoPicker((v) => !v);
+            }}
               className="w-full flex items-center justify-between border border-slate-200 rounded-xl px-4 py-2.5 text-sm bg-white hover:border-brand-400 transition text-left">
               <span className={selectedExos.length ? "text-slate-800 font-medium" : "text-slate-400"}>
                 {selectedExos.length ? `${selectedExos.length} exercice(s) sélectionné(s)` : "Cliquer pour ajouter des exercices…"}
@@ -1369,7 +1396,7 @@ export default function TeacherPage() {
             {SIDEBAR_ITEMS.map((item) => {
               const isActive = activeTabId === item.id;
               return (
-                <button key={item.id} type="button" onClick={() => activateTab(item.id)}
+                <button key={item.id} type="button" onClick={() => navTo(item.id)}
                   className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition ${isActive ? "bg-white/15 text-white" : "text-brand-100 hover:bg-white/10 hover:text-white"}`}>
                   {item.icon}
                   <span className="flex-1 text-left">{item.label}</span>
@@ -1424,7 +1451,7 @@ export default function TeacherPage() {
             {/* Tab bar */}
             <div className="flex items-center gap-0 px-4 sm:px-6 overflow-x-auto lg:hidden [&::-webkit-scrollbar]:hidden [scrollbar-width:none]">
               {SIDEBAR_ITEMS.map((item) => (
-                <button key={item.id} type="button" onClick={() => activateTab(item.id)}
+                <button key={item.id} type="button" onClick={() => navTo(item.id)}
                   className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-2 text-xs font-medium border-b-2 transition ${activeTabId === item.id ? "border-brand-700 text-brand-800" : "border-transparent text-slate-500 hover:text-slate-800"}`}>
                   {item.label}
                   {(item as any).badgeAlert && ((item as any).badge || 0) > 0 && (

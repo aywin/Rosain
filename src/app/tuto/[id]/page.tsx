@@ -16,7 +16,7 @@ import {
   setDoc,
 } from "firebase/firestore";
 import { mapCourseWithNamesAuto } from "@/utils/mapCourse";
-import { ApiError, getOutline, getPlayData } from "@/helpers/contentApi";
+import { ApiError, enrollInCourseApi, getOutline, getPlayData } from "@/helpers/contentApi";
 import { buildCourseContent, type ContentItem, type CourseVideo, type CourseExo } from "@/lib/courseContent";
 
 import Sidebar from "@/components/tuto/Sidebar";
@@ -93,7 +93,10 @@ export default function TutoPage() {
       // Même un cours gratuit exige un compte.
       if (!user) { setAllowed(false); setLoading(false); return; }
       try {
-        setAllowed((await getOutline(courseId)).entitled);
+        const outline = await getOutline(courseId);
+        setAllowed(outline.entitled);
+        // Chapitre gratuit ouvert sans inscription : on inscrit l'élève pour qu'il le retrouve dans « Mes cours ».
+        if (outline.entitled && !outline.enrolled && outline.access === "free") void enrollInCourseApi(courseId).catch(() => {});
       } catch { setAllowed(false); }
       finally { setLoading(false); }
     });

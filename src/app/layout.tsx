@@ -22,7 +22,6 @@ export const metadata: Metadata = {
   description:
     "Cours vidéo, quiz interactifs, exercices corrigés et assistant IA pour réussir à l'école. Suivi personnalisé pour élèves, parents et professeurs.",
   applicationName: "Rosaine Academy",
-  icons: { icon: "/logo.jpg", shortcut: "/logo.jpg", apple: "/logo.jpg" },
   openGraph: {
     type: "website",
     locale: "fr_FR",

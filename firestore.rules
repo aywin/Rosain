@@ -181,6 +181,8 @@ service cloud.firestore {
     // Rendus : identifiant "<studentId>_<assignmentId>".
     match /submissions/{id} {
       // Lecture : l'élève, son parent lié, l'enseignant qui a donné le devoir, ou un admin.
+      // Un rendu pas encore créé : l'élève peut vérifier qu'il n'existe pas (ouverture d'un devoir).
+      allow get: if signedIn() && resource == null && id.matches('^' + me() + '_.*');
       allow read: if ownerOrParent(resource.data.studentId)
         || (signedIn() && exists(/databases/$(database)/documents/assignments/$(resource.data.assignmentId))
             && get(/databases/$(database)/documents/assignments/$(resource.data.assignmentId)).data.teacherId == me())

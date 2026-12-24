@@ -117,8 +117,10 @@ export async function getOrCreateSubmission(
 ): Promise<Submission> {
   const id = `${studentId}_${assignmentId}`;
   const ref = doc(db, "submissions", id);
-  const snap = await getDoc(ref);
-  if (snap.exists()) return { id: snap.id, ...snap.data() } as Submission;
+  // Lire un rendu qui n'existe pas encore peut être refusé par les règles (elles vérifient
+  // l'élève propriétaire du document) : dans ce cas, on le crée.
+  const snap = await getDoc(ref).catch(() => null);
+  if (snap?.exists()) return { id: snap.id, ...snap.data() } as Submission;
   const { setDoc } = await import("firebase/firestore");
   const newSub = { assignmentId, studentId, groupId, status: "not_started" as const, createdAt: serverTimestamp() };
   await setDoc(ref, newSub);
