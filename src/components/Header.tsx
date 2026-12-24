@@ -189,7 +189,7 @@ export default function Header() {
         <div className="flex h-16 items-center justify-between">
           <Link href="/" className="flex flex-shrink-0 items-center gap-3" aria-label="Rosaine Academy – accueil">
             <Image src="/logo-mark.png" alt="" width={40} height={40} className="rounded-full" priority />
-            <span className={`text-lg font-bold leading-tight text-navy-800 ${spaces.length > 0 ? "lg:hidden 2xl:block" : "lg:hidden xl:block"}`}>
+            <span className={`text-lg font-bold leading-tight text-navy-800 lg:hidden xl:block`}>
               Rosaine <span className="text-brand-600">Academy</span>
             </span>
           </Link>
@@ -268,10 +268,12 @@ export default function Header() {
               <Link
                 key={s.href}
                 href={s.href}
+                title={s.label}
+                aria-label={s.label}
                 className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-white shadow-sm transition-colors ${toneClass(s.tone)}`}
               >
                 {s.icon}
-                {s.label}
+                <span className="hidden 2xl:inline">{s.label}</span>
               </Link>
             ))}
 
