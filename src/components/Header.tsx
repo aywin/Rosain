@@ -188,7 +188,7 @@ export default function Header() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
           <Link href="/" className="flex flex-shrink-0 items-center gap-3" aria-label="Rosaine Academy – accueil">
-            <Image src="/logo.jpg" alt="Rosaine Academy" width={40} height={40} className="rounded-full" priority />
+            <Image src="/logo-mark.png" alt="Rosaine Academy" width={40} height={40} className="rounded-full" priority />
           </Link>
 
           {/* ── Desktop ── */}

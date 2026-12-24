@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     siteName: "Rosaine Academy",
     title: "Rosaine Academy – Apprenez à votre rythme",
     description: "Cours vidéo, quiz, exercices et assistant IA avec un suivi personnalisé.",
-    images: ["/logo.jpg"],
+    images: ["/logoG.jpg"],
   },
 };
 

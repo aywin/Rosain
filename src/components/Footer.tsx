@@ -35,7 +35,7 @@ export default function Footer() {
       <div className="container-page grid gap-10 py-12 md:grid-cols-[1.4fr_repeat(3,1fr)]">
         <div>
           <Link href="/" className="inline-flex items-center gap-3">
-            <Image src="/logo.jpg" alt="Rosaine Academy" width={40} height={40} className="rounded-full" />
+            <Image src="/logo-mark.png" alt="Rosaine Academy" width={40} height={40} className="rounded-full" />
             <span className="font-display text-lg font-bold text-white">Rosaine Academy</span>
           </Link>
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-navy-300">
